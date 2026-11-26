@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     template: "%s | Juan Emanuel Olmos",
   },
   description:
-    "Portfolio de Juan Emanuel Olmos. Analista de Sistemas en formación, especializado en React, Next.js y TypeScript. Entre Ríos, Argentina.",
+    "Portfolio de Juan Emanuel Olmos. Analista de Sistemas en formación, especializado en React, Next.js y TypeScript. Paraná, Entre Ríos, Argentina.",
   keywords: [
     "analista de sistemas",
     "desarrollador web",

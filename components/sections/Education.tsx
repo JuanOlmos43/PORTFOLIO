@@ -56,7 +56,7 @@ export default function Education() {
                 <p className="mt-0.5 text-sm text-zinc-400">UADER</p>
               </div>
               <span className="shrink-0 rounded-full border border-zinc-700 px-3 py-1 text-xs font-medium uppercase tracking-wider text-zinc-400">
-                60% - En curso
+                77% - En curso
               </span>
             </div>
           </motion.div>

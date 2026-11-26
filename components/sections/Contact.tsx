@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useRef, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { Send, CheckCircle, AlertCircle } from "lucide-react";
 import { staggerContainer, fadeUp } from "@/lib/animations";
@@ -99,6 +99,8 @@ export default function Contact() {
   });
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<FormStatus>("idle");
+  const [honeypot, setHoneypot] = useState("");
+  const formLoadTime = useRef(Date.now());
 
   const inputStyles =
     "w-full rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-3 text-sm text-white placeholder:text-zinc-600 transition-colors duration-300 focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 focus:outline-none";
@@ -119,6 +121,16 @@ export default function Contact() {
       return;
     }
 
+    // Anti-spam invisible: honeypot + time trap.
+    // Si un bot llena el campo oculto o envía demasiado rápido (< 3s),
+    // simulamos éxito sin enviar nada.
+    if (honeypot || (Date.now() - formLoadTime.current) / 1000 < 3) {
+      setStatus("sent");
+      setFormData({ name: "", email: "", message: "" });
+      setErrors({});
+      return;
+    }
+
     setStatus("sending");
 
     try {
@@ -129,6 +141,7 @@ export default function Contact() {
           name: formData.name,
           email: formData.email,
           message: formData.message,
+          _gotcha: honeypot,
         }),
       });
 
@@ -202,6 +215,30 @@ export default function Contact() {
               className={`${inputStyles} resize-none`}
             />
           </FormField>
+
+          {/* Honeypot anti-spam (campo oculto, invisible para el usuario) */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: "-9999px",
+              top: "-9999px",
+              height: 0,
+              width: 0,
+              overflow: "hidden",
+            }}
+          >
+            <label htmlFor="contact-website">Website</label>
+            <input
+              id="contact-website"
+              type="text"
+              name="_gotcha"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+            />
+          </div>
 
           {/* ── Submit Button ──────────────────── */}
           <button
