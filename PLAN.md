@@ -55,7 +55,7 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
 
 Descartado: loader de logo (las partículas cumplen ese papel), WhatsApp, el proyecto Gestor de gastos.
 
-## Dirección visual (se completa en la etapa 3)
+## Dirección visual (decidida en la etapa 3)
 
 Los valores exactos están al principio de `lib/particulas.ts`.
 
@@ -77,7 +77,7 @@ Los valores exactos están al principio de `lib/particulas.ts`.
   de proyecto, la imagen se deshace en puntos, las partículas pasan por una nube y arman la siguiente
   (1,1 s, en `lib/coreografia.ts`). Se descartaron el barrido y la tinta en WebGL (un segundo efecto
   firma competiría con las partículas). Una imagen por proyecto; el sistema de inventario usa una
-  maqueta sin datos hasta la etapa 7.
+  maqueta sin datos hasta la etapa 7. El título de cada proyecto aparece con desenfoque letra por letra.
 - **Acento:** naranja `#ff5a1f` (variable `--acento` en `app/globals.css`, clase `*-acento`). Solo en
   pocos lugares: botón principal, número y barra de avance de Proyectos, línea de resultado, foco y
   botón de Contacto, y el resaltado de texto. No en la barra superior (su modo de mezcla invierte el
@@ -87,6 +87,9 @@ Los valores exactos están al principio de `lib/particulas.ts`.
   texto en Geist y etiquetas en Geist Mono. Escala: nombre `text-6xl / md:8xl / lg:9xl` (dos líneas
   en escritorio), proyectos `text-5xl / md:7xl`, secciones `text-4xl / md:5xl`. Se descartaron Geist
   en títulos (se ve de plantilla) y Archivo ancha (pesada, compite con las partículas).
+- **Barra superior:** queda la actual (nombre, Sobre mí, Proyectos, Contacto y CV; en celular, Hablemos y
+  CV), con `mix-blend-difference`. Se probó sumarle "Disponible para trabajar" y la hora local, y se
+  descartó. La navegación lateral no vuelve: chocaría con el nombre del inicio.
 
 Pendiente para la etapa 5: que el mouse convenza del todo (a Juan todavía no le cierra), y remarcar el
 cuello del polo emparejando las dos solapas (retocando la imagen, no en el código). Y, si hay material,
