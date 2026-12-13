@@ -55,6 +55,22 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
 
 Descartado: loader de logo (las partículas cumplen ese papel), WhatsApp, el proyecto Gestor de gastos.
 
+## Dirección visual (se completa en la etapa 3)
+
+Los valores exactos están al principio de `lib/particulas.ts`.
+
+- **Retrato:** puntillismo (puntos repartidos parejo con difusión de error, rasgos realzados). Se
+  descartaron los puntos al azar (parecía estática) y la trama de semitono (se ve impresa y quieta).
+  Hasta 18.000 puntos. En reposo se mecen, una onda lenta recorre la cara y titilan un poco.
+- **Encuadre:** en escritorio, la foto ocupa el 80 % del alto posible, a la derecha, con pecho, hombros y
+  brazos agregados que llegan al borde de abajo y se desvanecen. En celular, arriba y centrada, sin
+  tapar el texto.
+- **Mouse:** cada punto está atado a su lugar con un resorte; el cursor empuja y arrastra, y vuelven con
+  un leve rebote.
+
+Pendiente para la etapa 5: que el mouse convenza del todo (a Juan todavía no le cierra), y remarcar el
+cuello del polo emparejando las dos solapas (retocando la imagen, no en el código).
+
 ## Datos
 
 - **LinkedIn:** https://www.linkedin.com/in/juan-olmos-sistemas (el sitio actual tiene el link viejo).
