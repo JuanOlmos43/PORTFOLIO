@@ -1,9 +1,8 @@
 export const PERSONAL = {
   name: "Juan Emanuel Olmos",
   title: "Técnico Analista de Sistemas",
-  subtitle: "Licenciatura en Sistemas de Información",
-  description:
-    "Diseño de procesos, modelado de datos y desarrollo de aplicaciones web con un enfoque lógico y estructurado",
+  roles: ["Analista de Sistemas", "Analista Funcional", "Desarrollo web"],
+  tagline: "Conecto los problemas reales de las personas con soluciones tecnológicas.",
   location: "Paraná, Entre Ríos, Argentina",
   github: "https://github.com/JuanOlmos43",
   linkedin: "https://www.linkedin.com/in/juan-olmos-sistemas",

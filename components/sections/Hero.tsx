@@ -1,128 +1,51 @@
-"use client";
-
-import { motion } from "framer-motion";
-import Image from "next/image";
-import { Github, Linkedin, MapPin, Eye, Code2 } from "lucide-react";
 import { PERSONAL } from "@/data/personal";
-import { heroContainer, heroItem } from "@/lib/animations";
 
+/*
+  Inicio. Todo el texto es HTML real: se lee aunque el canvas de partículas no cargue.
+  Las partículas van detrás (ver ZonaParticulas).
+*/
 export default function Hero() {
   return (
     <section
       id="hero"
-      className="min-h-screen -mt-32 flex flex-col items-center justify-center text-center relative"
-      aria-label="Hero"
+      aria-label="Inicio"
+      className="relative flex min-h-svh flex-col justify-end px-6 pb-14 md:justify-center md:px-12 md:pb-0 lg:px-20"
     >
-      <motion.div
-        variants={heroContainer}
-        initial="hidden"
-        animate="visible"
-        className="flex flex-col items-center"
-      >
-        {/* Foto circular */}
-        <motion.div variants={heroItem} className="mb-8">
-          <div className="relative w-80 h-80 rounded-full overflow-hidden border border-zinc-600 shadow-[0_0_15px_rgba(255,255,255,0.05)] bg-zinc-800">
-            <Image
-              src="/profile.webp"
-              alt={PERSONAL.name}
-              fill
-              className="object-cover"
-              priority
-              sizes="328px"
-            />
-          </div>
-        </motion.div>
+      {/* En celular la cara queda arriba y el texto abajo: un degradé ayuda a leerlo. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black via-black/80 to-transparent md:hidden" />
 
-        {/* Nombres y Títulos */}
-        <motion.div variants={heroItem} className="space-y-4 mb-6">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-white">
-            {PERSONAL.name}
-          </h1>
-          <h2 className="text-xl md:text-2xl font-light text-zinc-300 tracking-wide">
-            {PERSONAL.title}
-          </h2>
-          <h3 className="text-sm md:text-base font-mono uppercase tracking-wider text-zinc-400">
-            <span className="text-zinc-500 text-xs md:text-sm font-normal normal-case tracking-normal">
-              Estudiante avanzado de
-            </span>{" "}
-            {PERSONAL.subtitle}
-          </h3>
-        </motion.div>
-
-        {/* Descripción */}
-        <motion.p
-          variants={heroItem}
-          className="max-w-lg text-lg text-zinc-400 font-light leading-relaxed mb-8 px-4"
-        >
-          {PERSONAL.description}
-        </motion.p>
-
-        {/* Ubicación */}
-        <motion.div
-          variants={heroItem}
-          className="flex items-center gap-2 text-zinc-400 mb-12"
-        >
-          <MapPin size={16} className="text-zinc-400" />
-          <span className="text-sm tracking-wide">{PERSONAL.location}</span>
-        </motion.div>
-
-        {/* Botones de Acción */}
-        <motion.div
-          variants={heroItem}
-          className="flex flex-wrap justify-center items-center gap-4"
-        >
-          <a
-            href={PERSONAL.cvPath}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Ver CV"
-            className="group flex items-center gap-2.5 px-6 py-2.5 border-2 border-white bg-white text-black rounded-full font-medium text-sm transition-all hover:bg-transparent hover:text-white hover:border-white"
-          >
-            <Eye size={16} />
-            <span>Ver CV</span>
-          </a>
-
-          <a
-            href={PERSONAL.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="group flex items-center gap-2.5 px-6 py-2.5 border-2 border-zinc-600 bg-transparent text-white rounded-full font-medium text-sm transition-all hover:border-zinc-600 hover:bg-zinc-800"
-          >
-            <Github
-              size={16}
-              className="text-zinc-400 group-hover:text-white transition-colors"
-            />
-            <span>GitHub</span>
-          </a>
-
-          <a
-            href={PERSONAL.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-            className="group flex items-center gap-2.5 px-6 py-2.5 border-2 border-zinc-600 bg-transparent text-white rounded-full font-medium text-sm transition-all hover:border-zinc-600 hover:bg-zinc-800"
-          >
-            <Linkedin
-              size={16}
-              className="text-zinc-400 group-hover:text-white transition-colors"
-            />
-            <span>LinkedIn</span>
-          </a>
-
+      <div className="relative max-w-xl">
+        <p className="animate-aparecer font-mono text-xs tracking-wider text-zinc-400 uppercase [animation-delay:200ms] md:text-sm">
+          {PERSONAL.roles.join(" | ")}
+        </p>
+        <h1 className="animate-aparecer mt-5 text-5xl leading-[0.95] font-semibold tracking-tight text-balance [animation-delay:350ms] md:text-7xl lg:text-8xl">
+          {PERSONAL.name}
+        </h1>
+        <p className="animate-aparecer mt-6 max-w-md text-lg leading-snug text-zinc-300 [animation-delay:500ms] md:text-xl">
+          {PERSONAL.tagline}
+        </p>
+        <div className="animate-aparecer mt-9 flex flex-wrap gap-3 [animation-delay:650ms]">
           <a
             href="#projects"
-            aria-label="Ver proyectos"
-            className="group flex items-center gap-2.5 px-6 py-2.5 border-2 border-zinc-600 bg-transparent text-white rounded-full font-medium text-sm transition-all hover:border-zinc-600 hover:bg-zinc-800"
+            className="rounded-full bg-white px-6 py-3 text-sm font-medium text-black transition-colors hover:bg-zinc-300"
           >
-            <Code2
-              size={16}
-              className="text-zinc-400 group-hover:text-white transition-colors"
-            />
-            <span>Ver proyectos</span>
+            Ver proyectos
           </a>
-        </motion.div>
-      </motion.div>
+          <a
+            href="#contact"
+            className="rounded-full border border-zinc-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:border-white"
+          >
+            Hablemos
+          </a>
+        </div>
+      </div>
+
+      <p
+        aria-hidden="true"
+        className="animate-aparecer absolute right-6 bottom-6 hidden font-mono text-xs tracking-wider text-zinc-500 uppercase [animation-delay:1200ms] md:block md:right-12 lg:right-20"
+      >
+        Bajá ↓
+      </p>
     </section>
   );
 }
