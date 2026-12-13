@@ -7,6 +7,8 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
 
 - **Una etapa por chat.** Leer este archivo y `etapas/etapa-N.md` antes de tocar nada. Al terminar, resumen
   corto para Juan (qué se hizo, cómo probarlo, qué quedó pendiente). No pasar a la etapa siguiente.
+- **Al cerrar cada etapa**, el mismo chat escribe `etapas/etapa-(N+1).md` con lo aprendido, y Juan lo
+  aprueba antes de pasar.
 - **Mostrar antes de aplicar** cuando haya una decisión de diseño o de texto. Ser crítico: no darle la razón
   a Juan por defecto.
 - **Rama `feat/rediseno`.** `master` es lo publicado en Vercel y no se toca hasta el final. Commits chicos, en español, con prefijo convencional (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`), como el historial del repo.
@@ -66,16 +68,21 @@ Descartado: loader de logo (las partículas cumplen ese papel), WhatsApp, el pro
 ## Etapas
 
 - [x] **1. Base:** rama, actualización del stack, librerías de animación, limpieza. → `etapas/etapa-1.md`
-- [ ] **2. Prototipo:** inicio con partículas + scroll suave + proyectos fijos. Juan decide si seguimos por
-      ahí. → `etapas/etapa-2.md`
-- [ ] **3 en adelante** (se detallan después del prototipo, una sección por etapa): contenido y textos,
-      resto de las secciones, caso de estudio, celular, accesibilidad y rendimiento, metadatos y og:image
-      para LinkedIn, dominio y publicación.
+- [x] **2. Prototipo:** inicio con partículas + scroll suave + proyectos fijos. Aprobado como primera
+      versión el 13/12. → `etapas/etapa-2.md`
+- [ ] **3. Dirección visual:** retrato y mouse, transformación al bajar, transición de proyectos, color
+      de acento, tipografía y barra superior. Se itera en vivo. → `etapas/etapa-3.md`
+- [ ] **4. Contenido y textos:** Sobre mí, proyectos, el resultado medible confirmado por Juan y metadatos
+      de texto.
+- [ ] **5. Segunda vuelta de dirección visual:** corta, ya con los textos reales. Si no hace falta, se salta.
+- [ ] **6. Resto de las secciones:** Sobre mí con palabras que se iluminan, Cómo trabajo con las
+      partículas, Formación, Stack y Contacto.
+- [ ] **7. Caso de estudio:** la página del sistema de inventario, con capturas de datos inventados.
+- [ ] **8. Celular, accesibilidad y rendimiento.**
+- [ ] **9. Metadatos y og:image, dominio y publicación.**
 
 ## Pendientes conocidos del sitio actual (se resuelven en las etapas)
 
 - Sin `og:image`, `og:url`, canonical, robots ni sitemap: LinkedIn no muestra la vista previa.
-- Textos viejos: "Analista de Sistemas en formación" (metadatos) y "próximo Técnico…" (footer).
-- Link "Código" de la inmobiliaria apunta al perfil y no al repo.
-- `<Analytics />` fuera de `<body>`; error de lint por `Date.now()` en `Contact.tsx`.
+- Texto viejo en los metadatos: "Analista de Sistemas en formación".
 - Dominio `portfolio-seven-swart-42.vercel.app`: cambiarlo antes de compartir en LinkedIn.
