@@ -8,10 +8,71 @@ import { useGSAP } from "@gsap/react";
 import { useLenis } from "lenis/react";
 import { PROJECTS, type Project } from "@/data/projects";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { ATRIBUTO_PARTICULAS, EVENTO_PROYECTO, PAUSA_CAMBIO_PROYECTO } from "@/lib/coreografia";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const N = PROJECTS.length;
+const PASO_TRAMA = 6; // px entre los puntos de la trama con que aparece cada imagen (escala de partícula)
+
+/* Saca la máscara de la trama (cuando termina o la corta otra transición). */
+function limpiarMascara(el: HTMLElement) {
+  for (const prop of ["mask-image", "mask-size", "mask-repeat"]) {
+    el.style.removeProperty(prop);
+    el.style.removeProperty(`-webkit-${prop}`);
+  }
+}
+
+/* Pinta la máscara de la trama: puntos de `radio` px y un frente (en %) que avanza desde un lado. */
+function pintarTrama(el: HTMLElement, radio: number, frente: number, desdeAbajo: boolean) {
+  const sentido = desdeAbajo ? "to top" : "to bottom";
+  const mascara =
+    `linear-gradient(${sentido}, #000 ${frente}%, transparent ${frente + 25}%), ` +
+    `radial-gradient(circle, #000 ${radio}px, transparent ${radio + 0.6}px)`;
+  el.style.setProperty("mask-image", mascara);
+  el.style.setProperty("-webkit-mask-image", mascara);
+  for (const [prop, valor] of [
+    ["mask-size", `100% 100%, ${PASO_TRAMA}px ${PASO_TRAMA}px`],
+    ["mask-repeat", "no-repeat, repeat"],
+  ]) {
+    el.style.setProperty(prop, valor);
+    el.style.setProperty(`-webkit-${prop}`, valor);
+  }
+}
+
+/*
+  Trama de puntos: la imagen aparece primero como puntitos (como las partículas del inicio) que crecen,
+  y un frente desde el lado del scroll la termina de cerrar. Es una máscara CSS de dos capas que se
+  suman: los puntos y un degradé que avanza. Al terminar, la máscara se saca.
+*/
+function revelarConTrama(el: HTMLElement, desdeAbajo: boolean) {
+  const estado = { radio: 0.4, frente: -25 };
+  const pintar = () => pintarTrama(el, estado.radio, estado.frente, desdeAbajo);
+  const tl = gsap.timeline({ onComplete: () => limpiarMascara(el) });
+  tl.call(() => {
+    pintar();
+    gsap.set(el, { autoAlpha: 1, zIndex: 2 });
+  });
+  tl.to(estado, { radio: PASO_TRAMA * 0.75, duration: 0.9, ease: "power2.in", onUpdate: pintar }, 0);
+  tl.to(estado, { frente: 100, duration: 0.85, ease: "power2.inOut", onUpdate: pintar }, 0.3);
+  return tl;
+}
+
+/* Al revés: la imagen se deshace en puntos que se achican hasta desaparecer (las partículas toman su lugar). */
+function ocultarConTrama(el: HTMLElement) {
+  const estado = { radio: PASO_TRAMA * 0.75 };
+  const pintar = () => pintarTrama(el, estado.radio, -25, true);
+  const tl = gsap.timeline({
+    onComplete: () => {
+      gsap.set(el, { autoAlpha: 0 });
+      limpiarMascara(el);
+    },
+  });
+  tl.call(pintar);
+  tl.to(estado, { radio: 0, duration: 0.45, ease: "power2.out", onUpdate: pintar }, 0);
+  return tl;
+}
+
 const numero = (i: number) => String(i + 1).padStart(2, "0");
 
 /* Título partido en letras (para el desenfoque letra por letra). Los lectores de pantalla leen el texto entero. */
@@ -99,6 +160,8 @@ export default function Projects() {
   const trigger = useRef<ScrollTrigger | null>(null);
   const activoRef = useRef(0);
   const anterior = useRef(0);
+  const tramaActiva = useRef<gsap.core.Timeline | null>(null); // trama en curso (se corta si cambia otra vez)
+  const llegada = useRef(true); // la primera imagen ya está visible (sin partículas, desde el principio)
   const [activo, setActivo] = useState(0);
   const lenis = useLenis();
   const reduced = useReducedMotion();
@@ -128,6 +191,45 @@ export default function Projects() {
     { scope: seccion },
   );
 
+  /*
+    Llegada: mientras la sección sube, las partículas de la ola se juntan en el recuadro de la primera
+    imagen (ver ZonaParticulas). Cuando queda fija, la imagen real aparece con la trama; si se vuelve a
+    subir, se esconde y las partículas reaparecen.
+  */
+  useGSAP(
+    () => {
+      if (reduced) return;
+      const primera = gsap.utils.selector(seccion)('[data-imagen="0"]')[0] as HTMLElement | undefined;
+      if (!primera) return;
+      const sincronizar = (progreso: number) => {
+        const llego = progreso >= 0.995;
+        if (llego === llegada.current) return;
+        llegada.current = llego;
+        if (activoRef.current !== 0) return;
+        tramaActiva.current?.kill();
+        limpiarMascara(primera);
+        gsap.killTweensOf(primera);
+        if (llego) tramaActiva.current = revelarConTrama(primera, true);
+        else gsap.to(primera, { autoAlpha: 0, duration: 0.35, ease: "power2.out" });
+      };
+      llegada.current = false;
+      gsap.set(primera, { autoAlpha: 0 });
+      const st = ScrollTrigger.create({
+        trigger: seccion.current,
+        start: "top bottom",
+        end: "top top",
+        invalidateOnRefresh: true,
+        onUpdate: (self) => sincronizar(self.progress),
+        onRefresh: (self) => sincronizar(self.progress),
+      });
+      sincronizar(st.progress);
+      return () => {
+        llegada.current = true;
+      };
+    },
+    { scope: seccion, dependencies: [reduced] },
+  );
+
   // Transición entre proyectos.
   useGSAP(
     () => {
@@ -135,6 +237,8 @@ export default function Projects() {
       const a = activo;
       if (de === a) return;
       anterior.current = a;
+      // Avisa a las partículas (ZonaParticulas) para que deshagan la imagen y armen la siguiente.
+      window.dispatchEvent(new CustomEvent(EVENTO_PROYECTO, { detail: a }));
 
       const q = gsap.utils.selector(seccion);
       const panelIn = q(`[data-panel="${a}"]`);
@@ -142,6 +246,8 @@ export default function Projects() {
       const imgOut = q(`[data-imagen="${de}"]`);
 
       gsap.killTweensOf([...q(".panel"), ...q(".panel .letra"), ...q(".panel .extra"), ...q(".imagen"), ...q(".imagen > *")]);
+      tramaActiva.current?.kill();
+      q(".imagen").forEach(limpiarMascara);
       gsap.set(q(".panel"), { autoAlpha: 0 });
       gsap.set(q(".imagen"), { autoAlpha: 0, zIndex: 0 });
       gsap.set(panelIn, { autoAlpha: 1 });
@@ -163,16 +269,27 @@ export default function Projects() {
         { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, delay: 0.15, ease: "power2.out" },
       );
 
-      // Imagen: la nueva se descubre desde el lado del scroll, sobre la anterior que se achica.
       const desdeAbajo = a > de;
-      gsap.set(imgOut, { autoAlpha: 1, zIndex: 1 });
+      const conParticulas = document.documentElement.hasAttribute(ATRIBUTO_PARTICULAS) && llegada.current;
+      if (conParticulas) {
+        // Con partículas: la imagen actual se deshace en puntos, las partículas viajan y arman la
+        // siguiente, y recién ahí aparece la imagen real.
+        const tl = gsap.timeline();
+        if (!(de === 0 && !llegada.current)) {
+          gsap.set(imgOut, { autoAlpha: 1, zIndex: 1 });
+          tl.add(ocultarConTrama(imgOut[0]), 0);
+        }
+        tl.add(revelarConTrama(imgIn[0], desdeAbajo), PAUSA_CAMBIO_PROYECTO);
+        tramaActiva.current = tl;
+        return;
+      }
+
+      // Sin partículas: la nueva se descubre con la trama sobre la anterior, que se achica.
+      if (de === 0 && !llegada.current) gsap.set(imgOut, { autoAlpha: 0 });
+      else gsap.set(imgOut, { autoAlpha: 1, zIndex: 1 });
       gsap.fromTo(imgOut[0].firstElementChild, { scale: 1 }, { scale: 0.92, duration: 1, ease: "power3.inOut" });
-      gsap.fromTo(
-        imgIn,
-        { autoAlpha: 1, zIndex: 2, clipPath: desdeAbajo ? "inset(100% 0% 0% 0%)" : "inset(0% 0% 100% 0%)" },
-        { clipPath: "inset(0% 0% 0% 0%)", duration: 1, ease: "power3.inOut" },
-      );
       gsap.fromTo(imgIn[0].firstElementChild, { scale: 1.25 }, { scale: 1, duration: 1.3, ease: "power3.out" });
+      tramaActiva.current = revelarConTrama(imgIn[0], desdeAbajo);
     },
     { scope: seccion, dependencies: [activo, reduced] },
   );
@@ -190,7 +307,7 @@ export default function Projects() {
       ref={seccion}
       id="projects"
       aria-label="Proyectos"
-      className="relative flex h-svh flex-col overflow-hidden bg-black px-6 pt-20 pb-6 md:px-12 md:pt-24 md:pb-10 lg:px-20"
+      className="relative flex h-svh flex-col overflow-hidden px-6 pt-20 pb-6 md:px-12 md:pt-24 md:pb-10 lg:px-20"
     >
       <div className="flex items-baseline justify-between font-mono text-xs tracking-wider text-zinc-500 uppercase">
         <h2>Proyectos</h2>
@@ -201,7 +318,7 @@ export default function Projects() {
 
       <div className="mt-6 grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-6 md:mt-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-1 md:items-center md:gap-14">
         {/* Imagen (arriba en celular, a la derecha en escritorio) */}
-        <div className="relative h-full min-h-0 md:order-2 md:h-auto md:aspect-16/10">
+        <div data-destino-particulas className="relative h-full min-h-0 md:order-2 md:h-auto md:aspect-16/10">
           {PROJECTS.map((project, i) => (
             <div
               key={project.title}

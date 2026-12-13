@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { PAUSA_CAMBIO_PROYECTO } from "@/lib/coreografia";
 
 /*
   Retrato de partículas (Three.js, un solo draw call).
@@ -10,6 +11,10 @@ import * as THREE from "three";
   - intro: los puntos llegan desde una nube y se juntan en la cara (~1,6 s);
   - morph (0 → 1, lo mueve el scroll): la cara se desarma, pasa por una nube y se rearma como una ola
     de puntos en perspectiva, abajo de la pantalla;
+  - imagen (0 → 1, lo mueve el scroll): al llegar a Proyectos, la ola se junta en el recuadro de la
+    imagen del primer proyecto y la dibuja en puntos; cuando llega, se disuelve y queda la imagen real;
+  - cambio de proyecto: las partículas reaparecen sobre la imagen, se desarman pasando por una nube y
+    dibujan la imagen siguiente (A → B); después se disuelven otra vez;
   - mouse: cada punto está atado a su lugar con un resorte (física en JS). El cursor lo empuja y lo
     arrastra en la dirección en que se mueve; al soltarlo vuelve, se pasa un poco y se asienta.
   Las coordenadas son píxeles CSS con el origen en el centro del canvas.
@@ -22,6 +27,12 @@ const DURACION_INTRO = 1.6; // s
 // Ola: al bajar, los puntos forman un terreno en perspectiva que ondula abajo de la pantalla.
 const COLUMNAS_OLA = 150;
 const FILAS_OLA = 64;
+
+// Imagen del primer proyecto
+const DISOLUCION = 2.2; // qué tan rápido se apagan las partículas cuando aparece la imagen real (1/s)
+const APARICION = 10; // qué tan rápido vuelven a aparecer al cambiar de proyecto (1/s)
+const ESPERA_CAMBIO = 0.15; // s entre que aparecen y empiezan a moverse
+const NUBE_CAMBIO = 160; // px que se abren al pasar de una imagen a otra
 
 // Cantidad de puntos: uno cada PX_POR_PUNTO px² de pantalla, entre un mínimo y un máximo.
 const PX_POR_PUNTO = 68;
@@ -73,6 +84,16 @@ const vertexShader = /* glsl */ `
   attribute float aShade;
   attribute float aEnGrilla;
   attribute vec2 aDesvio; // corrimiento por el mouse (px), calculado en JS
+  attribute vec2 aImagen; // lugar en el recuadro de la imagen del proyecto (-0,5…0,5)
+  attribute float aBrilloImagen; // brillo en ese lugar; < 0 = punto que no se usa en la imagen
+  attribute vec2 aImagenB; // lo mismo para la imagen a la que se está cambiando
+  attribute float aBrilloImagenB;
+
+  uniform float uImagen;
+  uniform vec2 uRectCentro;
+  uniform vec2 uRectTam;
+  uniform float uDisuelto;
+  uniform float uCambio; // 0 = imagen A, 1 = imagen B
 
   varying float vAlpha;
   varying float vShade;
@@ -113,16 +134,28 @@ const vertexShader = /* glsl */ `
     // Mouse: el corrimiento solo vale mientras el punto está en la cara.
     pos += aDesvio * (1.0 - m);
 
+    // Imagen del proyecto: la ola se junta en el recuadro, cada punto en su momento.
+    float mi = smoothstep(0.0, 1.0, clamp(uImagen * 1.5 - aSeed.y * 0.5, 0.0, 1.0));
+    float c = smoothstep(0.0, 1.0, clamp(uCambio * 1.4 - aSeed.x * 0.4, 0.0, 1.0));
+    vec2 enImagen = uRectCentro + mix(aImagen, aImagenB, c) * uRectTam;
+    enImagen += (dir * (0.35 + aSeed.w * 0.65) + perp * (aSeed.y - 0.5)) * ${f(NUBE_CAMBIO)} * sin(c * 3.14159);
+    pos = mix(pos, enImagen, mi);
+    pos += dir * (30.0 + aSeed.w * 110.0) * sin(mi * 3.14159);
+
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 0.0, 1.0);
 
     float tamCara = mix(${f(TAM_PUNTO_MIN)}, ${f(TAM_PUNTO_MAX)}, aShade);
-    gl_PointSize = mix(tamCara, tamDestino, m) * uPixelRatio;
+    float brilloImagen = mix(max(aBrilloImagen, 0.0), max(aBrilloImagenB, 0.0), c);
+    float usadoImagen = mix(step(0.0, aBrilloImagen), step(0.0, aBrilloImagenB), c);
+    float tamImagen = 1.2 + 1.6 * brilloImagen;
+    gl_PointSize = mix(mix(tamCara, tamDestino, m), tamImagen, mi) * uPixelRatio;
 
     // Los hombros se funden con el fondo en lugar de cortar en seco.
     float fundido = smoothstep(${f(-0.5 - EXTENSION_PECHO)}, ${f(-0.38 - EXTENSION_PECHO)}, position.y);
     float titileo = 1.0 - ${f(TITILEO)} * (0.5 + 0.5 * sin(uTime * (1.2 + aSeed.y * 1.6) + aSeed.x * 40.0));
-    vAlpha = mix(fundido * titileo, brilloDestino, m) * smoothstep(0.0, 0.6, e);
-    vShade = mix(aShade, 1.0, m);
+    float alfaImagen = usadoImagen * (0.18 + 0.82 * brilloImagen) * (1.0 - uDisuelto);
+    vAlpha = mix(mix(fundido * titileo, brilloDestino, m), alfaImagen, mi) * smoothstep(0.0, 0.6, e);
+    vShade = mix(mix(aShade, 1.0, m), brilloImagen, mi);
   }
 `;
 
@@ -361,9 +394,60 @@ function muestrearPuntillismo(imagen: HTMLImageElement, cantidad: number, azar: 
   return { posiciones, shade };
 }
 
+/*
+  Imagen del proyecto: una trama regular de cols × filas puntos sobre el recuadro (como la trama de
+  puntos con que aparece la imagen real), cada uno con el brillo de la imagen en ese lugar. La imagen se
+  recorta como "cover" anclada arriba a la izquierda, igual que en la página. Los puntos que sobran no
+  se usan (brillo -1).
+*/
+function muestrearImagen(imagen: HTMLImageElement, cantidad: number, aspecto: number, azar: () => number) {
+  const cols = Math.max(4, Math.round(Math.sqrt(cantidad * aspecto)));
+  const filas = Math.max(4, Math.floor(cantidad / cols));
+  const canvas = document.createElement("canvas");
+  canvas.width = cols;
+  canvas.height = filas;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("Sin canvas 2D");
+  const iw = imagen.naturalWidth || imagen.width;
+  const ih = imagen.naturalHeight || imagen.height;
+  const sw = iw / ih > aspecto ? ih * aspecto : iw;
+  const sh = iw / ih > aspecto ? ih : iw / aspecto;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, cols, filas);
+  ctx.drawImage(imagen, 0, 0, sw, sh, 0, 0, cols, filas);
+  const { data } = ctx.getImageData(0, 0, cols, filas);
+
+  const lugares = cols * filas;
+  const orden = Array.from({ length: cantidad }, (_, i) => i);
+  for (let i = orden.length - 1; i > 0; i--) {
+    const j = Math.floor(azar() * (i + 1));
+    [orden[i], orden[j]] = [orden[j], orden[i]];
+  }
+  const posiciones = new Float32Array(cantidad * 2);
+  const brillo = new Float32Array(cantidad);
+  for (let i = 0; i < cantidad; i++) {
+    const lugar = orden[i];
+    if (lugar >= lugares) {
+      brillo[i] = -1;
+      continue;
+    }
+    const x = lugar % cols;
+    const y = Math.floor(lugar / cols);
+    posiciones[i * 2] = (x + 0.5) / cols - 0.5;
+    posiciones[i * 2 + 1] = 0.5 - (y + 0.5) / filas;
+    const k = lugar * 4;
+    brillo[i] = (0.299 * data[k] + 0.587 * data[k + 1] + 0.114 * data[k + 2]) / 255;
+  }
+  return { posiciones, brillo };
+}
+
 export interface RetratoParticulas {
   /* 0 = cara, 1 = ola. Se suaviza dentro del bucle. */
   setMorph(valor: number): void;
+  /* 0 = ola, 1 = imagen del proyecto armada (y después disuelta). */
+  setImagen(valor: number): void;
+  /* Deshace la imagen actual y arma la del proyecto i. */
+  cambiarProyecto(i: number): void;
   setActivo(activo: boolean): void;
   dispose(): void;
 }
@@ -371,6 +455,8 @@ export interface RetratoParticulas {
 export function crearRetratoParticulas(
   contenedor: HTMLElement,
   imagen: HTMLImageElement,
+  /* Imágenes de los proyectos (null si no tiene) y el recuadro donde se muestran. Opcionales. */
+  proyecto?: { imagenes: (HTMLImageElement | null)[]; recuadro: HTMLElement },
 ): RetratoParticulas {
   // Si no hay WebGL, esto tira una excepción: el componente muestra la foto.
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
@@ -421,6 +507,40 @@ export function crearRetratoParticulas(
   geometry.setAttribute("aShade", new THREE.BufferAttribute(shade, 1));
   geometry.setAttribute("aEnGrilla", new THREE.BufferAttribute(enGrilla, 1));
 
+  // Imágenes de los proyectos, con la proporción que tiene el recuadro al cargar. Cada una reparte los
+  // puntos en otro orden: al cambiar, cada punto viaja a otro lugar.
+  const vacia = { posiciones: new Float32Array(cantidad * 2), brillo: new Float32Array(cantidad).fill(-1) };
+  const imagenes = (proyecto?.imagenes ?? []).map((img) => {
+    if (!img || !proyecto) return vacia;
+    const r = proyecto.recuadro.getBoundingClientRect();
+    const aspecto = r.width > 0 && r.height > 0 ? r.width / r.height : 1.6;
+    return muestrearImagen(img, cantidad, aspecto, azar);
+  });
+  const crearAtributo = (datos: Float32Array, tam: number) => {
+    const a = new THREE.BufferAttribute(new Float32Array(datos), tam);
+    a.setUsage(THREE.DynamicDrawUsage);
+    return a;
+  };
+  const primera = imagenes[0] ?? vacia;
+  const imagenA = crearAtributo(primera.posiciones, 2);
+  const brilloA = crearAtributo(primera.brillo, 1);
+  const imagenB = crearAtributo(primera.posiciones, 2);
+  const brilloB = crearAtributo(primera.brillo, 1);
+  geometry.setAttribute("aImagen", imagenA);
+  geometry.setAttribute("aBrilloImagen", brilloA);
+  geometry.setAttribute("aImagenB", imagenB);
+  geometry.setAttribute("aBrilloImagenB", brilloB);
+  const cargar = (pos: THREE.BufferAttribute, bri: THREE.BufferAttribute, i: number) => {
+    const datos = imagenes[i] ?? vacia;
+    (pos.array as Float32Array).set(datos.posiciones);
+    (bri.array as Float32Array).set(datos.brillo);
+    pos.needsUpdate = true;
+    bri.needsUpdate = true;
+  };
+  let proyectoA = 0;
+  let proyectoB = 0;
+  let inicioCambio = -1; // tiempo en que empezó el cambio de proyecto; -1 = sin cambio
+
   // Física del mouse: corrimiento y velocidad de cada punto, y su lugar en pantalla (px).
   const desvio = new Float32Array(cantidad * 2);
   const velocidad = new Float32Array(cantidad * 2);
@@ -437,6 +557,11 @@ export function crearRetratoParticulas(
     uFaceSize: { value: 600 },
     uFaceCenter: { value: new THREE.Vector2() },
     uViewport: { value: new THREE.Vector2(1, 1) },
+    uImagen: { value: 0 },
+    uRectCentro: { value: new THREE.Vector2() },
+    uRectTam: { value: new THREE.Vector2(1, 1) },
+    uDisuelto: { value: 0 },
+    uCambio: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({
     vertexShader,
@@ -547,6 +672,8 @@ export function crearRetratoParticulas(
   }
 
   let morphObjetivo = 0;
+  let imagenObjetivo = 0;
+  let vacioDibujado = false; // con la imagen real ya visible, no hace falta seguir dibujando
   let activo = false;
   let ultimo = performance.now();
 
@@ -561,6 +688,35 @@ export function crearRetratoParticulas(
     uniforms.uIntro.value = Math.min(1, tiempo / DURACION_INTRO);
     const suavizado = 1 - Math.exp(-6 * dt);
     uniforms.uMorph.value += (morphObjetivo - uniforms.uMorph.value) * suavizado;
+    uniforms.uImagen.value += (imagenObjetivo - uniforms.uImagen.value) * suavizado;
+    // Cambio de proyecto: aparecen, esperan un instante, viajan de A a B y al final B pasa a ser A.
+    let enCambio = false;
+    if (inicioCambio >= 0) {
+      const duracion = PAUSA_CAMBIO_PROYECTO - ESPERA_CAMBIO;
+      const t = THREE.MathUtils.clamp((tiempo - inicioCambio - ESPERA_CAMBIO) / duracion, 0, 1);
+      uniforms.uCambio.value = t * t * (3 - 2 * t);
+      enCambio = t < 1;
+      if (!enCambio) {
+        cargar(imagenA, brilloA, proyectoB);
+        proyectoA = proyectoB;
+        uniforms.uCambio.value = 0;
+        inicioCambio = -1;
+      }
+    }
+    const disuelto = uniforms.uImagen.value > 0.97 && !enCambio ? 1 : 0;
+    const ritmo = disuelto > uniforms.uDisuelto.value ? DISOLUCION : APARICION;
+    uniforms.uDisuelto.value += (disuelto - uniforms.uDisuelto.value) * (1 - Math.exp(-ritmo * dt));
+
+    // El recuadro de la imagen se mueve con la página: se mide en cada cuadro mientras hace falta.
+    if (proyecto && (imagenObjetivo > 0 || uniforms.uImagen.value > 0.001)) {
+      const base = contenedor.getBoundingClientRect();
+      const r = proyecto.recuadro.getBoundingClientRect();
+      uniforms.uRectCentro.value.set(
+        r.left + r.width / 2 - base.left - base.width / 2,
+        -(r.top + r.height / 2 - base.top - base.height / 2),
+      );
+      uniforms.uRectTam.value.set(r.width, r.height);
+    }
 
     fuerzaMouse += ((mouse ? 1 : 0) - fuerzaMouse) * (1 - Math.exp(-8 * dt));
     if (mouse && mouseAnterior && dt > 0) {
@@ -586,12 +742,43 @@ export function crearRetratoParticulas(
       atributoDesvio.needsUpdate = true;
     }
 
+    if (uniforms.uDisuelto.value > 0.995 && uniforms.uImagen.value > 0.99) {
+      if (vacioDibujado) return;
+      vacioDibujado = true;
+    } else {
+      vacioDibujado = false;
+    }
     renderer.render(scene, camera);
   }
 
   return {
     setMorph(valor) {
       morphObjetivo = THREE.MathUtils.clamp(valor, 0, 1);
+    },
+    setImagen(valor) {
+      imagenObjetivo = proyecto ? THREE.MathUtils.clamp(valor, 0, 1) : 0;
+    },
+    cambiarProyecto(i) {
+      if (!proyecto || i < 0 || i >= imagenes.length) return;
+      const actual = inicioCambio >= 0 ? proyectoB : proyectoA;
+      if (i === actual) return;
+      // Si todavía no llegaron a la imagen (siguen en la ola), solo cambia el destino.
+      if (uniforms.uImagen.value < 0.97) {
+        cargar(imagenA, brilloA, i);
+        proyectoA = proyectoB = i;
+        inicioCambio = -1;
+        uniforms.uCambio.value = 0;
+        return;
+      }
+      // Si estaba a mitad de otro cambio, se toma el destino anterior como punto de partida.
+      if (inicioCambio >= 0) {
+        cargar(imagenA, brilloA, proyectoB);
+        proyectoA = proyectoB;
+      }
+      cargar(imagenB, brilloB, i);
+      proyectoB = i;
+      uniforms.uCambio.value = 0;
+      inicioCambio = tiempo;
     },
     setActivo(valor) {
       if (valor === activo) return;

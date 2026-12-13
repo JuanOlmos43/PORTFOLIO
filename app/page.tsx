@@ -22,8 +22,9 @@ export default function Home() {
         <div className="mx-auto flex min-h-svh max-w-4xl items-center px-6 py-32">
           <About />
         </div>
+        {/* Al llegar, la ola se junta en la imagen del primer proyecto. */}
+        <Projects />
       </ZonaParticulas>
-      <Projects />
       <Columna>
         <Stack />
         <Education />

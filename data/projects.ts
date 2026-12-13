@@ -23,6 +23,8 @@ export const PROJECTS: Project[] = [
       "Sistema web para controlar el stock de un comercio. Relevé cómo trabajaban, escribí las especificaciones por etapas y lo desarrollé con ellas.",
     result: "Resultado medible: a confirmar.",
     tech: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
+    // Maqueta provisoria (sin datos): las capturas con datos inventados se hacen en la etapa 7.
+    image: "/projects/inventario-maqueta.svg",
     linkPending: "Caso de estudio · próximamente",
   },
   {

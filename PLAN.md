@@ -71,6 +71,13 @@ Los valores exactos están al principio de `lib/particulas.ts`.
   puntos en perspectiva que ondula en la parte de abajo y se pierde en el horizonte; el centro queda
   libre para el texto. Termina al bajar el 85 % de una pantalla. Se descartaron la grilla plana (se leía
   como textura) y las estrellas (genéricas). El diagrama de "Cómo trabajo" (etapa 6) puede salir de la ola.
+- **Proyectos:** la sección es transparente y las partículas siguen detrás. Mientras sube, la ola se junta
+  en el recuadro y dibuja en puntos la imagen del primer proyecto; al fijarse, la imagen real aparece
+  con una **trama de puntos** (máscara CSS, puntos cada 6 px) y las partículas se disuelven. Al cambiar
+  de proyecto, la imagen se deshace en puntos, las partículas pasan por una nube y arman la siguiente
+  (1,1 s, en `lib/coreografia.ts`). Se descartaron el barrido y la tinta en WebGL (un segundo efecto
+  firma competiría con las partículas). Una imagen por proyecto; el sistema de inventario usa una
+  maqueta sin datos hasta la etapa 7.
 
 Pendiente para la etapa 5: que el mouse convenza del todo (a Juan todavía no le cierra), y remarcar el
 cuello del polo emparejando las dos solapas (retocando la imagen, no en el código).
