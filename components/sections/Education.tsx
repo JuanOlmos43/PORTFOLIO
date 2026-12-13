@@ -79,7 +79,7 @@ export default function Education() {
                 </p>
                 <p className="mt-0.5 text-xs text-zinc-400">UADER</p>
               </div>
-              <span className="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium uppercase tracking-wider text-emerald-400">
+              <span className="shrink-0 rounded-full border border-zinc-500 bg-white/5 px-3 py-1 text-xs font-medium uppercase tracking-wider text-white">
                 Graduado
               </span>
             </div>
