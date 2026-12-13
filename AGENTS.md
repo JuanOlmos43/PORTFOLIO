@@ -1,3 +1,89 @@
+# AGENTS.md — Portfolio de Juan Emanuel Olmos
+
+Instrucciones para asistentes de código (Claude Code, Codex, Cursor…). Claude Code lo lee directamente
+(v2.1.277 o más): no agregar un `CLAUDE.md`, porque si existe Claude Code lee ese y no este.
+El repo es **público**: nada de este archivo puede tener datos privados.
+
+## Qué es
+
+Portfolio personal en Next.js (una sola página + página del caso de estudio). Se está rediseñando:
+**`PLAN.md` es la fuente de verdad** (visión, guion, datos, etapas) y cada etapa se detalla en
+`etapas/etapa-N.md`. Leé los dos antes de tocar nada.
+
+## Cómo trabajar
+
+- **Una etapa por chat.** No pasar a la siguiente sin el OK de Juan. Al terminar: resumen corto
+  (qué se hizo, cómo probarlo, qué quedó pendiente).
+- **Mostrar antes de aplicar** cualquier decisión de diseño o de texto. Ser crítico: no darle la razón
+  a Juan por defecto; si algo no conviene, decirlo y proponer otra cosa.
+- **Ramas:** `master` es lo publicado en Vercel y no se toca hasta el final. El trabajo va en `feat/rediseno`.
+  No hacer push ni publicar sin que Juan lo pida.
+- **Commits** chicos, en español, con prefijo convencional (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`).
+- Trabajar en esta carpeta, sin worktree: `inspiracion/` no está en git.
+
+## Comandos
+
+Node 26 (Next pide 20.9 o más).
+
+```bash
+npm run dev        # desarrollo en http://localhost:3000
+npm run lint       # ESLint
+npx tsc --noEmit   # tipos
+npm run build      # build de producción
+```
+
+Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visible, probarlo en
+`npm run dev` y revisar la consola del navegador. No hay previews: se publica al final.
+
+## Stack y versiones
+
+- Next 16 (App Router, Turbopack), React 19, TypeScript 6, Tailwind CSS 4.
+- Animación actual: Framer Motion. Rediseño: Lenis (scroll suave), GSAP + `@gsap/react` (ScrollTrigger),
+  Three.js (partículas).
+- **TypeScript queda en 6.0.x** (`~6.0`): typescript-eslint todavía no soporta la 7 y `npm run lint`
+  dejaría de andar.
+- No actualizar `framer-motion`, `lucide-react` ni `eslint` 10 sin decidirlo en la etapa de diseño.
+- Documentación: antes de escribir código con una API (Next, GSAP, Lenis, Three…), consultar Context7.
+  Para Next, la doc de la versión instalada está en `node_modules/next/dist/docs/`.
+- Lenis + GSAP: un solo bucle de animación. Lenis con `autoRaf: false`, movido desde `gsap.ticker`, y
+  `ScrollTrigger.update` en el scroll de Lenis (ver `app/prueba-librerias/`).
+- No aprobar scripts de instalación de npm (`npm install-scripts approve`) sin preguntar.
+
+## Estructura
+
+- `app/` — layout, página principal y rutas. `app/prueba-librerias/` es una prueba solo para desarrollo
+  (en producción da 404) y se reemplaza en la etapa 2.
+- `components/sections/` — secciones de la página; `components/layout/` y `components/ui/` — piezas comunes.
+- `data/` — textos, datos personales, proyectos y stack. Los datos van acá, no escritos en los componentes.
+- `hooks/`, `lib/` — hooks y variantes de animación.
+- `public/` — imágenes (en `.webp`) y CV.
+
+## Convenciones de código
+
+- TypeScript estricto. Alias `@/` para importar desde la raíz.
+- `"use client"` solo en los componentes que lo necesitan (estado, efectos, animación, APIs del navegador).
+- Estilos con clases de Tailwind; nada de CSS suelto salvo en `app/globals.css`.
+- Código con WebGL o animaciones: limpiar todo al desmontar (`dispose`, quitar listeners y tickers) y
+  respetar `prefers-reduced-motion`.
+- El contenido principal (nombre, qué hace, cómo contactarlo) tiene que entenderse aunque la animación
+  no cargue.
+
+## Textos del sitio
+
+Español rioplatense (vos), cortos y sin exagerar. Nada de frases de marketing ni títulos inflados.
+
+## Confidencialidad (caso de estudio del sistema de inventario)
+
+- Nunca nombrar el comercio ni su marca, ni en textos, ni en nombres de archivo, ni en metadatos.
+- Sin datos reales (precios, stock, proveedores, clientes). Capturas solo con datos inventados: la base
+  de pruebas de ese sistema es una copia de datos reales, así que tampoco sirve.
+- No enlazar el repo ni la app publicada del sistema.
+- La carpeta del sistema es **solo lectura** (ruta en `inspiracion/privado.md`): leer specs y código,
+  pero no correr `npm`, tests ni el servidor ahí (escriben archivos y usan sus bases).
+- Antes de publicar cualquier número del sistema, confirmarlo con Juan.
+- `inspiracion/` es privada (está en `.gitignore`): no copiar su contenido a archivos versionados ni
+  nombrar las fuentes (sitios de referencia) en commits, código o documentación.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
