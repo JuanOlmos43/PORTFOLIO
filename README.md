@@ -1,49 +1,46 @@
-# Portafolio Personal
+# Portfolio — Juan Emanuel Olmos
 
-Este es mi proyecto de portafolio personal de una sola página, construido con [Next.js](https://nextjs.org) y React. Está diseñado para mostrar mis proyectos, habilidades, experiencia y educación de una manera moderna, rápida y profesional.
+Portfolio personal: quién soy, cómo trabajo, proyectos y contacto. Está en pleno rediseño
+(rama `feat/rediseno`, plan en `PLAN.md`).
 
-## 🚀 Empezando
+## Stack
 
-Para ejecutar este proyecto localmente, asegúrate de tener Node.js instalado. Luego, sigue estos pasos:
+- **[Next.js 16](https://nextjs.org)** (App Router, Turbopack) con **React 19**
+- **TypeScript 6**
+- **Tailwind CSS 4**
+- **Framer Motion** para las animaciones actuales
+- Para el rediseño: **[Lenis](https://lenis.darkroom.engineering)** (scroll suave),
+  **[GSAP](https://gsap.com)** + `@gsap/react` (ScrollTrigger) y **[Three.js](https://threejs.org)** (partículas)
+- **Vercel Analytics** y deploy en **Vercel**
+- Formulario de contacto con **Formspree**
 
-1. Clona el repositorio o descarga el código.
-2. Instala las dependencias y ejecuta el servidor de desarrollo:
+## Cómo correrlo
+
+Necesitás Node.js 20.9 o superior (se desarrolla con Node 26).
 
 ```bash
+npm install
 npm run dev
-# o
-yarn dev
-# o
-pnpm dev
-# o
-bun dev
 ```
 
-3. Abre [http://localhost:3000](http://localhost:3000) en tu navegador para ver el portafolio.
+Abrí [http://localhost:3000](http://localhost:3000).
 
-Puedes empezar a hacer cambios directamente modificando los componentes en el proyecto. La página se actualizará automáticamente (Hot Reloading) a medida que guardes los archivos.
+Otros comandos:
 
-## 🛠️ Tecnologías Principales
+```bash
+npm run lint       # ESLint
+npx tsc --noEmit   # chequeo de tipos
+npm run build      # build de producción
+```
 
-- **[Next.js](https://nextjs.org)** - Framework de React
-- **React** - Librería para la interfaz de usuario
-- **CSS / Tailwind** - Para los estilos y diseño responsivo
-- **Framer Motion** - (Opcional, según la configuración) Para las animaciones en el viewport
-- **Geist Font** - Tipografía base optimizada directamente de Vercel
+En desarrollo también está `/prueba-librerias`, una página mínima que prueba Lenis, GSAP y Three.js
+juntos. En producción devuelve 404.
 
-## 📂 Visión General del Proyecto
+## Estructura
 
-Este portafolio incluye las siguientes secciones (organizadas en componentes reutilizables):
-
-- **Inicio (Hero)**: Una presentación impactante al cargar la página.
-- **Sobre Mí (About)**: Breve descripción de mi perfil profesional.
-- **Tecnologías (Stack)**: Las herramientas, lenguajes y frameworks que utilizo.
-- **Proyectos (Projects)**: Una galería visual de mis mejores trabajos.
-- **Educación (Education)**: Formación académica y cursos relevantes.
-- **Contacto (Contact)**: Enlaces a mis redes (LinkedIn, GitHub) e información de contacto.
-
-## ☁️ Despliegue
-
-La forma más fácil y recomendada de desplegar esta aplicación de Next.js es utilizando [Vercel](https://vercel.com/new?utm_medium=default-template&filter=next.js), de los propios creadores de Next.js.
-
-Para más detalles sobre los pasos de producción, puedes revisar la [documentación de despliegue de Next.js](https://nextjs.org/docs/app/building-your-application/deploying).
+- `app/` — layout, página principal y rutas
+- `components/sections/` — secciones de la página (Hero, About, Stack, Projects, Education, Contact)
+- `components/layout/`, `components/ui/` — navegación, footer y piezas reutilizables
+- `data/` — textos, proyectos, stack y datos personales
+- `hooks/`, `lib/` — hooks y variantes de animación
+- `public/` — imágenes y CV
