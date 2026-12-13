@@ -3,18 +3,57 @@ import * as THREE from "three";
 /*
   Retrato de partículas (Three.js, un solo draw call).
 
-  Cada punto tiene dos destinos: su lugar en la cara (muestreado de la foto, más puntos donde la
-  imagen es más clara) y un lugar en una grilla. Todo el movimiento se calcula en el shader:
+  Cada punto tiene dos destinos: su lugar en la cara (muestreado de la foto en puntillismo: más puntos
+  donde la imagen es más clara, repartidos parejo) y un lugar en una grilla. Todo el movimiento se
+  calcula en el shader:
+  - reposo: cada punto se mece un poco y titila, para que la cara no quede quieta;
   - intro: los puntos llegan desde una nube y se juntan en la cara (~1,6 s);
   - morph (0 → 1, lo mueve el scroll): la cara se desarma y se rearma como grilla;
-  - mouse: los puntos cerca del cursor (y de su estela reciente) se apartan y vuelven solos.
+  - mouse: cada punto está atado a su lugar con un resorte (física en JS). El cursor lo empuja y lo
+    arrastra en la dirección en que se mueve; al soltarlo vuelve, se pasa un poco y se asienta.
   Las coordenadas son píxeles CSS con el origen en el centro del canvas.
 */
 
+/* ── Valores ajustables ─────────────────────────── */
+
 const DURACION_INTRO = 1.6; // s
-const VIDA_ESTELA = 0.9; // s que tarda en desaparecer el empujón de cada punto de la estela
-const LARGO_ESTELA = 8;
 const ESPACIO_GRILLA = 18; // px entre puntos de la grilla
+
+// Cantidad de puntos: uno cada PX_POR_PUNTO px² de pantalla, entre un mínimo y un máximo.
+const PX_POR_PUNTO = 68;
+const PUNTOS_MIN = 6500;
+const PUNTOS_MAX = 18000;
+
+// Retrato
+const ESCALA_RETRATO = 0.8; // tamaño de la foto en escritorio (1 = toda la altura); el pecho llega al borde de abajo
+const EXTENSION_PECHO = 0.25; // pecho agregado debajo de la foto, en proporción a su alto
+const MARGEN_HOMBROS = 0.18; // cuánto pueden salir los hombros y brazos de cada costado de la foto
+const LADO_MUESTRA = 300; // resolución a la que se lee la foto
+const REALCE_RASGOS = 0.9; // cuánto se marcan cejas, ojos y boca (0 = sin realce)
+const RADIO_REALCE = 0.012; // tamaño del desenfoque que define "rasgo", relativo al lado
+const CURVA_BRILLO = 1.7; // > 1: los puntos se concentran más en lo claro
+const PISO_DENSIDAD = 0.06; // densidad mínima en lo oscuro (pelo) para que no desaparezca
+const INICIO_CAIDA = 0.8; // desde qué altura (0 arriba, 1 abajo, con el pecho agregado) se apaga el pecho
+const TAM_PUNTO_MIN = 0.9; // px, punto más oscuro
+const TAM_PUNTO_MAX = 2.7; // px, punto más claro
+const GRIS_MIN = 0.22; // gris del punto más oscuro (1 = blanco)
+
+// Movimiento en reposo
+const VAIVEN = 1.4; // px que se mece cada punto
+const ONDA = 1.1; // px de una ondulación lenta que recorre toda la cara
+const TITILEO = 0.18; // cuánto varía el brillo de cada punto (0 = nada)
+
+// Mouse (resortes)
+const RADIO_MOUSE = 110; // px de alcance en escritorio
+const RADIO_MOUSE_CELULAR = 80;
+const REPULSION = 1600; // px/s² con que el cursor aparta los puntos (quieto, los corre ~REPULSION/RIGIDEZ px)
+const ARRASTRE = 2.6; // cuánto se llevan los puntos la velocidad del cursor
+const RIGIDEZ = 55; // fuerza del resorte que los devuelve a su lugar
+const AMORTIGUACION = 4.5; // más bajo = rebotan más al volver; más alto = vuelven sin pasarse
+const DISPERSION = 0.5; // cuánto varía la fuerza entre puntos (0 = todos igual, borde marcado)
+
+/* GLSL necesita los decimales escritos (1 → 1.0). */
+const f = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
@@ -24,13 +63,12 @@ const vertexShader = /* glsl */ `
   uniform float uFaceSize;
   uniform vec2 uFaceCenter;
   uniform vec2 uViewport;
-  uniform float uRadio;
-  uniform vec3 uEstela[${LARGO_ESTELA + 1}];
 
   attribute vec2 aGrid;
   attribute vec4 aSeed;
   attribute float aShade;
   attribute float aEnGrilla;
+  attribute vec2 aDesvio; // corrimiento por el mouse (px), calculado en JS
 
   varying float vAlpha;
   varying float vShade;
@@ -39,9 +77,11 @@ const vertexShader = /* glsl */ `
     vec2 dir = normalize(aSeed.xy - 0.5 + 0.0001);
     vec2 perp = vec2(-dir.y, dir.x);
 
-    // Cara, con una respiración mínima para que no quede estática.
+    // Cara: cada punto se mece a su ritmo y una onda lenta recorre todo el retrato.
     vec2 cara = uFaceCenter + position.xy * uFaceSize;
-    cara += vec2(sin(uTime * 0.9 + aSeed.x * 6.283), cos(uTime * 0.7 + aSeed.y * 6.283)) * 0.7;
+    float ritmo = 0.6 + aSeed.w * 0.9;
+    cara += vec2(sin(uTime * ritmo + aSeed.x * 6.283), cos(uTime * ritmo * 0.8 + aSeed.y * 6.283)) * ${f(VAIVEN)};
+    cara += vec2(sin(position.y * 7.0 + uTime * 0.5), cos(position.x * 6.0 + uTime * 0.4)) * ${f(ONDA)};
 
     // Grilla que ocupa la pantalla, con una ondulación suave.
     vec2 grilla = aGrid * uViewport;
@@ -57,27 +97,19 @@ const vertexShader = /* glsl */ `
     float k = pow(1.0 - e, 3.0);
     pos += (dir * (160.0 + aSeed.w * 620.0) + perp * 180.0 * (aSeed.x - 0.5)) * k;
 
-    // Mouse: empuje hacia afuera con un leve giro y caída cuadrática.
-    for (int i = 0; i < ${LARGO_ESTELA + 1}; i++) {
-      vec3 s = uEstela[i];
-      if (s.z <= 0.0) continue;
-      vec2 d = pos - s.xy;
-      float dist = length(d);
-      if (dist < uRadio) {
-        float f = 1.0 - dist / uRadio;
-        f *= f;
-        vec2 n = d / max(dist, 0.001);
-        pos += (n + vec2(-n.y, n.x) * 0.35) * f * s.z * uRadio * 0.55;
-      }
-    }
+    // Mouse: el corrimiento solo vale mientras el punto está en la cara.
+    pos += aDesvio * (1.0 - m);
 
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 0.0, 1.0);
 
-    float tamCara = 1.1 + aShade * 1.5;
+    float tamCara = mix(${f(TAM_PUNTO_MIN)}, ${f(TAM_PUNTO_MAX)}, aShade);
     gl_PointSize = mix(tamCara, 2.0, m) * uPixelRatio;
 
+    // Los hombros se funden con el fondo en lugar de cortar en seco.
+    float fundido = smoothstep(${f(-0.5 - EXTENSION_PECHO)}, ${f(-0.38 - EXTENSION_PECHO)}, position.y);
     float brilloGrilla = aEnGrilla * (0.22 + 0.12 * sin(grilla.x * 0.01 - uTime * 1.2));
-    vAlpha = mix(1.0, brilloGrilla, m) * smoothstep(0.0, 0.6, e);
+    float titileo = 1.0 - ${f(TITILEO)} * (0.5 + 0.5 * sin(uTime * (1.2 + aSeed.y * 1.6) + aSeed.x * 40.0));
+    vAlpha = mix(fundido * titileo, brilloGrilla, m) * smoothstep(0.0, 0.6, e);
     vShade = mix(aShade, 1.0, m);
   }
 `;
@@ -90,7 +122,7 @@ const fragmentShader = /* glsl */ `
     float d = length(gl_PointCoord - 0.5);
     if (d > 0.5) discard;
     float borde = smoothstep(0.5, 0.25, d);
-    vec3 color = vec3(mix(0.32, 1.0, vShade));
+    vec3 color = vec3(mix(${f(GRIS_MIN)}, 1.0, vShade));
     gl_FragColor = vec4(color, vAlpha * borde);
   }
 `;
@@ -106,9 +138,19 @@ function mulberry32(seed: number) {
   };
 }
 
-/* Muestrea la foto: devuelve posiciones normalizadas (-0,5…0,5) y brillo de cada punto. */
-function muestrearRetrato(imagen: HTMLImageElement, cantidad: number, azar: () => number) {
-  const LADO = 220;
+/*
+  Lee la foto: brillo normalizado (0…1) y alfa de cada píxel, en un lienzo más grande que la foto:
+  - abajo se agrega EXTENSION_PECHO a partir de la última franja de la camisa (promediada y desenfocada
+    de costado, para que no se repitan costuras ni botones);
+  - a los costados, donde la foto corta los hombros, se los continúa hacia afuera con la misma pendiente
+    y se los hace caer en brazos. Es tela lisa: en puntos no se nota que es inventado.
+  La foto ocupa LADO × LADO dentro del lienzo, corrida MARGEN píxeles a la derecha.
+*/
+function leerFoto(imagen: HTMLImageElement) {
+  const LADO = LADO_MUESTRA;
+  const MARGEN = Math.round(LADO * MARGEN_HOMBROS);
+  const ANCHO = LADO + 2 * MARGEN;
+  const ALTO = Math.round(LADO * (1 + EXTENSION_PECHO));
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = LADO;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -116,50 +158,193 @@ function muestrearRetrato(imagen: HTMLImageElement, cantidad: number, azar: () =
   ctx.drawImage(imagen, 0, 0, LADO, LADO);
   const { data } = ctx.getImageData(0, 0, LADO, LADO);
 
-  // Brillo normalizado dentro de la silueta (percentiles 4 y 96) para que los rasgos tengan contraste.
-  const total = LADO * LADO;
+  const total = ANCHO * ALTO;
   const brillo = new Float32Array(total);
+  const alfa = new Float32Array(total);
+  const at = (x: number, y: number) => y * ANCHO + x + MARGEN; // x en coordenadas de la foto
   const valores: number[] = [];
-  for (let i = 0; i < total; i++) {
-    const l = (0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2]) / 255;
-    brillo[i] = l;
-    if (data[i * 4 + 3] > 128) valores.push(l);
+  for (let y = 0; y < LADO; y++) {
+    for (let x = 0; x < LADO; x++) {
+      const k = (y * LADO + x) * 4;
+      const j = at(x, y);
+      brillo[j] = (0.299 * data[k] + 0.587 * data[k + 1] + 0.114 * data[k + 2]) / 255;
+      alfa[j] = data[k + 3] / 255;
+      if (alfa[j] > 0.5) valores.push(brillo[j]);
+    }
   }
+
+  // Pecho: perfil de las últimas filas, suavizado de costado, repetido hacia abajo.
+  const filas = Math.max(2, Math.round(LADO * 0.03));
+  const perfilBrillo = new Float32Array(LADO);
+  const perfilAlfa = new Float32Array(LADO);
+  for (let x = 0; x < LADO; x++) {
+    for (let y = LADO - filas; y < LADO; y++) {
+      perfilBrillo[x] += brillo[at(x, y)] / filas;
+      perfilAlfa[x] += alfa[at(x, y)] / filas;
+    }
+  }
+  const rr = Math.round(LADO * 0.05);
+  for (let y = LADO; y < ALTO; y++) {
+    for (let x = 0; x < LADO; x++) {
+      let sb = 0;
+      let sa = 0;
+      let n = 0;
+      for (let k = -rr; k <= rr; k++) {
+        const xx = x + k;
+        if (xx < 0 || xx >= LADO) continue;
+        sb += perfilBrillo[xx];
+        sa += perfilAlfa[xx];
+        n++;
+      }
+      brillo[at(x, y)] = sb / n;
+      alfa[at(x, y)] = sa / n;
+    }
+  }
+
+  // Hombros y brazos: para cada lado, el borde de la silueta fila por fila. Desde la fila en que el
+  // borde toca el marco de la foto, se sigue hacia afuera: arranca con la pendiente del hombro y se va
+  // haciendo vertical (el brazo), hasta un ancho máximo de casi todo el margen.
+  const anchoMax = MARGEN * 0.9;
+  for (const izquierda of [true, false]) {
+    const borde = (y: number) => {
+      // Distancia (px) entre el marco y la silueta en la fila y; -1 si la fila está vacía.
+      for (let k = 0; k < LADO; k++) {
+        const x = izquierda ? k : LADO - 1 - k;
+        if (alfa[at(x, y)] > 0.5) return k;
+      }
+      return -1;
+    };
+    let corte = -1;
+    for (let y = Math.floor(LADO * 0.5); y < LADO; y++) {
+      if (borde(y) === 0) {
+        corte = y;
+        break;
+      }
+    }
+    if (corte < 0) continue;
+    const tramo = Math.max(2, Math.round(LADO * 0.04));
+    const arriba = borde(Math.max(0, corte - tramo));
+    const pendiente = Math.min(4, Math.max(0.4, arriba > 0 ? arriba / tramo : 1)); // px hacia afuera por fila
+
+    for (let y = corte; y < ALTO; y++) {
+      const t = y - corte;
+      const ancho = anchoMax * (1 - Math.exp((-pendiente * t) / anchoMax));
+      if (ancho < 0.5) continue;
+      // Brillo de referencia: lo que hay justo adentro del marco en esa fila.
+      let ref = 0;
+      for (let k = 0; k < 6; k++) ref += brillo[at(izquierda ? k : LADO - 1 - k, y)] / 6;
+      for (let k = 1; k <= Math.ceil(ancho); k++) {
+        const x = izquierda ? -k : LADO - 1 + k;
+        const suave = Math.min(1, Math.max(0, ancho - k + 1) / 3); // borde de afuera difuso
+        brillo[at(x, y)] = ref * 0.92;
+        alfa[at(x, y)] = suave;
+      }
+    }
+  }
+
   valores.sort((a, b) => a - b);
+  // Percentiles 4 y 96 dentro de la silueta para que los rasgos tengan contraste.
   const bajo = valores[Math.floor(valores.length * 0.04)] ?? 0;
   const alto = valores[Math.floor(valores.length * 0.96)] ?? 1;
+  const mediana = valores[Math.floor(valores.length * 0.5)] ?? 0.5;
+  for (let i = 0; i < total; i++) {
+    // Afuera de la silueta, el valor medio: así el desenfoque no oscurece el borde de la cara.
+    const l = alfa[i] > 0.5 ? brillo[i] : mediana;
+    brillo[i] = Math.min(1, Math.max(0, (l - bajo) / (alto - bajo)));
+  }
+  const lienzo = { brillo, alfa, LADO, ANCHO, ALTO, MARGEN };
+  if (REALCE_RASGOS <= 0) return lienzo;
 
-  // Peso de cada píxel: más puntos donde es más claro; el pelo (oscuro) igual conserva su forma.
-  const acumulado = new Float32Array(total);
+  // Realce: brillo + k · (brillo − brillo desenfocado). Marca cejas, ojos, nariz y la línea de la boca.
+  const r = Math.max(1, Math.round(LADO * RADIO_REALCE));
+  const tmp = new Float32Array(total);
+  const borroso = new Float32Array(total);
+  for (let y = 0; y < ALTO; y++) {
+    for (let x = 0; x < ANCHO; x++) {
+      let suma = 0;
+      let n = 0;
+      for (let k = -r; k <= r; k++) {
+        const xx = x + k;
+        if (xx < 0 || xx >= ANCHO) continue;
+        suma += brillo[y * ANCHO + xx];
+        n++;
+      }
+      tmp[y * ANCHO + x] = suma / n;
+    }
+  }
+  for (let y = 0; y < ALTO; y++) {
+    for (let x = 0; x < ANCHO; x++) {
+      let suma = 0;
+      let n = 0;
+      for (let k = -r; k <= r; k++) {
+        const yy = y + k;
+        if (yy < 0 || yy >= ALTO) continue;
+        suma += tmp[yy * ANCHO + x];
+        n++;
+      }
+      borroso[y * ANCHO + x] = suma / n;
+    }
+  }
+  for (let i = 0; i < total; i++) {
+    brillo[i] = Math.min(1, Math.max(0, brillo[i] + REALCE_RASGOS * (brillo[i] - borroso[i])));
+  }
+  return lienzo;
+}
+
+/* Cuánto se apaga el pecho según la altura (0 arriba, 1 abajo de todo, extensión incluida). */
+function caida(y: number) {
+  if (y <= INICIO_CAIDA) return 1;
+  const t = 1 - (y - INICIO_CAIDA) / (1 - INICIO_CAIDA);
+  return Math.max(0, t * t);
+}
+
+/*
+  Puntillismo: la misma densidad, repartida con difusión de error (Floyd–Steinberg sobre la cantidad
+  de puntos que le toca a cada píxel). Queda parejo, sin grumos ni huecos, y se leen mejor los rasgos.
+  Posiciones en lados de la foto: x de -0,5 a 0,5 (los brazos salen un poco de ese rango) y y de 0,5
+  (arriba) a -0,5 - EXTENSION_PECHO (abajo).
+*/
+function muestrearPuntillismo(imagen: HTMLImageElement, cantidad: number, azar: () => number) {
+  const { brillo, alfa, LADO, ANCHO, ALTO, MARGEN } = leerFoto(imagen);
+  const total = ANCHO * ALTO;
+  const peso = new Float32Array(total);
   let suma = 0;
   for (let i = 0; i < total; i++) {
-    const a = data[i * 4 + 3] / 255;
-    const l = Math.min(1, Math.max(0, (brillo[i] - bajo) / (alto - bajo)));
-    brillo[i] = l;
-    // Se apaga hacia abajo para que los hombros no corten en seco ni le ganen a la cara.
-    const y = Math.floor(i / LADO) / LADO;
-    const caida = y > 0.72 ? Math.max(0, 1 - (y - 0.72) / 0.28) : 1;
-    suma += a > 0.5 ? (0.05 + l * l * 1.2) * caida : 0;
-    acumulado[i] = suma;
+    if (alfa[i] <= 0.5) continue;
+    peso[i] = (PISO_DENSIDAD + Math.pow(brillo[i], CURVA_BRILLO)) * caida(Math.floor(i / ANCHO) / ALTO);
+    suma += peso[i];
+  }
+  const objetivo = new Float32Array(total);
+  for (let i = 0; i < total; i++) objetivo[i] = (peso[i] / suma) * cantidad;
+
+  const elegidos: number[] = [];
+  for (let y = 0; y < ALTO; y++) {
+    const derecha = y % 2 === 0; // recorrido en serpentina
+    for (let k = 0; k < ANCHO; k++) {
+      const x = derecha ? k : ANCHO - 1 - k;
+      const i = y * ANCHO + x;
+      const v = objetivo[i];
+      const n = Math.max(0, Math.round(v));
+      for (let c = 0; c < n; c++) elegidos.push(i);
+      const err = v - n;
+      const dx = derecha ? 1 : -1;
+      if (x + dx >= 0 && x + dx < ANCHO) objetivo[i + dx] += (err * 7) / 16;
+      if (y + 1 < ALTO) {
+        if (x - dx >= 0 && x - dx < ANCHO) objetivo[i + ANCHO - dx] += (err * 3) / 16;
+        objetivo[i + ANCHO] += (err * 5) / 16;
+        if (x + dx >= 0 && x + dx < ANCHO) objetivo[i + ANCHO + dx] += (err * 1) / 16;
+      }
+    }
   }
 
   const posiciones = new Float32Array(cantidad * 3);
   const shade = new Float32Array(cantidad);
   for (let p = 0; p < cantidad; p++) {
-    // Búsqueda binaria en la distribución acumulada.
-    const objetivo = azar() * suma;
-    let lo = 0;
-    let hi = total - 1;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (acumulado[mid] < objetivo) lo = mid + 1;
-      else hi = mid;
-    }
-    const x = (lo % LADO) + azar();
-    const y = Math.floor(lo / LADO) + azar();
-    posiciones[p * 3] = x / LADO - 0.5;
-    posiciones[p * 3 + 1] = 0.5 - y / LADO;
-    shade[p] = brillo[lo];
+    // La difusión da casi exactamente `cantidad`; si faltan, se repiten algunos con otro desvío.
+    const i = p < elegidos.length ? elegidos[p] : elegidos[Math.floor(azar() * elegidos.length)];
+    posiciones[p * 3] = ((i % ANCHO) - MARGEN + azar()) / LADO - 0.5;
+    posiciones[p * 3 + 1] = 0.5 - (Math.floor(i / ANCHO) + azar()) / LADO;
+    shade[p] = brillo[i];
   }
   return { posiciones, shade };
 }
@@ -189,9 +374,9 @@ export function crearRetratoParticulas(
 
   // Cantidad de puntos según el tamaño de pantalla (menos en celulares).
   const area = window.innerWidth * window.innerHeight;
-  const cantidad = Math.round(THREE.MathUtils.clamp(area / 50, 7000, 24000));
+  const cantidad = Math.round(THREE.MathUtils.clamp(area / PX_POR_PUNTO, PUNTOS_MIN, PUNTOS_MAX));
   const azar = mulberry32(43);
-  const { posiciones, shade } = muestrearRetrato(imagen, cantidad, azar);
+  const { posiciones, shade } = muestrearPuntillismo(imagen, cantidad, azar);
 
   // Grilla normalizada (-0,5…0,5) según la proporción de la pantalla al cargar.
   const cols = Math.max(8, Math.round(window.innerWidth / ESPACIO_GRILLA));
@@ -221,7 +406,14 @@ export function crearRetratoParticulas(
   geometry.setAttribute("aShade", new THREE.BufferAttribute(shade, 1));
   geometry.setAttribute("aEnGrilla", new THREE.BufferAttribute(enGrilla, 1));
 
-  const estela = new Float32Array((LARGO_ESTELA + 1) * 3);
+  // Física del mouse: corrimiento y velocidad de cada punto, y su lugar en pantalla (px).
+  const desvio = new Float32Array(cantidad * 2);
+  const velocidad = new Float32Array(cantidad * 2);
+  const base = new Float32Array(cantidad * 2);
+  const atributoDesvio = new THREE.BufferAttribute(desvio, 2);
+  atributoDesvio.setUsage(THREE.DynamicDrawUsage);
+  geometry.setAttribute("aDesvio", atributoDesvio);
+  let radioMouse = RADIO_MOUSE;
   const uniforms = {
     uTime: { value: 0 },
     uIntro: { value: 0 },
@@ -230,8 +422,6 @@ export function crearRetratoParticulas(
     uFaceSize: { value: 600 },
     uFaceCenter: { value: new THREE.Vector2() },
     uViewport: { value: new THREE.Vector2(1, 1) },
-    uRadio: { value: 90 },
-    uEstela: { value: estela },
   };
   const material = new THREE.ShaderMaterial({
     vertexShader,
@@ -259,39 +449,43 @@ export function crearRetratoParticulas(
     camera.updateProjectionMatrix();
     uniforms.uViewport.value.set(w, h);
     if (w >= 768) {
-      const lado = Math.min(h * 0.98, w * 0.56);
+      const lado = Math.min(h * 0.98, w * 0.56) * ESCALA_RETRATO;
       uniforms.uFaceSize.value = lado;
-      uniforms.uFaceCenter.value.set(w * 0.2, -h * 0.02);
-      uniforms.uRadio.value = 95;
+      // La foto queda más arriba y el pecho agregado baja hasta el borde.
+      uniforms.uFaceCenter.value.set(w * 0.2, -h / 2 + lado * (0.5 + EXTENSION_PECHO));
+      radioMouse = RADIO_MOUSE;
     } else {
-      const lado = Math.min(w * 1.15, h * 0.62);
+      // Foto + pecho agregado ocupan el mismo alto que antes: el pecho no llega al texto.
+      const espacio = Math.min(w * 1.15, h * 0.62);
+      const lado = espacio / (1 + EXTENSION_PECHO);
       uniforms.uFaceSize.value = lado;
-      uniforms.uFaceCenter.value.set(0, h * 0.18);
-      uniforms.uRadio.value = 70;
+      uniforms.uFaceCenter.value.set(0, h * 0.18 + espacio / 2 - lado / 2);
+      radioMouse = RADIO_MOUSE_CELULAR;
+    }
+    const centro = uniforms.uFaceCenter.value;
+    const lado = uniforms.uFaceSize.value;
+    for (let i = 0; i < cantidad; i++) {
+      base[i * 2] = centro.x + posiciones[i * 3] * lado;
+      base[i * 2 + 1] = centro.y + posiciones[i * 3 + 1] * lado;
     }
   }
   ajustarTamano();
   const observadorTamano = new ResizeObserver(ajustarTamano);
   observadorTamano.observe(contenedor);
 
-  // Mouse: posición actual (último lugar del arreglo) y estela de muestras que se apagan.
-  type Muestra = { x: number; y: number; t: number };
-  const muestras: Muestra[] = [];
+  // Mouse: posición actual y velocidad (suavizada). Al salir, la fuerza se apaga en el último lugar.
   let mouse: { x: number; y: number } | null = null;
+  let ultimoMouse = { x: 0, y: 0 };
+  let mouseAnterior: { x: number; y: number } | null = null;
+  const velMouse = { x: 0, y: 0 };
   let fuerzaMouse = 0;
   let tiempo = 0;
-  let ultimaMuestra = -1;
+  let enReposo = true; // ningún punto corrido: se saltea la física
 
   function onPointerMove(e: PointerEvent) {
     const r = contenedor.getBoundingClientRect();
-    const x = e.clientX - r.left - r.width / 2;
-    const y = -(e.clientY - r.top - r.height / 2);
-    mouse = { x, y };
-    if (tiempo - ultimaMuestra > 0.04) {
-      muestras.push({ x, y, t: tiempo });
-      if (muestras.length > LARGO_ESTELA) muestras.shift();
-      ultimaMuestra = tiempo;
-    }
+    mouse = { x: e.clientX - r.left - r.width / 2, y: -(e.clientY - r.top - r.height / 2) };
+    ultimoMouse = mouse;
   }
   function onPointerLeave() {
     mouse = null;
@@ -304,6 +498,38 @@ export function crearRetratoParticulas(
   document.documentElement.addEventListener("pointerleave", onPointerLeave);
   window.addEventListener("pointerup", onPointerUp, { passive: true });
   window.addEventListener("pointercancel", onPointerUp, { passive: true });
+
+  /* Un paso de la física: resorte amortiguado + empuje y arrastre del cursor (caída gaussiana). */
+  function pasoFisica(dt: number) {
+    const sigma = radioMouse * 0.5;
+    const alcance2 = radioMouse * radioMouse;
+    const hayMouse = fuerzaMouse > 0.001;
+    const freno = Math.exp(-AMORTIGUACION * dt);
+    let movimiento = 0;
+    for (let i = 0; i < cantidad; i++) {
+      const ix = i * 2;
+      const iy = ix + 1;
+      let ax = -RIGIDEZ * desvio[ix];
+      let ay = -RIGIDEZ * desvio[iy];
+      if (hayMouse) {
+        const dx = base[ix] + desvio[ix] - ultimoMouse.x;
+        const dy = base[iy] + desvio[iy] - ultimoMouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < alcance2 * 4) {
+          const dist = Math.sqrt(d2) || 1;
+          const g = Math.exp(-d2 / (sigma * sigma)) * fuerzaMouse * (1 + (seeds[i * 4 + 3] - 0.5) * DISPERSION * 2);
+          ax += (dx / dist) * REPULSION * g + velMouse.x * ARRASTRE * g;
+          ay += (dy / dist) * REPULSION * g + velMouse.y * ARRASTRE * g;
+        }
+      }
+      velocidad[ix] = (velocidad[ix] + ax * dt) * freno;
+      velocidad[iy] = (velocidad[iy] + ay * dt) * freno;
+      desvio[ix] += velocidad[ix] * dt;
+      desvio[iy] += velocidad[iy] * dt;
+      movimiento = Math.max(movimiento, Math.abs(desvio[ix]) + Math.abs(desvio[iy]) + Math.abs(velocidad[ix]) * 0.05);
+    }
+    return movimiento;
+  }
 
   let morphObjetivo = 0;
   let activo = false;
@@ -322,19 +548,28 @@ export function crearRetratoParticulas(
     uniforms.uMorph.value += (morphObjetivo - uniforms.uMorph.value) * suavizado;
 
     fuerzaMouse += ((mouse ? 1 : 0) - fuerzaMouse) * (1 - Math.exp(-8 * dt));
-    estela.fill(0);
-    for (let i = 0; i < muestras.length; i++) {
-      const edad = tiempo - muestras[i].t;
-      const f = Math.max(0, 1 - edad / VIDA_ESTELA);
-      estela[i * 3] = muestras[i].x;
-      estela[i * 3 + 1] = muestras[i].y;
-      estela[i * 3 + 2] = f * f * 0.8;
+    if (mouse && mouseAnterior && dt > 0) {
+      const k = 1 - Math.exp(-12 * dt);
+      velMouse.x += ((mouse.x - mouseAnterior.x) / dt - velMouse.x) * k;
+      velMouse.y += ((mouse.y - mouseAnterior.y) / dt - velMouse.y) * k;
+    } else {
+      velMouse.x *= 0.8;
+      velMouse.y *= 0.8;
     }
-    if (mouse) {
-      estela[LARGO_ESTELA * 3] = mouse.x;
-      estela[LARGO_ESTELA * 3 + 1] = mouse.y;
+    mouseAnterior = mouse ? { ...mouse } : null;
+
+    // Pasos fijos cortos para que los resortes sean estables aunque baje el framerate.
+    if (fuerzaMouse > 0.001 || !enReposo) {
+      const pasos = Math.max(1, Math.ceil(dt / (1 / 60)));
+      let movimiento = 0;
+      for (let p = 0; p < pasos; p++) movimiento = pasoFisica(dt / pasos);
+      enReposo = fuerzaMouse <= 0.001 && movimiento < 0.05;
+      if (enReposo) {
+        desvio.fill(0);
+        velocidad.fill(0);
+      }
+      atributoDesvio.needsUpdate = true;
     }
-    estela[LARGO_ESTELA * 3 + 2] = fuerzaMouse;
 
     renderer.render(scene, camera);
   }
