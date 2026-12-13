@@ -1,0 +1,81 @@
+# Plan — Portfolio 2027
+
+Renovación del portfolio de Juan Emanuel Olmos. Este archivo es la fuente de verdad para todos los chats:
+cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la etapa N".
+
+## Reglas de trabajo
+
+- **Una etapa por chat.** Leer este archivo y `etapas/etapa-N.md` antes de tocar nada. Al terminar, resumen
+  corto para Juan (qué se hizo, cómo probarlo, qué quedó pendiente). No pasar a la etapa siguiente.
+- **Mostrar antes de aplicar** cuando haya una decisión de diseño o de texto. Ser crítico: no darle la razón
+  a Juan por defecto.
+- **Rama `feat/rediseno`.** `master` es lo publicado en Vercel y no se toca hasta el final. Commits chicos, en español, con prefijo convencional (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`), como el historial del repo.
+  Trabajar en esta carpeta, sin worktree: `inspiracion/` no está en git.
+- **Se prueba en la compu** (`npm run dev` y `npm run build`). Sin previews: se publica al final.
+- **Textos** en español rioplatense, cortos y sin exagerar.
+- **Documentación de librerías:** consultar Context7 antes de escribir código con una API (Next, GSAP,
+  Lenis, Three.js…): las versiones cambian. Skills útiles: `frontend-design`, `modern-web-guidance`.
+- **Confidencialidad** (caso de estudio del sistema de inventario): nunca nombrar el comercio ni su marca,
+  sin datos reales (precios, stock, proveedores, clientes), capturas solo con datos inventados, sin enlazar
+  el repo ni la app publicada. La carpeta del sistema es **solo lectura** (ruta en `inspiracion/privado.md`):
+  no correr `npm`, tests ni el servidor ahí (escriben archivos y usan sus bases).
+
+## Visión
+
+- **Público:** reclutadores (Analista de Sistemas / Analista Funcional Jr / Desarrollo web; Paraná o remoto)
+  y clientes freelance o cualquiera que quiera charlar.
+- **Idea:** el sitio en sí es la prueba de que sabe hacer una web de nivel actual; el caso de estudio es la
+  prueba de que sabe analizar. Tiene que impresionar sin perder claridad: nombre, qué hace y cómo
+  contactarlo se entienden aunque la animación no haya cargado.
+- **Referencias** (en `inspiracion/`, privada): `sitios.md` (los dos sitios principales) y `animaciones.md`
+  (animaciones sueltas). No nombrar las fuentes en archivos versionados. Se toman ideas y efectos, no se
+  copian. Lo que no encaje se adapta o se descarta.
+- **Estética:** blanco y negro, fondo oscuro, tipografía grande. Un acento de color: a decidir.
+- **Hilo conductor: partículas.** En el inicio forman la cara de Juan y reaccionan al mouse; al bajar se
+  transforman en otras formas.
+
+## Guion del sitio (borrador, se ajusta después del prototipo)
+
+1. **Inicio:** partículas que forman la cara (es la entrada: no hay loader aparte). Nombre, "Analista de
+   Sistemas | Analista Funcional | Desarrollo web", "Conecto los problemas reales de las personas con
+   soluciones tecnológicas.", botones *Ver proyectos* y *Hablemos*.
+2. **Sobre mí:** frase larga que se ilumina palabra por palabra al bajar.
+3. **Cómo trabajo:** relevamiento → especificación → desarrollo por etapas → validación (las partículas
+   pueden armar este diagrama).
+4. **Proyectos:** sección fija; la rueda pasa los proyectos con pestañas y barra de progreso. Texto a un lado
+   (nombre, rol, un resultado medible, link) e imagen al otro con transición. Orden: sistema de inventario
+   (caso de estudio), inmobiliaria, recibos.
+5. **Formación** (corta) y **Stack** (a decidir: franja compacta o dentro de cada proyecto).
+6. **Contacto:** mail, LinkedIn y el formulario actual. Sin WhatsApp.
+7. **Página del caso de estudio** (`/proyectos/sistema-de-inventario`): problema → relevamiento →
+   requerimientos → modelo de datos → decisiones → etapas con specs y criterios de aceptación → resultado.
+   Ahí va el carrusel 3D de pantallas (con datos inventados).
+
+Descartado: loader de logo (las partículas cumplen ese papel), WhatsApp, el proyecto Gestor de gastos.
+
+## Datos
+
+- **LinkedIn:** https://www.linkedin.com/in/juan-olmos-sistemas (el sitio actual tiene el link viejo).
+- **GitHub:** https://github.com/JuanOlmos43 — repo de la inmobiliaria: https://github.com/JuanOlmos43/Inmobiliaria
+- **Foto:** ruta en `inspiracion/privado.md` (2048×2048, fondo gris liso).
+- **Resultado publicable del sistema de inventario:** la carga del inventario bajó de 750–900 ms a 110–150 ms
+  al mudar el hosting. Antes de publicar cualquier número (tests incluidos), confirmarlo con Juan.
+- **Formación:** Técnico Analista de Sistemas (UADER, graduado); Licenciatura en Sistemas de Información
+  (UADER, 77 %, en curso); Técnico Electrónico (E.E.T. N°1).
+
+## Etapas
+
+- [ ] **1. Base:** rama, actualización del stack, librerías de animación, limpieza. → `etapas/etapa-1.md`
+- [ ] **2. Prototipo:** inicio con partículas + scroll suave + proyectos fijos. Juan decide si seguimos por
+      ahí. → `etapas/etapa-2.md`
+- [ ] **3 en adelante** (se detallan después del prototipo, una sección por etapa): contenido y textos,
+      resto de las secciones, caso de estudio, celular, accesibilidad y rendimiento, metadatos y og:image
+      para LinkedIn, dominio y publicación.
+
+## Pendientes conocidos del sitio actual (se resuelven en las etapas)
+
+- Sin `og:image`, `og:url`, canonical, robots ni sitemap: LinkedIn no muestra la vista previa.
+- Textos viejos: "Analista de Sistemas en formación" (metadatos) y "próximo Técnico…" (footer).
+- Link "Código" de la inmobiliaria apunta al perfil y no al repo.
+- `<Analytics />` fuera de `<body>`; error de lint por `Date.now()` en `Contact.tsx`.
+- Dominio `portfolio-seven-swart-42.vercel.app`: cambiarlo antes de compartir en LinkedIn.
