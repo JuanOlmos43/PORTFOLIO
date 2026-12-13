@@ -29,7 +29,6 @@
     "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
-    "sharp": "^0.34.5",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3"
   }
