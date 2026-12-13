@@ -12,7 +12,7 @@ const RETRATO = "/retrato.webp";
 
 /*
   Envuelve el inicio y "Sobre mí". El canvas queda fijo (sticky) detrás de las dos secciones:
-  en el inicio forma la cara y, al bajar, se rearma como grilla de fondo para "Sobre mí".
+  en el inicio forma la cara y, al bajar, se rearma como una ola de puntos detrás de "Sobre mí".
   Cuando la zona sale de pantalla o la pestaña se oculta, el canvas se pausa.
   Con "reducir movimiento" o sin WebGL se ve la foto fija (el texto es HTML y no depende de esto).
 */

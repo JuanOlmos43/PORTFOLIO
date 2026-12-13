@@ -4,11 +4,12 @@ import * as THREE from "three";
   Retrato de partículas (Three.js, un solo draw call).
 
   Cada punto tiene dos destinos: su lugar en la cara (muestreado de la foto en puntillismo: más puntos
-  donde la imagen es más clara, repartidos parejo) y un lugar en una grilla. Todo el movimiento se
+  donde la imagen es más clara, repartidos parejo) y un lugar en la ola. Todo el movimiento se
   calcula en el shader:
   - reposo: cada punto se mece un poco y titila, para que la cara no quede quieta;
   - intro: los puntos llegan desde una nube y se juntan en la cara (~1,6 s);
-  - morph (0 → 1, lo mueve el scroll): la cara se desarma y se rearma como grilla;
+  - morph (0 → 1, lo mueve el scroll): la cara se desarma, pasa por una nube y se rearma como una ola
+    de puntos en perspectiva, abajo de la pantalla;
   - mouse: cada punto está atado a su lugar con un resorte (física en JS). El cursor lo empuja y lo
     arrastra en la dirección en que se mueve; al soltarlo vuelve, se pasa un poco y se asienta.
   Las coordenadas son píxeles CSS con el origen en el centro del canvas.
@@ -17,7 +18,10 @@ import * as THREE from "three";
 /* ── Valores ajustables ─────────────────────────── */
 
 const DURACION_INTRO = 1.6; // s
-const ESPACIO_GRILLA = 18; // px entre puntos de la grilla
+
+// Ola: al bajar, los puntos forman un terreno en perspectiva que ondula abajo de la pantalla.
+const COLUMNAS_OLA = 150;
+const FILAS_OLA = 64;
 
 // Cantidad de puntos: uno cada PX_POR_PUNTO px² de pantalla, entre un mínimo y un máximo.
 const PX_POR_PUNTO = 68;
@@ -83,13 +87,22 @@ const vertexShader = /* glsl */ `
     cara += vec2(sin(uTime * ritmo + aSeed.x * 6.283), cos(uTime * ritmo * 0.8 + aSeed.y * 6.283)) * ${f(VAIVEN)};
     cara += vec2(sin(position.y * 7.0 + uTime * 0.5), cos(position.x * 6.0 + uTime * 0.4)) * ${f(ONDA)};
 
-    // Grilla que ocupa la pantalla, con una ondulación suave.
-    vec2 grilla = aGrid * uViewport;
-    grilla.y += sin(grilla.x * 0.012 + uTime * 0.8) * 4.0;
+    // Ola: grilla sobre un plano visto desde arriba (Z = profundidad), que ondula.
+    float Z = 1.0 + aGrid.y * 7.0;
+    float X = aGrid.x * (uViewport.x / uViewport.y) * (1.4 * Z + 2.2);
+    float ola = sin(X * 0.55 + uTime * 0.6) * cos(Z * 0.45 - uTime * 0.35) * 0.35
+              + sin(Z * 0.9 - uTime * 0.5) * 0.15;
+    float foco = uViewport.y * 0.55;
+    vec2 destino = vec2(foco * X / Z, foco * (ola - 1.25) / Z - uViewport.y * 0.04);
+    float lejos = aGrid.y;
+    float tamDestino = mix(2.6, 1.0, lejos);
+    // Lo lejano se apaga antes: ahí los puntos se juntan y si no, el horizonte queda como una raya.
+    float brilloDestino = aEnGrilla * (0.3 + 0.55 * smoothstep(-0.4, 0.5, ola))
+                        * (1.0 - smoothstep(0.25, 0.85, lejos));
 
     // Morph escalonado: cada punto sale en su momento y pasa por una nube intermedia.
     float m = smoothstep(0.0, 1.0, clamp(uMorph * 1.6 - aSeed.z * 0.6, 0.0, 1.0));
-    vec2 pos = mix(cara, grilla, m);
+    vec2 pos = mix(cara, destino, m);
     pos += (dir * (90.0 + aSeed.w * 260.0) + perp * 60.0) * sin(m * 3.14159);
 
     // Intro: desde una nube amplia hasta la cara.
@@ -103,13 +116,12 @@ const vertexShader = /* glsl */ `
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 0.0, 1.0);
 
     float tamCara = mix(${f(TAM_PUNTO_MIN)}, ${f(TAM_PUNTO_MAX)}, aShade);
-    gl_PointSize = mix(tamCara, 2.0, m) * uPixelRatio;
+    gl_PointSize = mix(tamCara, tamDestino, m) * uPixelRatio;
 
     // Los hombros se funden con el fondo en lugar de cortar en seco.
     float fundido = smoothstep(${f(-0.5 - EXTENSION_PECHO)}, ${f(-0.38 - EXTENSION_PECHO)}, position.y);
-    float brilloGrilla = aEnGrilla * (0.22 + 0.12 * sin(grilla.x * 0.01 - uTime * 1.2));
     float titileo = 1.0 - ${f(TITILEO)} * (0.5 + 0.5 * sin(uTime * (1.2 + aSeed.y * 1.6) + aSeed.x * 40.0));
-    vAlpha = mix(fundido * titileo, brilloGrilla, m) * smoothstep(0.0, 0.6, e);
+    vAlpha = mix(fundido * titileo, brilloDestino, m) * smoothstep(0.0, 0.6, e);
     vShade = mix(aShade, 1.0, m);
   }
 `;
@@ -350,7 +362,7 @@ function muestrearPuntillismo(imagen: HTMLImageElement, cantidad: number, azar: 
 }
 
 export interface RetratoParticulas {
-  /* 0 = cara, 1 = grilla. Se suaviza dentro del bucle. */
+  /* 0 = cara, 1 = ola. Se suaviza dentro del bucle. */
   setMorph(valor: number): void;
   setActivo(activo: boolean): void;
   dispose(): void;
@@ -378,30 +390,33 @@ export function crearRetratoParticulas(
   const azar = mulberry32(43);
   const { posiciones, shade } = muestrearPuntillismo(imagen, cantidad, azar);
 
-  // Grilla normalizada (-0,5…0,5) según la proporción de la pantalla al cargar.
-  const cols = Math.max(8, Math.round(window.innerWidth / ESPACIO_GRILLA));
-  const filas = Math.max(8, Math.round(window.innerHeight / ESPACIO_GRILLA));
-  const lugares = cols * filas;
-  const grilla = new Float32Array(cantidad * 2);
+  // Lugares de la ola (aGrid): x de -0,5 a 0,5 e y de 0 (cerca) a 1 (lejos). Si sobran puntos, se
+  // apagan (aEnGrilla = 0). En pantallas chicas hay menos puntos, así que la ola tiene menos filas.
+  const ajuste = Math.min(1, Math.sqrt((cantidad * 0.85) / (COLUMNAS_OLA * FILAS_OLA)));
+  const cols = Math.round(COLUMNAS_OLA * ajuste);
+  const filas = Math.round(FILAS_OLA * ajuste);
+  const lugares = Math.min(cantidad, cols * filas);
+  const destinos = new Float32Array(cantidad * 2);
   const enGrilla = new Float32Array(cantidad);
   const seeds = new Float32Array(cantidad * 4);
-  // Orden al azar: cada lugar de la grilla lo ocupa un punto tomado de cualquier parte de la cara.
+  // Orden al azar: cada lugar lo ocupa un punto tomado de cualquier parte de la cara.
   const orden = Array.from({ length: cantidad }, (_, i) => i);
   for (let i = orden.length - 1; i > 0; i--) {
     const j = Math.floor(azar() * (i + 1));
     [orden[i], orden[j]] = [orden[j], orden[i]];
   }
   for (let i = 0; i < cantidad; i++) {
-    const lugar = orden[i] < lugares ? orden[i] : Math.floor(azar() * lugares);
-    enGrilla[i] = orden[i] < lugares ? 1 : 0; // los que sobran se apagan
-    grilla[i * 2] = ((lugar % cols) + 0.5) / cols - 0.5;
-    grilla[i * 2 + 1] = 0.5 - (Math.floor(lugar / cols) + 0.5) / filas;
+    const usado = orden[i] < lugares;
+    const lugar = usado ? orden[i] : Math.floor(azar() * lugares);
+    enGrilla[i] = usado ? 1 : 0; // los que sobran se apagan
+    destinos[i * 2] = ((lugar % cols) + 0.5) / cols - 0.5;
+    destinos[i * 2 + 1] = Math.floor(lugar / cols) / (filas - 1);
     for (let k = 0; k < 4; k++) seeds[i * 4 + k] = azar();
   }
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(posiciones, 3));
-  geometry.setAttribute("aGrid", new THREE.BufferAttribute(grilla, 2));
+  geometry.setAttribute("aGrid", new THREE.BufferAttribute(destinos, 2));
   geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 4));
   geometry.setAttribute("aShade", new THREE.BufferAttribute(shade, 1));
   geometry.setAttribute("aEnGrilla", new THREE.BufferAttribute(enGrilla, 1));

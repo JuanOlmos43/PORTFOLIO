@@ -67,6 +67,10 @@ Los valores exactos están al principio de `lib/particulas.ts`.
   tapar el texto.
 - **Mouse:** cada punto está atado a su lugar con un resorte; el cursor empuja y arrastra, y vuelven con
   un leve rebote.
+- **Transformación al bajar:** la cara se deshace en una nube y se rearma como una **ola**, un terreno de
+  puntos en perspectiva que ondula en la parte de abajo y se pierde en el horizonte; el centro queda
+  libre para el texto. Termina al bajar el 85 % de una pantalla. Se descartaron la grilla plana (se leía
+  como textura) y las estrellas (genéricas). El diagrama de "Cómo trabajo" (etapa 6) puede salir de la ola.
 
 Pendiente para la etapa 5: que el mouse convenza del todo (a Juan todavía no le cierra), y remarcar el
 cuello del polo emparejando las dos solapas (retocando la imagen, no en el código).
