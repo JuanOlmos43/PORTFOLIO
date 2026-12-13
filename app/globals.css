@@ -24,14 +24,28 @@
   --color-foreground: var(--color-text-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Entrada suave del texto del inicio (solo CSS: no depende de que cargue JavaScript). */
+  --animate-aparecer: aparecer 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
 }
 
 /* ──────────────────────────────────────────────
    Global Reset & Base
    ────────────────────────────────────────────── */
 
-html {
-  scroll-behavior: smooth;
+/* El scroll suave lo hace Lenis (components/layout/SmoothScroll.tsx). */
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aparecer {
+    animation: none;
+  }
 }
 
 body {

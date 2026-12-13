@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { SideNav } from "@/components/layout/SideNav";
+import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Analytics } from "@vercel/analytics/next";
 
 /* ──────────────────────────────────────────────
@@ -72,11 +73,11 @@ export default function RootLayout({
   return (
     <html lang="es" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="bg-black text-white antialiased">
-        <SideNav />
-        <main className="mx-auto max-w-4xl px-6 pt-32 pb-16 flex flex-col gap-y-32">
-          {children}
-        </main>
-        <Footer />
+        <SmoothScroll>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+        </SmoothScroll>
         <Analytics />
       </body>
     </html>

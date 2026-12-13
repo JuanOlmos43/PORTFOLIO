@@ -46,16 +46,16 @@ Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visibl
 - Documentación: antes de escribir código con una API (Next, GSAP, Lenis, Three…), consultar Context7.
   Para Next, la doc de la versión instalada está en `node_modules/next/dist/docs/`.
 - Lenis + GSAP: un solo bucle de animación. Lenis con `autoRaf: false`, movido desde `gsap.ticker`, y
-  `ScrollTrigger.update` en el scroll de Lenis (ver `app/prueba-librerias/`).
+  `ScrollTrigger.update` en el scroll de Lenis (ver `components/layout/SmoothScroll.tsx`).
 - No aprobar scripts de instalación de npm (`npm install-scripts approve`) sin preguntar.
 
 ## Estructura
 
-- `app/` — layout, página principal y rutas. `app/prueba-librerias/` es una prueba solo para desarrollo
-  (en producción da 404) y se reemplaza en la etapa 2.
-- `components/sections/` — secciones de la página; `components/layout/` y `components/ui/` — piezas comunes.
+- `app/` — layout, página principal y rutas.
+- `components/sections/` — secciones de la página; `components/layout/` y `components/ui/` — piezas comunes;
+  `components/hero/` — canvas de partículas del inicio.
 - `data/` — textos, datos personales, proyectos y stack. Los datos van acá, no escritos en los componentes.
-- `hooks/`, `lib/` — hooks y variantes de animación.
+- `hooks/`, `lib/` — hooks, variantes de animación y el motor de partículas (`lib/particulas.ts`).
 - `public/` — imágenes (en `.webp`) y CV.
 
 ## Convenciones de código

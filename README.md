@@ -33,14 +33,12 @@ npx tsc --noEmit   # chequeo de tipos
 npm run build      # build de producción
 ```
 
-En desarrollo también está `/prueba-librerias`, una página mínima que prueba Lenis, GSAP y Three.js
-juntos. En producción devuelve 404.
-
 ## Estructura
 
 - `app/` — layout, página principal y rutas
 - `components/sections/` — secciones de la página (Hero, About, Stack, Projects, Education, Contact)
-- `components/layout/`, `components/ui/` — navegación, footer y piezas reutilizables
+- `components/layout/`, `components/ui/` — barra superior, scroll suave, footer y piezas reutilizables
+- `components/hero/` — canvas de partículas del inicio (motor en `lib/particulas.ts`)
 - `data/` — textos, proyectos, stack y datos personales
 - `hooks/`, `lib/` — hooks y variantes de animación
 - `public/` — imágenes y CV

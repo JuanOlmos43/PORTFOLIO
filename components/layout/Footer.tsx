@@ -1,21 +1,11 @@
-"use client";
-
 import { Github, Linkedin, Mail } from "lucide-react";
 import { PERSONAL } from "@/data/personal";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
-  const handleContactClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    const element = document.getElementById("contact");
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
   return (
-    <footer className="w-full flex justify-center border-t border-zinc-800/80 py-20 mt-32 bg-zinc-900/10">
+    <footer className="w-full flex justify-center border-t border-zinc-800/80 py-20 bg-zinc-900/10">
       <div className="max-w-5xl w-full px-6 flex flex-col items-center gap-8">
         {/* Name and Title */}
         <div className="text-center space-y-3">
@@ -55,7 +45,6 @@ export function Footer() {
           </a>
           <a
             href="#contact"
-            onClick={handleContactClick}
             aria-label="Contacto"
             className="group p-3 rounded-full border border-zinc-800 bg-zinc-900 text-zinc-400 transition-all hover:border-zinc-600 hover:text-white hover:bg-zinc-800 shadow-sm"
           >
@@ -72,7 +61,7 @@ export function Footer() {
             © {currentYear} {PERSONAL.name}. Todos los derechos reservados.
           </p>
           <p className="text-xs font-light text-zinc-500 text-center">
-            Desarrollado con Next.js, Tailwind CSS y Framer Motion
+            Hecho con Next.js, Three.js y GSAP
           </p>
         </div>
       </div>
