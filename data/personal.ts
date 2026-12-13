@@ -6,6 +6,6 @@ export const PERSONAL = {
     "Diseño de procesos, modelado de datos y desarrollo de aplicaciones web con un enfoque lógico y estructurado",
   location: "Paraná, Entre Ríos, Argentina",
   github: "https://github.com/JuanOlmos43",
-  linkedin: "https://www.linkedin.com/in/juan-emanuel-olmos-69b55a399",
+  linkedin: "https://www.linkedin.com/in/juan-olmos-sistemas",
   cvPath: "/CV-Analista-de-Sistemas-Olmos-Juan-Emanuel.pdf",
 } as const;

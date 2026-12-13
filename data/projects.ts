@@ -23,7 +23,7 @@ export const PROJECTS: Project[] = [
       "/projects/inmohogar-6.webp",
       "/projects/inmohogar-7.webp",
     ],
-    githubUrl: "https://github.com/JuanOlmos43",
+    githubUrl: "https://github.com/JuanOlmos43/Inmobiliaria",
   },
   {
     title: "Sistema de Generación de Recibos",
