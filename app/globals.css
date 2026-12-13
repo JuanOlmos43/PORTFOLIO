@@ -16,6 +16,10 @@
   /* Acento: un solo color, en pocos lugares (botón principal, avance de proyectos, resultados, foco). */
   --acento: #ff5a1f; /* naranja */
 
+  /* Títulos (clase font-display): nombre, títulos de proyectos y de secciones. */
+  --display: var(--font-instrument-serif);
+  --display-tracking: -0.01em;
+
   /* Spacing */
   --section-padding-y: 8rem; /* py-32 */
   --container-padding-x: 1.5rem; /* px-6 */
@@ -38,6 +42,12 @@
       transform: translateY(16px);
     }
   }
+}
+
+@utility font-display {
+  font-family: var(--display), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: var(--display-tracking);
 }
 
 /* ──────────────────────────────────────────────

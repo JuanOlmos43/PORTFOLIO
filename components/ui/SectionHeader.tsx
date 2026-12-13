@@ -9,7 +9,7 @@ interface SectionHeaderProps {
 export function SectionHeader({ title, subtitle }: SectionHeaderProps) {
   return (
     <motion.div variants={fadeUp} className="space-y-3 mb-12">
-      <h2 className="text-2xl font-semibold tracking-tight text-white">
+      <h2 className="font-display text-4xl text-white md:text-5xl">
         {title}
       </h2>
       <p className="text-sm text-zinc-400">{subtitle}</p>

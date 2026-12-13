@@ -115,7 +115,7 @@ function Texto({ project, i }: { project: Project; i: number }) {
       <p className="extra font-mono text-xs tracking-wider text-zinc-500 uppercase">
         {numero(i)} — {project.role}
       </p>
-      <h3 className="mt-4 text-4xl leading-none font-semibold tracking-tight md:text-6xl">
+      <h3 className="mt-4 text-5xl leading-[0.95] font-display md:text-7xl">
         <TituloEnLetras texto={project.title} />
       </h3>
       <p className="extra mt-5 max-w-md leading-relaxed text-zinc-300">{project.description}</p>

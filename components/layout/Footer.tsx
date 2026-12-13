@@ -9,7 +9,7 @@ export function Footer() {
       <div className="max-w-5xl w-full px-6 flex flex-col items-center gap-8">
         {/* Name and Title */}
         <div className="text-center space-y-3">
-          <p className="text-2xl font-semibold tracking-tight text-white mb-1">
+          <p className="font-display text-3xl text-white mb-1">
             {PERSONAL.name}
           </p>
           <p className="text-sm md:text-base font-light text-zinc-400">

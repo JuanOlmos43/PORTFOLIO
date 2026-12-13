@@ -83,6 +83,10 @@ Los valores exactos están al principio de `lib/particulas.ts`.
   botón de Contacto, y el resaltado de texto. No en la barra superior (su modo de mezcla invierte el
   color). Las partículas siguen blancas; teñirlas se ve con el mouse en la etapa 5. Se descartaron
   lima (muy vista), azul (corporativo, poco contraste) y sin acento.
+- **Tipografía:** títulos en **Instrument Serif** (clase `font-display`; solo peso 400, sin negrita),
+  texto en Geist y etiquetas en Geist Mono. Escala: nombre `text-6xl / md:8xl / lg:9xl` (dos líneas
+  en escritorio), proyectos `text-5xl / md:7xl`, secciones `text-4xl / md:5xl`. Se descartaron Geist
+  en títulos (se ve de plantilla) y Archivo ancha (pesada, compite con las partículas).
 
 Pendiente para la etapa 5: que el mouse convenza del todo (a Juan todavía no le cierra), y remarcar el
 cuello del polo emparejando las dos solapas (retocando la imagen, no en el código). Y, si hay material,
