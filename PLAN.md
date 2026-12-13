@@ -48,7 +48,7 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
    (nombre, rol, un resultado medible, link) e imagen al otro con transición. Orden: sistema de inventario
    (caso de estudio), inmobiliaria, recibos.
 5. **Formación** (corta) y **Stack** (a decidir: franja compacta o dentro de cada proyecto).
-6. **Contacto:** mail, LinkedIn y el formulario actual. Sin WhatsApp.
+6. **Contacto:** mail, LinkedIn y el formulario actual. Sin WhatsApp. Después, el **pie**.
 7. **Página del caso de estudio** (`/proyectos/sistema-de-inventario`): problema → relevamiento →
    requerimientos → modelo de datos → decisiones → etapas con specs y criterios de aceptación → resultado.
    Ahí va el carrusel 3D de pantallas (con datos inventados).
@@ -112,13 +112,13 @@ del inventario se graba con datos inventados (etapa 7). Entre proyectos sigue la
 - [x] **1. Base:** rama, actualización del stack, librerías de animación, limpieza. → `etapas/etapa-1.md`
 - [x] **2. Prototipo:** inicio con partículas + scroll suave + proyectos fijos. Aprobado como primera
       versión el 13/12. → `etapas/etapa-2.md`
-- [ ] **3. Dirección visual:** retrato y mouse, transformación al bajar, transición de proyectos, color
+- [x] **3. Dirección visual:** retrato y mouse, transformación al bajar, transición de proyectos, color
       de acento, tipografía y barra superior. Se itera en vivo. → `etapas/etapa-3.md`
 - [ ] **4. Contenido y textos:** Sobre mí, proyectos, el resultado medible confirmado por Juan y metadatos
-      de texto.
+      de texto. → `etapas/etapa-4.md`
 - [ ] **5. Segunda vuelta de dirección visual:** corta, ya con los textos reales. Si no hace falta, se salta.
 - [ ] **6. Resto de las secciones:** Sobre mí con palabras que se iluminan, Cómo trabajo con las
-      partículas, Formación, Stack y Contacto.
+      partículas, Formación, Stack, Contacto y el pie, con la dirección visual de la etapa 3.
 - [ ] **7. Caso de estudio:** la página del sistema de inventario, con capturas de datos inventados.
 - [ ] **8. Celular, accesibilidad y rendimiento.**
 - [ ] **9. Metadatos y og:image, dominio y publicación.**
