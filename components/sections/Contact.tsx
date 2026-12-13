@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, type FormEvent } from "react";
+import { useState, useRef, useEffect, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { Send, CheckCircle, AlertCircle } from "lucide-react";
 import { staggerContainer, fadeUp } from "@/lib/animations";
@@ -100,7 +100,12 @@ export default function Contact() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<FormStatus>("idle");
   const [honeypot, setHoneypot] = useState("");
-  const formLoadTime = useRef(Date.now());
+  const formLoadTime = useRef(0);
+
+  // Se marca al montar (no en el render) para la trampa de tiempo anti-spam.
+  useEffect(() => {
+    formLoadTime.current = Date.now();
+  }, []);
 
   const inputStyles =
     "w-full rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-3 text-sm text-white placeholder:text-zinc-600 transition-colors duration-300 focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 focus:outline-none";
