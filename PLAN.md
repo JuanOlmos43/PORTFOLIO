@@ -65,7 +65,7 @@ Descartado: loader de logo (las partículas cumplen ese papel), WhatsApp, el pro
 
 ## Etapas
 
-- [ ] **1. Base:** rama, actualización del stack, librerías de animación, limpieza. → `etapas/etapa-1.md`
+- [x] **1. Base:** rama, actualización del stack, librerías de animación, limpieza. → `etapas/etapa-1.md`
 - [ ] **2. Prototipo:** inicio con partículas + scroll suave + proyectos fijos. Juan decide si seguimos por
       ahí. → `etapas/etapa-2.md`
 - [ ] **3 en adelante** (se detallan después del prototipo, una sección por etapa): contenido y textos,
