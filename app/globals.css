@@ -13,6 +13,9 @@
   --color-border: #52525b; /* zinc-800 */
   --color-surface: #0a0a0a;
 
+  /* Acento: un solo color, en pocos lugares (botón principal, avance de proyectos, resultados, foco). */
+  --acento: #ff5a1f; /* naranja */
+
   /* Spacing */
   --section-padding-y: 8rem; /* py-32 */
   --container-padding-x: 1.5rem; /* px-6 */
@@ -22,6 +25,7 @@
 @theme inline {
   --color-background: var(--color-bg);
   --color-foreground: var(--color-text-primary);
+  --color-acento: var(--acento);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
@@ -61,7 +65,7 @@ body {
    ────────────────────────────────────────────── */
 
 ::selection {
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: color-mix(in srgb, var(--acento) 35%, transparent);
   color: var(--color-text-primary);
 }
 

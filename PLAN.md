@@ -32,7 +32,7 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
 - **Referencias** (en `inspiracion/`, privada): `sitios.md` (los dos sitios principales) y `animaciones.md`
   (animaciones sueltas). No nombrar las fuentes en archivos versionados. Se toman ideas y efectos, no se
   copian. Lo que no encaje se adapta o se descarta.
-- **Estética:** blanco y negro, fondo oscuro, tipografía grande. Un acento de color: a decidir.
+- **Estética:** blanco y negro, fondo oscuro, tipografía grande. Un acento de color: naranja (ver Dirección visual).
 - **Hilo conductor: partículas.** En el inicio forman la cara de Juan y reaccionan al mouse; al bajar se
   transforman en otras formas.
 
@@ -78,9 +78,17 @@ Los valores exactos están al principio de `lib/particulas.ts`.
   (1,1 s, en `lib/coreografia.ts`). Se descartaron el barrido y la tinta en WebGL (un segundo efecto
   firma competiría con las partículas). Una imagen por proyecto; el sistema de inventario usa una
   maqueta sin datos hasta la etapa 7.
+- **Acento:** naranja `#ff5a1f` (variable `--acento` en `app/globals.css`, clase `*-acento`). Solo en
+  pocos lugares: botón principal, número y barra de avance de Proyectos, línea de resultado, foco y
+  botón de Contacto, y el resaltado de texto. No en la barra superior (su modo de mezcla invierte el
+  color). Las partículas siguen blancas; teñirlas se ve con el mouse en la etapa 5. Se descartaron
+  lima (muy vista), azul (corporativo, poco contraste) y sin acento.
 
 Pendiente para la etapa 5: que el mouse convenza del todo (a Juan todavía no le cierra), y remarcar el
-cuello del polo emparejando las dos solapas (retocando la imagen, no en el código).
+cuello del polo emparejando las dos solapas (retocando la imagen, no en el código). Y, si hay material,
+un video corto por proyecto (tipo GIF: 5–8 s, mudo, en bucle, recorriendo las pantallas principales):
+las partículas arman su primer cuadro y el video arranca cuando aparece; en celular, imagen fija. El
+del inventario se graba con datos inventados (etapa 7). Entre proyectos sigue la transición actual.
 
 ## Datos
 

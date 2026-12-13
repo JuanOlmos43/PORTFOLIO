@@ -27,7 +27,7 @@ export default function Hero() {
         <div className="animate-aparecer mt-9 flex flex-wrap gap-3 [animation-delay:650ms]">
           <a
             href="#projects"
-            className="rounded-full bg-white px-6 py-3 text-sm font-medium text-black transition-colors hover:bg-zinc-300"
+            className="rounded-full bg-acento px-6 py-3 text-sm font-medium text-black transition-[filter] hover:brightness-90"
           >
             Ver proyectos
           </a>

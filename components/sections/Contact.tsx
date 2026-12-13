@@ -108,7 +108,7 @@ export default function Contact() {
   }, []);
 
   const inputStyles =
-    "w-full rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-3 text-sm text-white placeholder:text-zinc-600 transition-colors duration-300 focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 focus:outline-none";
+    "w-full rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-3 text-sm text-white placeholder:text-zinc-600 transition-colors duration-300 focus:border-acento focus:ring-1 focus:ring-acento focus:outline-none";
 
   function handleChange(field: keyof FormData, value: string) {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -249,7 +249,7 @@ export default function Contact() {
           <button
             type="submit"
             disabled={status === "sending" || status === "sent"}
-            className="group flex items-center gap-2 rounded-full border border-zinc-600 px-6 py-2.5 text-sm text-zinc-400 transition-all hover:border-zinc-600 hover:bg-zinc-800 hover:text-white disabled:pointer-events-none disabled:opacity-50"
+            className="group flex items-center gap-2 rounded-full border border-zinc-600 px-6 py-2.5 text-sm text-zinc-400 transition-all hover:border-acento hover:text-acento disabled:pointer-events-none disabled:opacity-50"
           >
             {status === "sending" && (
               <>

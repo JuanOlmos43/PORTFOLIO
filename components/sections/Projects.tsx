@@ -120,7 +120,7 @@ function Texto({ project, i }: { project: Project; i: number }) {
       </h3>
       <p className="extra mt-5 max-w-md leading-relaxed text-zinc-300">{project.description}</p>
       {project.result && (
-        <p className="extra mt-3 max-w-md font-semibold text-white">{project.result}</p>
+        <p className="extra mt-3 max-w-md font-semibold text-acento">{project.result}</p>
       )}
       <ul className="extra mt-5 flex flex-wrap gap-2" aria-label="Tecnologías">
         {project.tech.map((t) => (
@@ -312,7 +312,7 @@ export default function Projects() {
       <div className="flex items-baseline justify-between font-mono text-xs tracking-wider text-zinc-500 uppercase">
         <h2>Proyectos</h2>
         <p aria-live="polite">
-          <span className="text-white">{numero(activo)}</span> / {numero(N - 1)}
+          <span className="text-acento">{numero(activo)}</span> / {numero(N - 1)}
         </p>
       </div>
 
@@ -366,7 +366,7 @@ export default function Projects() {
                 ref={(el) => {
                   barras.current[i] = el;
                 }}
-                className="absolute inset-0 origin-left scale-x-0 bg-white"
+                className="absolute inset-0 origin-left scale-x-0 bg-acento"
               />
             </span>
             <span
