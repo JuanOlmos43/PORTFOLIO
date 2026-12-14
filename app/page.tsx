@@ -19,9 +19,7 @@ export default function Home() {
       <ZonaParticulas>
         <Hero />
         {/* "Sobre mí" ocupa una pantalla: detrás, las partículas ya son la ola. */}
-        <div className="mx-auto flex min-h-svh max-w-4xl items-center px-6 py-32">
-          <About />
-        </div>
+        <About />
         {/* Al llegar, la ola se junta en la imagen del primer proyecto. */}
         <Projects />
       </ZonaParticulas>

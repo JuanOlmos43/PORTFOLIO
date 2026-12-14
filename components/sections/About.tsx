@@ -1,39 +1,66 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { staggerContainer, fadeUp } from "@/lib/animations";
-import { useAnimatedSection } from "@/hooks/useAnimatedSection";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { PERSONAL } from "@/data/personal";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-/* ──────────────────────────────────────────────
-   About Section
-   ────────────────────────────────────────────── */
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
+const APAGADA = 0.18; // opacidad de las palabras que todavía no se iluminaron
+
+/*
+  Sobre mí: una frase larga que se ilumina palabra por palabra al bajar, atada al scroll.
+  El texto llega del servidor entero y encendido: si el JavaScript no carga o se pidió "reducir
+  movimiento", se lee igual. Detrás, las partículas ya son la ola (ver ZonaParticulas).
+*/
 export default function About() {
-  const { ref, isInView } = useAnimatedSection();
+  const seccion = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const palabras = PERSONAL.about.split(" ");
+
+  useGSAP(
+    () => {
+      if (reduced) return;
+      gsap.fromTo(
+        ".palabra",
+        { opacity: APAGADA },
+        {
+          opacity: 1,
+          ease: "none",
+          stagger: 0.1,
+          scrollTrigger: {
+            trigger: ".frase",
+            start: "top 80%",
+            end: "bottom 45%",
+            scrub: true,
+          },
+        },
+      );
+    },
+    { scope: seccion, dependencies: [reduced] },
+  );
 
   return (
-    <section ref={ref} id="about" className="py-16" aria-label="Sobre mí">
-      <motion.div
-        variants={staggerContainer}
-        initial="hidden"
-        animate={isInView ? "visible" : "hidden"}
-        className="space-y-16"
-      >
-        <SectionHeader
-          title="Sobre mí"
-          subtitle="Perfil y enfoque profesional."
-        />
-
-        {/* ── Content ──────────────────────────── */}
-        <motion.div
-          variants={fadeUp}
-          className="rounded-xl border border-zinc-600 bg-zinc-800/50 p-6 sm:p-8"
-        >
-          <p className="text-base text-zinc-300 leading-relaxed">{PERSONAL.about}</p>
-        </motion.div>
-      </motion.div>
+    <section
+      ref={seccion}
+      id="about"
+      aria-labelledby="about-titulo"
+      className="flex min-h-svh flex-col justify-center px-6 py-32 md:px-12 lg:px-20"
+    >
+      <h2 id="about-titulo" className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
+        Sobre mí
+      </h2>
+      <p className="frase mt-8 max-w-5xl text-4xl leading-[1.08] font-display text-balance md:text-6xl">
+        {palabras.map((palabra, i) => (
+          <span key={i}>
+            <span className="palabra">{palabra}</span>
+            {i < palabras.length - 1 && " "}
+          </span>
+        ))}
+      </p>
     </section>
   );
 }
