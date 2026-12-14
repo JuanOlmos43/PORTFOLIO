@@ -6,7 +6,14 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { crearRetratoParticulas } from "@/lib/particulas";
 import { PROJECTS } from "@/data/projects";
-import { ATRIBUTO_PARTICULAS, EVENTO_PROYECTO } from "@/lib/coreografia";
+import {
+  ALTURA_TRAZO_CELULAR,
+  ATRIBUTO_PARTICULAS,
+  EVENTO_PROYECTO,
+  EVENTO_TRAZO,
+  MEDIA_CELULAR,
+  MEDIA_ESCRITORIO,
+} from "@/lib/coreografia";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,10 +30,13 @@ function cargarImagen(src: string) {
 }
 
 /*
-  Envuelve el inicio, "Sobre mí" y Proyectos. El canvas queda fijo (sticky) detrás de las tres secciones:
-  en el inicio forma la cara, al bajar se rearma como una ola de puntos detrás de "Sobre mí" y, al llegar
-  a Proyectos, se junta en el recuadro de la primera imagen (marcado con data-destino-particulas).
-  Al cambiar de proyecto (evento EVENTO_PROYECTO), deshace la imagen y arma la siguiente.
+  Envuelve toda la página (menos el pie). El canvas queda fijo (sticky) detrás de las secciones:
+  en el inicio forma la cara, al bajar se rearma como una ola de puntos detrás de "Sobre mí", en
+  "Cómo trabajo" se levanta y arma un hilo con un nudo por paso (marcados con data-nudo; el avance llega
+  con el evento EVENTO_TRAZO) y, al llegar a Proyectos, se junta en el recuadro de la primera imagen
+  (marcado con data-destino-particulas). Al cambiar de proyecto (evento EVENTO_PROYECTO), deshace la
+  imagen y arma la siguiente. Después se disuelve (Formación y Stack van sobre negro) y en Contacto
+  vuelve como la ola.
   Cuando la zona sale de pantalla o la pestaña se oculta, el canvas se pausa.
   Con "reducir movimiento" o sin WebGL se ve la foto fija (el texto es HTML y no depende de esto).
 */
@@ -52,12 +62,14 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
       .then(([imagen, imagenesProyectos]) => {
         if (cancelado) return;
         const recuadro = document.querySelector<HTMLElement>("[data-destino-particulas]");
+        const nudos = Array.from(document.querySelectorAll<HTMLElement>("[data-nudo]"));
         let retrato: ReturnType<typeof crearRetratoParticulas>;
         try {
           retrato = crearRetratoParticulas(
             lienzoEl,
             imagen,
             recuadro ? { imagenes: imagenesProyectos, recuadro } : undefined,
+            nudos,
           );
         } catch {
           setSinWebGL(true);
@@ -74,7 +86,30 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
         });
         retrato.setMorph(trigger.progress);
 
-        // La ola se junta en la imagen mientras Proyectos sube, hasta que queda fija.
+        // La ola se levanta y forma el hilo mientras sube "Cómo trabajo". En escritorio termina cuando
+        // la sección queda fija; en celular, cuando el primer nudo llega a donde empieza a iluminarse.
+        const mm = gsap.matchMedia();
+        const proceso = document.getElementById("proceso");
+        if (proceso && nudos.length > 0) {
+          const hilo = { invalidateOnRefresh: true, onUpdate: (self: ScrollTrigger) => retrato.setHilo(self.progress) };
+          mm.add(MEDIA_ESCRITORIO, () => {
+            const st = ScrollTrigger.create({ trigger: proceso, start: "top bottom", end: "top top", ...hilo });
+            retrato.setHilo(st.progress);
+          });
+          mm.add(MEDIA_CELULAR, () => {
+            const st = ScrollTrigger.create({
+              trigger: nudos[0],
+              start: "center bottom",
+              end: `center ${ALTURA_TRAZO_CELULAR}`,
+              ...hilo,
+            });
+            retrato.setHilo(st.progress);
+          });
+        }
+        const onTrazo = (e: Event) => retrato.setTrazo((e as CustomEvent<number>).detail);
+        window.addEventListener(EVENTO_TRAZO, onTrazo);
+
+        // El hilo se junta en la imagen mientras Proyectos sube, hasta que queda fija.
         const proyectos = document.getElementById("projects");
         const llegada = proyectos
           ? ScrollTrigger.create({
@@ -86,6 +121,19 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
             })
           : null;
         if (llegada) retrato.setImagen(llegada.progress);
+
+        // En Contacto vuelve la ola.
+        const contacto = document.getElementById("contact");
+        const vuelta = contacto
+          ? ScrollTrigger.create({
+              trigger: contacto,
+              start: "top bottom",
+              end: "top 30%",
+              invalidateOnRefresh: true,
+              onUpdate: (self) => retrato.setVuelta(self.progress),
+            })
+          : null;
+        if (vuelta) retrato.setVuelta(vuelta.progress);
 
         // Cambio de proyecto: lo avisa Proyectos. El atributo le dice que puede esperar a las partículas.
         const onProyecto = (e: Event) => retrato.cambiarProyecto((e as CustomEvent<number>).detail);
@@ -108,6 +156,9 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
           document.removeEventListener("visibilitychange", actualizar);
           trigger.kill();
           llegada?.kill();
+          vuelta?.kill();
+          mm.revert();
+          window.removeEventListener(EVENTO_TRAZO, onTrazo);
           window.removeEventListener(EVENTO_PROYECTO, onProyecto);
           document.documentElement.removeAttribute(ATRIBUTO_PARTICULAS);
           retrato.dispose();

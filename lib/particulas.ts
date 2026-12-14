@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { PAUSA_CAMBIO_PROYECTO } from "@/lib/coreografia";
+import { PAUSA_CAMBIO_PROYECTO, lugaresDeNudos } from "@/lib/coreografia";
 
 /*
   Retrato de partículas (Three.js, un solo draw call).
@@ -11,10 +11,13 @@ import { PAUSA_CAMBIO_PROYECTO } from "@/lib/coreografia";
   - intro: los puntos llegan desde una nube y se juntan en la cara (~1,6 s);
   - morph (0 → 1, lo mueve el scroll): la cara se desarma, pasa por una nube y se rearma como una ola
     de puntos en perspectiva, abajo de la pantalla;
-  - imagen (0 → 1, lo mueve el scroll): al llegar a Proyectos, la ola se junta en el recuadro de la
+  - hilo (0 → 1, lo mueve el scroll): en "Cómo trabajo", la ola se levanta y forma un hilo con un nudo
+    por paso; el trazo (0 → 1) lo ilumina del primer nudo al último;
+  - imagen (0 → 1, lo mueve el scroll): al llegar a Proyectos, el hilo se junta en el recuadro de la
     imagen del primer proyecto y la dibuja en puntos; cuando llega, se disuelve y queda la imagen real;
   - cambio de proyecto: las partículas reaparecen sobre la imagen, se desarman pasando por una nube y
     dibujan la imagen siguiente (A → B); después se disuelven otra vez;
+  - vuelta (0 → 1, lo mueve el scroll): en Contacto, los puntos bajan desde una nube y vuelven a ser la ola;
   - mouse: cada punto está atado a su lugar con un resorte (física en JS). El cursor lo empuja y lo
     arrastra en la dirección en que se mueve; al soltarlo vuelve, se pasa un poco y se asienta.
   Las coordenadas son píxeles CSS con el origen en el centro del canvas.
@@ -33,6 +36,12 @@ const DISOLUCION = 2.2; // qué tan rápido se apagan las partículas cuando apa
 const APARICION = 10; // qué tan rápido vuelven a aparecer al cambiar de proyecto (1/s)
 const ESPERA_CAMBIO = 0.15; // s entre que aparecen y empiezan a moverse
 const NUBE_CAMBIO = 160; // px que se abren al pasar de una imagen a otra
+
+// Hilo de "Cómo trabajo": una línea entre el primer nudo y el último, y un anillo por nudo.
+const PUNTOS_LINEA = 1300;
+const PUNTOS_NUDO = 170; // por nudo; algunos forman el centro, que se enciende cuando llega el trazo
+const GROSOR_HILO = 2.5; // px
+const ONDA_HILO = 1.5; // px que ondula la línea
 
 // Cantidad de puntos: uno cada PX_POR_PUNTO px² de pantalla, entre un mínimo y un máximo.
 const PX_POR_PUNTO = 68;
@@ -97,6 +106,15 @@ const vertexShader = /* glsl */ `
   uniform float uDisuelto;
   uniform float uCambio; // 0 = imagen A, 1 = imagen B
 
+  attribute vec3 aHilo; // x: -1 = no se usa en el hilo, 0 = línea, 1…4 = nudo; y, z: azar para su lugar
+  uniform float uHilo;
+  uniform float uTrazo;
+  uniform vec2 uHiloA; // primer nudo (px)
+  uniform vec2 uHiloB; // último nudo (px)
+  uniform vec4 uNudosT; // lugar de cada nudo a lo largo del hilo (0…1)
+  uniform float uRadioNudo;
+  uniform float uVuelta;
+
   varying float vAlpha;
   varying float vShade;
   varying float vTinte;
@@ -137,7 +155,33 @@ const vertexShader = /* glsl */ `
     // Mouse: el corrimiento solo vale mientras el punto está en la cara.
     pos += aDesvio * (1.0 - m);
 
-    // Imagen del proyecto: la ola se junta en el recuadro, cada punto en su momento.
+    // Hilo: la ola se levanta y forma una línea con un anillo por paso. El trazo la ilumina.
+    vec2 eje = uHiloB - uHiloA;
+    float largo = max(length(eje), 1.0);
+    vec2 tang = eje / largo;
+    vec2 normal = vec2(-tang.y, tang.x);
+    float esNudo = step(0.5, aHilo.x);
+    float esLinea = 1.0 - step(0.5, abs(aHilo.x));
+    float tNudo = dot(uNudosT, vec4(equal(vec4(aHilo.x - 1.0), vec4(0.0, 1.0, 2.0, 3.0))));
+    vec2 enLinea = uHiloA + eje * aHilo.y
+                 + normal * ((aHilo.z - 0.5) * ${f(GROSOR_HILO)} + sin(aHilo.y * 18.0 + uTime * 1.3) * ${f(ONDA_HILO)});
+    float esCentro = step(0.8, aHilo.z);
+    float radio = mix(uRadioNudo * (0.93 + 0.14 * aHilo.z / 0.8), 3.5 * sqrt(max(aHilo.z - 0.8, 0.0) / 0.2), esCentro);
+    vec2 enNudo = uHiloA + eje * tNudo + vec2(cos(aHilo.y * 6.28318), sin(aHilo.y * 6.28318)) * radio;
+    vec2 enHilo = mix(enLinea, enNudo, esNudo);
+    // La línea no entra en los anillos.
+    vec4 aNudos = abs(vec4(aHilo.y) - uNudosT) * largo;
+    float fuera = smoothstep(uRadioNudo + 2.0, uRadioNudo + 7.0, min(min(aNudos.x, aNudos.y), min(aNudos.z, aNudos.w)));
+    float luzLinea = smoothstep(aHilo.y - 0.015, aHilo.y + 0.015, uTrazo);
+    float luzNudo = smoothstep(tNudo - 0.01, tNudo + 0.03, uTrazo);
+    float alfaHilo = esLinea * (0.16 + 0.6 * luzLinea) * fuera
+                   + esNudo * mix(0.35 + 0.65 * luzNudo, luzNudo, esCentro);
+    float tamHilo = mix(1.5 + 0.5 * luzLinea, 1.8 + 0.6 * luzNudo, esNudo);
+    float mh = smoothstep(0.0, 1.0, clamp(uHilo * 1.5 - aSeed.x * 0.5, 0.0, 1.0));
+    pos = mix(pos, enHilo, mh);
+    pos += (perp * 70.0 * (aSeed.w - 0.5) + dir * 40.0) * sin(mh * 3.14159);
+
+    // Imagen del proyecto: el hilo se junta en el recuadro, cada punto en su momento.
     float mi = smoothstep(0.0, 1.0, clamp(uImagen * 1.5 - aSeed.y * 0.5, 0.0, 1.0));
     float c = smoothstep(0.0, 1.0, clamp(uCambio * 1.4 - aSeed.x * 0.4, 0.0, 1.0));
     vec2 enImagen = uRectCentro + mix(aImagen, aImagenB, c) * uRectTam;
@@ -145,20 +189,27 @@ const vertexShader = /* glsl */ `
     pos = mix(pos, enImagen, mi);
     pos += dir * (30.0 + aSeed.w * 110.0) * sin(mi * 3.14159);
 
+    // Vuelta en Contacto: los puntos (ya disueltos) bajan desde una nube y arman la ola otra vez.
+    float hayVuelta = step(0.0005, uVuelta);
+    float mv = smoothstep(0.0, 1.0, clamp(uVuelta * 1.5 - aSeed.y * 0.5, 0.0, 1.0));
+    pos = mix(pos, destino + (dir * (80.0 + aSeed.w * 240.0) + vec2(0.0, 160.0)) * (1.0 - mv), hayVuelta);
+
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 0.0, 1.0);
 
     float tamCara = mix(${f(TAM_PUNTO_MIN)}, ${f(TAM_PUNTO_MAX)}, aShade);
     float brilloImagen = mix(max(aBrilloImagen, 0.0), max(aBrilloImagenB, 0.0), c);
     float usadoImagen = mix(step(0.0, aBrilloImagen), step(0.0, aBrilloImagenB), c);
     float tamImagen = 1.2 + 1.6 * brilloImagen;
-    gl_PointSize = mix(mix(tamCara, tamDestino, m), tamImagen, mi) * uPixelRatio;
+    float tam = mix(mix(mix(tamCara, tamDestino, m), tamHilo, mh), tamImagen, mi);
+    gl_PointSize = mix(tam, tamDestino, hayVuelta) * uPixelRatio;
 
     // Los hombros se funden con el fondo en lugar de cortar en seco.
     float fundido = smoothstep(${f(-0.5 - EXTENSION_PECHO)}, ${f(-0.38 - EXTENSION_PECHO)}, position.y);
     float titileo = 1.0 - ${f(TITILEO)} * (0.5 + 0.5 * sin(uTime * (1.2 + aSeed.y * 1.6) + aSeed.x * 40.0));
     float alfaImagen = usadoImagen * (0.18 + 0.82 * brilloImagen) * (1.0 - uDisuelto);
-    vAlpha = mix(mix(fundido * titileo, brilloDestino, m), alfaImagen, mi) * smoothstep(0.0, 0.6, e);
-    vShade = mix(mix(aShade, 1.0, m), brilloImagen, mi);
+    float alfa = mix(mix(mix(fundido * titileo, brilloDestino, m), alfaHilo, mh), alfaImagen, mi);
+    vAlpha = mix(alfa, brilloDestino * mv, hayVuelta) * smoothstep(0.0, 0.6, e);
+    vShade = mix(mix(mix(aShade, 1.0, m), brilloImagen, mi), 1.0, hayVuelta);
     vTinte = ${f(TINTE_MOUSE)} * smoothstep(3.0, 22.0, length(aDesvio)) * (1.0 - m);
   }
 `;
@@ -450,6 +501,12 @@ function muestrearImagen(imagen: HTMLImageElement, cantidad: number, aspecto: nu
 export interface RetratoParticulas {
   /* 0 = cara, 1 = ola. Se suaviza dentro del bucle. */
   setMorph(valor: number): void;
+  /* 0 = ola, 1 = hilo de "Cómo trabajo" armado. */
+  setHilo(valor: number): void;
+  /* Cuánto del hilo está iluminado: 0 = nada, 1 = hasta el último nudo. */
+  setTrazo(valor: number): void;
+  /* 0 = disueltas (después de Proyectos), 1 = la ola otra vez (Contacto). */
+  setVuelta(valor: number): void;
   /* 0 = ola, 1 = imagen del proyecto armada (y después disuelta). */
   setImagen(valor: number): void;
   /* Deshace la imagen actual y arma la del proyecto i. */
@@ -463,6 +520,8 @@ export function crearRetratoParticulas(
   imagen: HTMLImageElement,
   /* Imágenes de los proyectos (null si no tiene) y el recuadro donde se muestran. Opcionales. */
   proyecto?: { imagenes: (HTMLImageElement | null)[]; recuadro: HTMLElement },
+  /* Los cuatro nudos del hilo de "Cómo trabajo" (elementos de la página). Opcionales. */
+  nudos: HTMLElement[] = [],
 ): RetratoParticulas {
   // Si no hay WebGL, esto tira una excepción: el componente muestra la foto.
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
@@ -506,12 +565,35 @@ export function crearRetratoParticulas(
     for (let k = 0; k < 4; k++) seeds[i * 4 + k] = azar();
   }
 
+  // Hilo: a cada punto le toca la línea, un nudo o nada (orden al azar, como en la ola).
+  const hilo = new Float32Array(cantidad * 3);
+  const ordenHilo = Array.from({ length: cantidad }, (_, i) => i);
+  for (let i = ordenHilo.length - 1; i > 0; i--) {
+    const j = Math.floor(azar() * (i + 1));
+    [ordenHilo[i], ordenHilo[j]] = [ordenHilo[j], ordenHilo[i]];
+  }
+  for (let i = 0; i < cantidad; i++) {
+    const k = ordenHilo[i];
+    if (k < PUNTOS_LINEA) {
+      hilo[i * 3] = 0;
+      hilo[i * 3 + 1] = (k + azar()) / PUNTOS_LINEA; // repartidos parejo a lo largo
+    } else if (k < PUNTOS_LINEA + 4 * PUNTOS_NUDO) {
+      hilo[i * 3] = 1 + Math.floor((k - PUNTOS_LINEA) / PUNTOS_NUDO);
+      hilo[i * 3 + 1] = azar();
+    } else {
+      hilo[i * 3] = -1;
+      hilo[i * 3 + 1] = azar();
+    }
+    hilo[i * 3 + 2] = azar();
+  }
+
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(posiciones, 3));
   geometry.setAttribute("aGrid", new THREE.BufferAttribute(destinos, 2));
   geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 4));
   geometry.setAttribute("aShade", new THREE.BufferAttribute(shade, 1));
   geometry.setAttribute("aEnGrilla", new THREE.BufferAttribute(enGrilla, 1));
+  geometry.setAttribute("aHilo", new THREE.BufferAttribute(hilo, 3));
 
   // Imágenes de los proyectos, con la proporción que tiene el recuadro al cargar. Cada una reparte los
   // puntos en otro orden: al cambiar, cada punto viaja a otro lugar.
@@ -568,6 +650,13 @@ export function crearRetratoParticulas(
     uRectTam: { value: new THREE.Vector2(1, 1) },
     uDisuelto: { value: 0 },
     uCambio: { value: 0 },
+    uHilo: { value: 0 },
+    uTrazo: { value: 0 },
+    uHiloA: { value: new THREE.Vector2() },
+    uHiloB: { value: new THREE.Vector2(1, 0) },
+    uNudosT: { value: new THREE.Vector4(0, 1 / 3, 2 / 3, 1) },
+    uRadioNudo: { value: 14 },
+    uVuelta: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({
     vertexShader,
@@ -678,6 +767,9 @@ export function crearRetratoParticulas(
   }
 
   let morphObjetivo = 0;
+  let hiloObjetivo = 0;
+  let trazoObjetivo = 0;
+  let vueltaObjetivo = 0;
   let imagenObjetivo = 0;
   let vacioDibujado = false; // con la imagen real ya visible, no hace falta seguir dibujando
   let activo = false;
@@ -695,6 +787,9 @@ export function crearRetratoParticulas(
     const suavizado = 1 - Math.exp(-6 * dt);
     uniforms.uMorph.value += (morphObjetivo - uniforms.uMorph.value) * suavizado;
     uniforms.uImagen.value += (imagenObjetivo - uniforms.uImagen.value) * suavizado;
+    uniforms.uHilo.value += (hiloObjetivo - uniforms.uHilo.value) * suavizado;
+    uniforms.uTrazo.value += (trazoObjetivo - uniforms.uTrazo.value) * suavizado;
+    uniforms.uVuelta.value += (vueltaObjetivo - uniforms.uVuelta.value) * suavizado;
     // Cambio de proyecto: aparecen, esperan un instante, viajan de A a B y al final B pasa a ser A.
     let enCambio = false;
     if (inicioCambio >= 0) {
@@ -724,6 +819,23 @@ export function crearRetratoParticulas(
       uniforms.uRectTam.value.set(r.width, r.height);
     }
 
+    // Los nudos también se mueven con la página: se miden mientras el hilo se ve.
+    const hayHilo = hiloObjetivo > 0 || uniforms.uHilo.value > 0.001;
+    if (nudos.length === 4 && hayHilo && uniforms.uImagen.value < 0.999) {
+      const base = contenedor.getBoundingClientRect();
+      const centro = (n: HTMLElement) => {
+        const r = n.getBoundingClientRect();
+        return [r.left + r.width / 2 - base.left - base.width / 2, -(r.top + r.height / 2 - base.top - base.height / 2)];
+      };
+      const [ax, ay] = centro(nudos[0]);
+      const [bx, by] = centro(nudos[3]);
+      uniforms.uHiloA.value.set(ax, ay);
+      uniforms.uHiloB.value.set(bx, by);
+      const t = lugaresDeNudos(nudos);
+      uniforms.uNudosT.value.set(t[0], t[1], t[2], t[3]);
+      uniforms.uRadioNudo.value = nudos[0].getBoundingClientRect().width / 2;
+    }
+
     fuerzaMouse += ((mouse ? 1 : 0) - fuerzaMouse) * (1 - Math.exp(-8 * dt));
     if (mouse && mouseAnterior && dt > 0) {
       const k = 1 - Math.exp(-12 * dt);
@@ -735,8 +847,9 @@ export function crearRetratoParticulas(
     }
     mouseAnterior = mouse ? { ...mouse } : null;
 
-    // Pasos fijos cortos para que los resortes sean estables aunque baje el framerate.
-    if (fuerzaMouse > 0.001 || !enReposo) {
+    // Pasos fijos cortos para que los resortes sean estables aunque baje el framerate. Sin cara (ya es
+    // la ola o lo que sigue), el mouse no mueve nada: no hace falta calcular.
+    if ((fuerzaMouse > 0.001 && uniforms.uMorph.value < 0.999) || !enReposo) {
       const pasos = Math.max(1, Math.ceil(dt / (1 / 60)));
       let movimiento = 0;
       for (let p = 0; p < pasos; p++) movimiento = pasoFisica(dt / pasos);
@@ -748,7 +861,8 @@ export function crearRetratoParticulas(
       atributoDesvio.needsUpdate = true;
     }
 
-    if (uniforms.uDisuelto.value > 0.995 && uniforms.uImagen.value > 0.99) {
+    // Disueltas después de Proyectos (y sin la ola de Contacto): se dibuja un cuadro vacío y se para.
+    if (uniforms.uDisuelto.value > 0.995 && uniforms.uImagen.value > 0.99 && uniforms.uVuelta.value < 0.0005) {
       if (vacioDibujado) return;
       vacioDibujado = true;
     } else {
@@ -760,6 +874,15 @@ export function crearRetratoParticulas(
   return {
     setMorph(valor) {
       morphObjetivo = THREE.MathUtils.clamp(valor, 0, 1);
+    },
+    setHilo(valor) {
+      hiloObjetivo = nudos.length === 4 ? THREE.MathUtils.clamp(valor, 0, 1) : 0;
+    },
+    setTrazo(valor) {
+      trazoObjetivo = THREE.MathUtils.clamp(valor, 0, 1);
+    },
+    setVuelta(valor) {
+      vueltaObjetivo = THREE.MathUtils.clamp(valor, 0, 1);
     },
     setImagen(valor) {
       imagenObjetivo = proyecto ? THREE.MathUtils.clamp(valor, 0, 1) : 0;

@@ -1,6 +1,7 @@
 import {
   Hero,
   About,
+  Proceso,
   Stack,
   Projects,
   Education,
@@ -15,19 +16,20 @@ function Columna({ children }: { children: React.ReactNode }) {
 
 export default function Home() {
   return (
-    <>
-      <ZonaParticulas>
-        <Hero />
-        {/* "Sobre mí" ocupa una pantalla: detrás, las partículas ya son la ola. */}
-        <About />
-        {/* Al llegar, la ola se junta en la imagen del primer proyecto. */}
-        <Projects />
-      </ZonaParticulas>
+    <ZonaParticulas>
+      <Hero />
+      {/* "Sobre mí" ocupa una pantalla: detrás, las partículas ya son la ola. */}
+      <About />
+      {/* La ola se levanta y arma el hilo de los cuatro pasos. */}
+      <Proceso />
+      {/* Al llegar, el hilo se junta en la imagen del primer proyecto. */}
+      <Projects />
+      {/* Las partículas quedan disueltas y vuelven como la ola en Contacto. */}
       <Columna>
-        <Stack />
         <Education />
+        <Stack />
         <Contact />
       </Columna>
-    </>
+    </ZonaParticulas>
   );
 }
