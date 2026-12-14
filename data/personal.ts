@@ -2,7 +2,7 @@ export const PERSONAL = {
   name: "Juan Emanuel Olmos",
   title: "Técnico Analista de Sistemas",
   roles: ["Analista de Sistemas", "Analista Funcional", "Desarrollo web"],
-  tagline: "Conecto los problemas reales de las personas con soluciones tecnológicas.",
+  tagline: "Entiendo cómo trabaja un negocio y lo convierto en un sistema que lo ordena.",
   // Sobre mí. Provisorio: Juan lo va a refinar (sobre todo la última oración). En la etapa 6 se ilumina
   // palabra por palabra, así que conviene que siga siendo corto (40 a 60 palabras).
   about:
