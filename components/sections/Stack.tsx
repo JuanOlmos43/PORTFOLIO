@@ -1,7 +1,10 @@
 import { STACK } from "@/data/stack";
 import { ETIQUETA } from "@/lib/estilos";
 
-/* Stack: franja compacta, solo texto. Una fila por grupo, con el mismo estilo que Formación (al lado). */
+/*
+  Stack: franja compacta, solo texto. Misma fila que Formación (al lado): lo grande en serif arriba y el
+  dato en mono abajo (acá, el grupo). En el HTML el grupo va primero (<dt>), y se muestra abajo con order.
+*/
 export default function Stack() {
   return (
     <section id="stack" aria-labelledby="stack-titulo" className="px-6 pt-20 md:px-0 md:pt-0">
@@ -11,9 +14,9 @@ export default function Stack() {
       <dl className="mt-6">
         {STACK.map((fila) => (
           <div key={fila.grupo} className="grid gap-1 border-t border-zinc-800 py-4">
-            <dt className="font-mono text-xs tracking-wider text-zinc-300 uppercase">{fila.grupo}</dt>
-            <dd>
-              <ul className="flex flex-wrap text-lg text-white md:text-xl">
+            <dt className="order-2 font-mono text-xs tracking-wider text-zinc-300 uppercase">{fila.grupo}</dt>
+            <dd className="order-1">
+              <ul className="flex flex-wrap text-2xl leading-tight font-display text-white">
                 {fila.items.map((item, i) => (
                   <li key={item} className="whitespace-nowrap">
                     {item}
