@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { PROCESO } from "@/data/proceso";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { ETIQUETA } from "@/lib/estilos";
 import {
   ALTURA_TRAZO_CELULAR,
   EVENTO_TRAZO,
@@ -85,7 +86,7 @@ export default function Proceso() {
   return (
     <section ref={seccion} id="proceso" aria-labelledby="proceso-titulo" className="relative md:h-[260svh]">
       <div className="flex flex-col justify-center px-6 py-32 md:sticky md:top-0 md:h-svh md:px-12 md:py-0 lg:px-20">
-        <h2 id="proceso-titulo" className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
+        <h2 id="proceso-titulo" className={ETIQUETA}>
           Cómo trabajo
         </h2>
         <ol className="relative mt-12 grid gap-y-12 md:mt-16 md:grid-cols-4 md:gap-x-10">

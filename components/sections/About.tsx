@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { PERSONAL } from "@/data/personal";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { ETIQUETA } from "@/lib/estilos";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -50,7 +51,7 @@ export default function About() {
       aria-labelledby="about-titulo"
       className="flex min-h-svh flex-col justify-center px-6 py-32 md:px-12 lg:px-20"
     >
-      <h2 id="about-titulo" className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
+      <h2 id="about-titulo" className={ETIQUETA}>
         Sobre mí
       </h2>
       <p className="frase mt-8 max-w-5xl text-4xl leading-[1.08] font-display text-balance md:text-6xl">
