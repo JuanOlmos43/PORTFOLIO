@@ -1,83 +1,39 @@
 "use client";
 
-import { useState, useRef, useEffect, type FormEvent } from "react";
-import { motion } from "framer-motion";
-import { Send, CheckCircle, AlertCircle } from "lucide-react";
-import { staggerContainer, fadeUp } from "@/lib/animations";
-import { useAnimatedSection } from "@/hooks/useAnimatedSection";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { CONTACTO } from "@/data/contacto";
+import { PERSONAL } from "@/data/personal";
 
-/* ──────────────────────────────────────────────
-   Types
-   ────────────────────────────────────────────── */
+type Campo = keyof typeof CONTACTO.campos;
+type Datos = Record<Campo, string>;
+type Errores = Partial<Record<Campo, string>>;
+type Estado = "listo" | "enviando" | "enviado" | "error";
 
-interface FormData {
-  name: string;
-  email: string;
-  message: string;
+const VACIO: Datos = { nombre: "", email: "", mensaje: "" };
+
+function validar(datos: Datos): Errores {
+  const { errores } = CONTACTO;
+  const e: Errores = {};
+  if (!datos.nombre.trim()) e.nombre = errores.nombre;
+  if (!datos.email.trim()) e.email = errores.email;
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email)) e.email = errores.emailInvalido;
+  if (!datos.mensaje.trim()) e.mensaje = errores.mensaje;
+  else if (datos.mensaje.trim().length < 10) e.mensaje = errores.mensajeCorto;
+  return e;
 }
 
-interface FormErrors {
-  name?: string;
-  email?: string;
-  message?: string;
-}
+const ESTILO_CAMPO =
+  "w-full rounded-lg border border-zinc-700 bg-black px-4 py-3 text-white placeholder:text-zinc-600 transition-colors focus:border-acento focus:ring-1 focus:ring-acento focus:outline-none aria-[invalid=true]:border-red-400/70";
 
-type FormStatus = "idle" | "sending" | "sent" | "error";
-
-/* ──────────────────────────────────────────────
-   Validation
-   ────────────────────────────────────────────── */
-
-function validate(data: FormData): FormErrors {
-  const errors: FormErrors = {};
-
-  if (!data.name.trim()) {
-    errors.name = "El nombre es requerido.";
-  }
-
-  if (!data.email.trim()) {
-    errors.email = "El email es requerido.";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
-    errors.email = "Ingresá un email válido.";
-  }
-
-  if (!data.message.trim()) {
-    errors.message = "El mensaje es requerido.";
-  } else if (data.message.trim().length < 10) {
-    errors.message = "El mensaje debe tener al menos 10 caracteres.";
-  }
-
-  return errors;
-}
-
-/* ──────────────────────────────────────────────
-   Input Component
-   ────────────────────────────────────────────── */
-
-function FormField({
-  label,
-  id,
-  error,
-  children,
-}: {
-  label: string;
-  id: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
+function Campo({ id, campo, error, children }: { id: string; campo: Campo; error?: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-2">
-      <label
-        htmlFor={id}
-        className="block text-xs font-medium uppercase tracking-widest text-zinc-400"
-      >
-        {label}
+    <div>
+      <label htmlFor={id} className="block font-mono text-xs tracking-wider text-zinc-400 uppercase">
+        {CONTACTO.campos[campo].etiqueta}
       </label>
-      {children}
+      <div className="mt-2">{children}</div>
       {error && (
-        <p className="flex items-center gap-1 text-xs text-red-400/80">
-          <AlertCircle size={12} strokeWidth={1.5} />
+        <p id={`${id}-error`} className="mt-2 text-sm text-red-400">
           {error}
         </p>
       )}
@@ -85,208 +41,132 @@ function FormField({
   );
 }
 
-/* ──────────────────────────────────────────────
-   Contact Section
-   ────────────────────────────────────────────── */
-
+/*
+  Contacto: la última pantalla. "Hablemos" y LinkedIn a un lado, el formulario (Formspree) al otro.
+  Detrás vuelve la ola de partículas (ver ZonaParticulas); el formulario tiene fondo propio para leerse.
+  Es HTML común: se usa aunque la animación no cargue.
+*/
 export default function Contact() {
-  const { ref, isInView } = useAnimatedSection();
-
-  const [formData, setFormData] = useState<FormData>({
-    name: "",
-    email: "",
-    message: "",
-  });
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [status, setStatus] = useState<FormStatus>("idle");
-  const [honeypot, setHoneypot] = useState("");
-  const formLoadTime = useRef(0);
+  const [datos, setDatos] = useState<Datos>(VACIO);
+  const [errores, setErrores] = useState<Errores>({});
+  const [estado, setEstado] = useState<Estado>("listo");
+  const [trampa, setTrampa] = useState("");
+  const cargado = useRef(0);
 
   // Se marca al montar (no en el render) para la trampa de tiempo anti-spam.
   useEffect(() => {
-    formLoadTime.current = Date.now();
+    cargado.current = Date.now();
   }, []);
 
-  const inputStyles =
-    "w-full rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-3 text-sm text-white placeholder:text-zinc-600 transition-colors duration-300 focus:border-acento focus:ring-1 focus:ring-acento focus:outline-none";
-
-  function handleChange(field: keyof FormData, value: string) {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }));
-    }
+  function cambiar(campo: Campo, valor: string) {
+    setDatos((d) => ({ ...d, [campo]: valor }));
+    if (errores[campo]) setErrores((e) => ({ ...e, [campo]: undefined }));
   }
 
-  async function handleSubmit(e: FormEvent) {
+  async function enviar(e: FormEvent) {
     e.preventDefault();
-
-    const validationErrors = validate(formData);
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
+    const nuevos = validar(datos);
+    if (Object.keys(nuevos).length > 0) {
+      setErrores(nuevos);
       return;
     }
 
-    // Anti-spam invisible: honeypot + time trap.
-    // Si un bot llena el campo oculto o envía demasiado rápido (< 3s),
-    // simulamos éxito sin enviar nada.
-    if (honeypot || (Date.now() - formLoadTime.current) / 1000 < 3) {
-      setStatus("sent");
-      setFormData({ name: "", email: "", message: "" });
-      setErrors({});
+    // Anti-spam invisible: si un bot llena el campo oculto o envía en menos de 3 s, se simula el envío.
+    if (trampa || (Date.now() - cargado.current) / 1000 < 3) {
+      setEstado("enviado");
+      setDatos(VACIO);
       return;
     }
 
-    setStatus("sending");
-
+    setEstado("enviando");
     try {
-      const response = await fetch("https://formspree.io/f/xaqppaag", {
+      const respuesta = await fetch(CONTACTO.formspree, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
-          _gotcha: honeypot,
-        }),
+        body: JSON.stringify({ name: datos.nombre, email: datos.email, message: datos.mensaje, _gotcha: trampa }),
       });
-
-      if (response.ok) {
-        setStatus("sent");
-        setFormData({ name: "", email: "", message: "" });
-        setErrors({});
-      } else {
-        setStatus("error");
-      }
+      if (!respuesta.ok) throw new Error(String(respuesta.status));
+      setEstado("enviado");
+      setDatos(VACIO);
+      setErrores({});
     } catch {
-      setStatus("error");
+      setEstado("error");
     }
   }
 
+  const propsCampo = (campo: Campo) => ({
+    id: `contacto-${campo}`,
+    value: datos[campo],
+    placeholder: CONTACTO.campos[campo].placeholder,
+    "aria-invalid": errores[campo] ? true : undefined,
+    "aria-describedby": errores[campo] ? `contacto-${campo}-error` : undefined,
+    className: ESTILO_CAMPO,
+  });
+
   return (
-    <section ref={ref} id="contact" className="py-16" aria-label="Contact">
-      <motion.div
-        variants={staggerContainer}
-        initial="hidden"
-        animate={isInView ? "visible" : "hidden"}
-        className="space-y-16"
-      >
-        <SectionHeader
-          title="Contacto"
-          subtitle="Escribime y te contactaré lo antes posible."
-        />
-
-        {/* ── Form ─────────────────────────────── */}
-        <motion.form
-          variants={fadeUp}
-          onSubmit={handleSubmit}
-          noValidate
-          className="max-w-lg space-y-6"
+    <section
+      id="contact"
+      aria-labelledby="contact-titulo"
+      className="grid min-h-svh content-start gap-16 px-6 pt-32 pb-24 md:grid-cols-2 md:gap-20 md:px-12 md:pt-40 lg:px-20"
+    >
+      <div>
+        <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase">Contacto</p>
+        <h2 id="contact-titulo" className="mt-6 text-6xl leading-[0.9] font-display md:text-8xl">
+          {CONTACTO.titulo}
+        </h2>
+        <p className="mt-8 max-w-sm text-lg leading-snug text-zinc-300">{CONTACTO.texto}</p>
+        <a
+          href={PERSONAL.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 inline-block border-b border-zinc-600 pb-0.5 text-sm transition-colors hover:border-white"
         >
-          <FormField label="Nombre" id="contact-name" error={errors.name}>
-            <input
-              id="contact-name"
-              type="text"
-              autoComplete="name"
-              placeholder="Tu nombre"
-              value={formData.name}
-              onChange={(e) => handleChange("name", e.target.value)}
-              className={inputStyles}
-            />
-          </FormField>
+          LinkedIn ↗
+        </a>
+      </div>
 
-          <FormField label="Email" id="contact-email" error={errors.email}>
-            <input
-              id="contact-email"
-              type="email"
-              autoComplete="email"
-              placeholder="tu@email.com"
-              value={formData.email}
-              onChange={(e) => handleChange("email", e.target.value)}
-              className={inputStyles}
-            />
-          </FormField>
+      <form onSubmit={enviar} noValidate className="relative flex max-w-lg flex-col gap-6">
+        <Campo id="contacto-nombre" campo="nombre" error={errores.nombre}>
+          <input type="text" autoComplete="name" onChange={(e) => cambiar("nombre", e.target.value)} {...propsCampo("nombre")} />
+        </Campo>
+        <Campo id="contacto-email" campo="email" error={errores.email}>
+          <input type="email" autoComplete="email" onChange={(e) => cambiar("email", e.target.value)} {...propsCampo("email")} />
+        </Campo>
+        <Campo id="contacto-mensaje" campo="mensaje" error={errores.mensaje}>
+          <textarea rows={5} onChange={(e) => cambiar("mensaje", e.target.value)} {...propsCampo("mensaje")} className={`${ESTILO_CAMPO} resize-none`} />
+        </Campo>
 
-          <FormField
-            label="Mensaje"
-            id="contact-message"
-            error={errors.message}
-          >
-            <textarea
-              id="contact-message"
-              rows={5}
-              placeholder="Contame sobre tu proyecto..."
-              value={formData.message}
-              onChange={(e) => handleChange("message", e.target.value)}
-              className={`${inputStyles} resize-none`}
-            />
-          </FormField>
+        {/* Trampa anti-spam: campo fuera de pantalla que una persona no ve ni completa. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] size-0 overflow-hidden">
+          <label htmlFor="contacto-web">Web</label>
+          <input
+            id="contacto-web"
+            type="text"
+            name="_gotcha"
+            tabIndex={-1}
+            autoComplete="off"
+            value={trampa}
+            onChange={(e) => setTrampa(e.target.value)}
+          />
+        </div>
 
-          {/* Honeypot anti-spam (campo oculto, invisible para el usuario) */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              left: "-9999px",
-              top: "-9999px",
-              height: 0,
-              width: 0,
-              overflow: "hidden",
-            }}
-          >
-            <label htmlFor="contact-website">Website</label>
-            <input
-              id="contact-website"
-              type="text"
-              name="_gotcha"
-              tabIndex={-1}
-              autoComplete="off"
-              value={honeypot}
-              onChange={(e) => setHoneypot(e.target.value)}
-            />
-          </div>
-
-          {/* ── Submit Button ──────────────────── */}
+        <div className="flex flex-wrap items-center gap-4">
           <button
             type="submit"
-            disabled={status === "sending" || status === "sent"}
-            className="group flex items-center gap-2 rounded-full border border-zinc-600 px-6 py-2.5 text-sm text-zinc-400 transition-all hover:border-acento hover:text-acento disabled:pointer-events-none disabled:opacity-50"
+            disabled={estado === "enviando" || estado === "enviado"}
+            className="rounded-full bg-acento px-6 py-3 text-sm font-medium text-black transition-[filter,opacity] hover:brightness-90 disabled:pointer-events-none disabled:opacity-60"
           >
-            {status === "sending" && (
-              <>
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border border-zinc-600 border-t-white" />
-                <span>Enviando...</span>
-              </>
-            )}
-            {status === "sent" && (
-              <>
-                <CheckCircle
-                  size={16}
-                  strokeWidth={1.5}
-                  className="text-emerald-400"
-                />
-                <span className="text-emerald-400">Mensaje enviado</span>
-              </>
-            )}
-            {(status === "idle" || status === "error") && (
-              <>
-                <Send
-                  size={16}
-                  strokeWidth={1.5}
-                  className="transition-transform duration-300"
-                />
-                <span>Enviar mensaje</span>
-              </>
-            )}
+            {estado === "enviando"
+              ? CONTACTO.boton.enviando
+              : estado === "enviado"
+                ? CONTACTO.boton.enviado
+                : CONTACTO.boton.enviar}
           </button>
-
-          {status === "error" && (
-            <p className="flex items-center gap-1 text-xs text-red-400/80">
-              <AlertCircle size={12} strokeWidth={1.5} />
-              Hubo un error. Intentá de nuevo.
-            </p>
-          )}
-        </motion.form>
-      </motion.div>
+          <p role="status" className="text-sm text-red-400">
+            {estado === "error" ? CONTACTO.errores.envio : ""}
+          </p>
+        </div>
+      </form>
     </section>
   );
 }
