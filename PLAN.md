@@ -66,8 +66,16 @@ Los valores exactos están al principio de `lib/particulas.ts`.
 - **Encuadre:** en escritorio, la foto ocupa el 80 % del alto posible, a la derecha, con pecho, hombros y
   brazos agregados que llegan al borde de abajo y se desvanecen. En celular, arriba y centrada, sin
   tapar el texto.
-- **Mouse:** cada punto está atado a su lugar con un resorte; el cursor empuja y arrastra, y vuelven con
-  un leve rebote.
+- **Mouse** (ajustado en la etapa 5): cada punto está atado a su lugar con un resorte; el cursor empuja y
+  arrastra, y los puntos vuelven despacio y sin rebote, así que su paso deja una estela que se cierra
+  sola. Se descartaron el rebote anterior (se veía gelatinoso) y un resorte firme que vuelve rápido.
+  Los puntos que corre el cursor se tiñen de naranja y vuelven a blanco al asentarse (`TINTE_MOUSE`).
+  Es el único lugar donde el acento toca las partículas.
+- **Retrato, cuello:** en `public/retrato.webp`, la solapa izquierda del polo es la derecha espejada (el
+  hombro izquierdo queda el original, porque el derecho cae más bajo), con una sombra fina en el borde
+  de abajo de cada punta y otra más suave en el exterior (cerrada dentro de la foto, porque la esquina real queda
+  debajo del corte) para que no se fundan con la remera, y la abertura del polo rellena.
+  Retocado con canvas en el navegador; el original está en git (antes de la etapa 5).
 - **Transformación al bajar:** la cara se deshace en una nube y se rearma como una **ola**, un terreno de
   puntos en perspectiva que ondula en la parte de abajo y se pierde en el horizonte; el centro queda
   libre para el texto. Termina al bajar el 85 % de una pantalla. Se descartaron la grilla plana (se leía
@@ -92,11 +100,13 @@ Los valores exactos están al principio de `lib/particulas.ts`.
   CV), con `mix-blend-difference`. Se probó sumarle "Disponible para trabajar" y la hora local, y se
   descartó. La navegación lateral no vuelve: chocaría con el nombre del inicio.
 
-Pendiente para la etapa 5: que el mouse convenza del todo (a Juan todavía no le cierra), y remarcar el
-cuello del polo emparejando las dos solapas (retocando la imagen, no en el código). Y, si hay material,
-un video corto por proyecto (tipo GIF: 5–8 s, mudo, en bucle, recorriendo las pantallas principales):
-las partículas arman su primer cuadro y el video arranca cuando aparece; en celular, imagen fija. El
-del inventario se graba con datos inventados (etapa 7). Entre proyectos sigue la transición actual.
+- **Roles del inicio:** cada rol lleva el "|" adelante y el que empieza una línea lo deja recortado
+  fuera del borde: en celular la segunda línea no empieza con barra.
+
+Pendiente (sin material todavía): un video corto por proyecto (tipo GIF: 5–8 s, mudo, en bucle,
+recorriendo las pantallas principales): las partículas arman su primer cuadro y el video arranca cuando
+aparece; en celular, imagen fija. El de la óptica se graba con datos inventados (etapa 7). Entre
+proyectos sigue la transición actual.
 
 ## Datos
 
@@ -121,8 +131,8 @@ del inventario se graba con datos inventados (etapa 7). Entre proyectos sigue la
       de acento, tipografía y barra superior. Se itera en vivo. → `etapas/etapa-3.md`
 - [x] **4. Contenido y textos:** proyectos (con "qué cambió para el cliente" en naranja), Sobre mí
       (provisorio: Juan lo refina), frase del inicio y metadatos de texto, todo en `data/`. → `etapas/etapa-4.md`
-- [ ] **5. Segunda vuelta de dirección visual:** corta, ya con los textos reales. Si no hace falta, se salta.
-      → `etapas/etapa-5.md`
+- [x] **5. Segunda vuelta de dirección visual:** mouse con estela sin rebote, solapas del polo parejas y
+      roles del inicio en celular. Los videos quedan para cuando haya material. → `etapas/etapa-5.md`
 - [ ] **6. Resto de las secciones:** Sobre mí con palabras que se iluminan, Cómo trabajo con las
       partículas, Formación, Stack, Contacto y el pie, con la dirección visual de la etapa 3.
 - [ ] **7. Caso de estudio:** la página de la gestión de óptica, con capturas de datos inventados.
