@@ -17,7 +17,8 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
 - **Textos** en español rioplatense, cortos y sin exagerar.
 - **Documentación de librerías:** consultar Context7 antes de escribir código con una API (Next, GSAP,
   Lenis, Three.js…): las versiones cambian. Skills útiles: `frontend-design`, `modern-web-guidance`.
-- **Confidencialidad** (caso de estudio del sistema de inventario): nunca nombrar el comercio ni su marca,
+- **Confidencialidad** (caso de estudio de la gestión de óptica): se puede decir el rubro ("una óptica"),
+  pero nunca el nombre del comercio, su marca ni la ciudad;
   sin datos reales (precios, stock, proveedores, clientes), capturas solo con datos inventados, sin enlazar
   el repo ni la app publicada. La carpeta del sistema es **solo lectura** (ruta en `inspiracion/privado.md`):
   no correr `npm`, tests ni el servidor ahí (escriben archivos y usan sus bases).
@@ -45,11 +46,11 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
 3. **Cómo trabajo:** relevamiento → especificación → desarrollo por etapas → validación (las partículas
    pueden armar este diagrama).
 4. **Proyectos:** sección fija; la rueda pasa los proyectos con pestañas y barra de progreso. Texto a un lado
-   (nombre, rol, un resultado medible, link) e imagen al otro con transición. Orden: sistema de inventario
-   (caso de estudio), inmobiliaria, recibos.
+   (nombre, rol, qué cambió para el cliente, link) e imagen al otro con transición. Orden: gestión de óptica
+   (caso de estudio), gestión inmobiliaria, generador de recibos.
 5. **Formación** (corta) y **Stack** (a decidir: franja compacta o dentro de cada proyecto).
 6. **Contacto:** mail, LinkedIn y el formulario actual. Sin WhatsApp. Después, el **pie**.
-7. **Página del caso de estudio** (`/proyectos/sistema-de-inventario`): problema → relevamiento →
+7. **Página del caso de estudio** (`/proyectos/gestion-de-optica`): problema → relevamiento →
    requerimientos → modelo de datos → decisiones → etapas con specs y criterios de aceptación → resultado.
    Ahí va el carrusel 3D de pantallas (con datos inventados).
 
@@ -76,7 +77,7 @@ Los valores exactos están al principio de `lib/particulas.ts`.
   con una **trama de puntos** (máscara CSS, puntos cada 6 px) y las partículas se disuelven. Al cambiar
   de proyecto, la imagen se deshace en puntos, las partículas pasan por una nube y arman la siguiente
   (1,1 s, en `lib/coreografia.ts`). Se descartaron el barrido y la tinta en WebGL (un segundo efecto
-  firma competiría con las partículas). Una imagen por proyecto; el sistema de inventario usa una
+  firma competiría con las partículas). Una imagen por proyecto; la gestión de óptica usa una
   maqueta sin datos hasta la etapa 7. El título de cada proyecto aparece con desenfoque letra por letra.
 - **Acento:** naranja `#ff5a1f` (variable `--acento` en `app/globals.css`, clase `*-acento`). Solo en
   pocos lugares: botón principal, número y barra de avance de Proyectos, línea de resultado, foco y
@@ -102,8 +103,12 @@ del inventario se graba con datos inventados (etapa 7). Entre proyectos sigue la
 - **LinkedIn:** https://www.linkedin.com/in/juan-olmos-sistemas (el sitio actual tiene el link viejo).
 - **GitHub:** https://github.com/JuanOlmos43 — repo de la inmobiliaria: https://github.com/JuanOlmos43/Inmobiliaria
 - **Foto:** ruta en `inspiracion/privado.md` (2048×2048, fondo gris liso).
-- **Resultado publicable del sistema de inventario:** la carga del inventario bajó de 750–900 ms a 110–150 ms
-  al mudar el hosting. Antes de publicar cualquier número (tests incluidos), confirmarlo con Juan.
+- **Gestión de óptica** (antes "sistema de inventario"; incluye inventario, marcas, proveedores, contactología,
+  fotos y copias, y sigue creciendo): antes no había control de stock, estaba todo en papel o en la memoria.
+  Número publicable para el caso de estudio: la carga del inventario bajó de 750–900 ms a 110–150 ms al mudar
+  el hosting. Antes de publicar cualquier número (tests incluidos), confirmarlo con Juan.
+- **Inmobiliaria:** proyecto final de UADER, en equipo, aprobado con 9. **Recibos:** freelance (2024), para
+  una inmobiliaria; reemplazó los recibos hechos a mano.
 - **Formación:** Técnico Analista de Sistemas (UADER, graduado); Licenciatura en Sistemas de Información
   (UADER, 77 %, en curso); Técnico Electrónico (E.E.T. N°1).
 
@@ -119,7 +124,7 @@ del inventario se graba con datos inventados (etapa 7). Entre proyectos sigue la
 - [ ] **5. Segunda vuelta de dirección visual:** corta, ya con los textos reales. Si no hace falta, se salta.
 - [ ] **6. Resto de las secciones:** Sobre mí con palabras que se iluminan, Cómo trabajo con las
       partículas, Formación, Stack, Contacto y el pie, con la dirección visual de la etapa 3.
-- [ ] **7. Caso de estudio:** la página del sistema de inventario, con capturas de datos inventados.
+- [ ] **7. Caso de estudio:** la página de la gestión de óptica, con capturas de datos inventados.
 - [ ] **8. Celular, accesibilidad y rendimiento.**
 - [ ] **9. Metadatos y og:image, dominio y publicación.**
 

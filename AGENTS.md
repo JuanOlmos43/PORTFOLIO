@@ -72,9 +72,10 @@ Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visibl
 
 Español rioplatense (vos), cortos y sin exagerar. Nada de frases de marketing ni títulos inflados.
 
-## Confidencialidad (caso de estudio del sistema de inventario)
+## Confidencialidad (caso de estudio de la gestión de óptica)
 
-- Nunca nombrar el comercio ni su marca, ni en textos, ni en nombres de archivo, ni en metadatos.
+- Nunca nombrar el comercio, su marca ni su ciudad, ni en textos, ni en nombres de archivo, ni en metadatos.
+  El rubro sí se puede decir ("una óptica").
 - Sin datos reales (precios, stock, proveedores, clientes). Capturas solo con datos inventados: la base
   de pruebas de ese sistema es una copia de datos reales, así que tampoco sirve.
 - No enlazar el repo ni la app publicada del sistema.
