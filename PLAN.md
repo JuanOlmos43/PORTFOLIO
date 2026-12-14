@@ -115,7 +115,7 @@ Decidido en la etapa 6 (resto de las secciones):
 - **Cómo trabajo:** la ola se levanta y forma un **hilo** con un nudo (anillo de puntos) por paso. Al
   bajar, el hilo se ilumina del primer nudo al último; al llegar a un nudo se le enciende el centro y su
   paso pasa de apagado a encendido, como Sobre mí. En escritorio es horizontal y la sección queda fija
-  (`260svh`); en celular es vertical y se ilumina el punto que cruza el 65 % de la pantalla. Los nudos
+  (`200svh`; el hilo termina al 85 % del tramo, así los cuatro pasos se ven encendidos antes de soltarse); en celular es vertical y se ilumina el punto que cruza el 65 % de la pantalla. Los nudos
   salen de los elementos `data-nudo` de la página. Sin partículas, el hilo y los nudos son CSS.
 - **Después de Proyectos:** la imagen del último proyecto se deshace en puntos que se sueltan como
   **polvo** (tenue, con profundidad: se corre con el scroll a distintas velocidades) detrás de Formación y
@@ -124,8 +124,9 @@ Decidido en la etapa 6 (resto de las secciones):
 - **Mouse:** empuja y tiñe de naranja las partículas en toda la página (cara, ola, hilo y polvo), con
   una estela que se calma sola. No se cambia el cursor del sistema.
 - **Formación y Stack:** lado a lado en escritorio (uno abajo del otro en celular), filas con una línea
-  fina arriba, sin tarjetas ni íconos. Formación: título en serif, institución y estado en mono. Stack:
-  grupo en mono y las tecnologías en blanco separadas por "·", sin logos ni colores de marca.
+  fina arriba, sin tarjetas ni íconos. Las dos con la misma fila: lo grande en serif (`text-2xl`) y el
+  dato abajo en mono. Formación: título, y abajo institución y estado. Stack: las tecnologías separadas
+  por "·", y abajo el grupo. Sin logos ni colores de marca.
 - **Contacto y pie** comparten la última pantalla: el formulario centrado y la ola llenando el espacio de
   abajo, con el pie apoyado encima (degradé para leerse). "Hablemos", una línea y LinkedIn a la izquierda;
   el formulario (Formspree) a la derecha, con campos de fondo negro, foco y botón en naranja. Sin íconos.
@@ -134,15 +135,24 @@ Decidido en la etapa 6 (resto de las secciones):
   arman una por una. Se usa en el nombre del inicio al cargar (después aparecen roles, frase y botones),
   en los títulos de Proyectos (el primero también, al llegar), en "Hablemos" al llegar a Contacto, y al
   pasar el mouse por los botones y el menú (`components/ui/Letras`, `lib/letras.ts`, `useRearmar`). No se
-  usa en Cómo trabajo, que ya tiene el hilo. Probados y descartados: texto que rueda y botón imán.
+  usa en Cómo trabajo, que ya tiene el hilo. Una sola receta en todos lados: 0,7 s, 40 ms entre letras,
+  curva power3.out (el nombre del inicio la repite en CSS, `.letra-inicio`). Probados y descartados: texto
+  que rueda y botón imán.
 - **Botones y enlaces:** los de borde (CV, "Hablemos" del inicio) se llenan de blanco con letras negras al
-  pasar el mouse; el naranja solo rearma las letras. Los enlaces subrayados (LinkedIn, el del proyecto) se
-  subrayan en naranja.
-- **Barra superior:** el menú y CV usan la letra de las etiquetas de sección (mono, mayúsculas). El nombre
-  se esconde mientras se ve el del inicio y aparece al pasarlo.
+  pasar el mouse; el naranja se aclara al instante y rearma las letras. Los enlaces subrayados (LinkedIn,
+  el del proyecto) se subrayan en naranja. Todos los botones muestran la mano (Tailwind 4 la saca).
+- **Barra superior:** degradé negro hacia abajo (sin `mix-blend-difference`, que se montaba sobre botones y
+  textos) y se esconde al bajar; vuelve al subir. El menú y CV usan la letra de las etiquetas de sección
+  (mono, mayúsculas). El nombre se esconde mientras se ve el del inicio y aparece al pasarlo. "Proyectos"
+  apunta a un marcador antes de la sección fija (`#proyectos`), así siempre llega al primero.
 - **Etiquetas de sección:** en gris `zinc-400`, todas desde `ETIQUETA` (`lib/estilos.ts`). Se probaron más
   claras y compiten con el contenido.
-- **Barra de avance de Proyectos:** 3 px, con el fondo gris visible y el relleno naranja.
+- **Proyectos:** títulos a 60 px en escritorio (los tres entran en una línea). Imagen en 16:10 también en
+  celular. Barra de avance de 3 px, con el fondo gris visible y el relleno naranja; pestañas de 47 px de
+  alto en celular.
+- **Revisión de diseño** (al cerrar la etapa 6, una propia y otra de otra IA sin contexto): de ahí salieron
+  los arreglos y decisiones de arriba. Se probó subir la frase de Sobre mí para que la ola no la roce y
+  se descartó (casi no cambia); se mantiene la entrada actual del inicio (botones a los 1,4 s).
 - **Dependencias:** se sacaron Framer Motion, `lucide-react` y `react-icons`. Toda la animación es GSAP
   (con Lenis y Three.js).
 

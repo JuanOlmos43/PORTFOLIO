@@ -74,10 +74,15 @@ Leer antes: `PLAN.md` (Visión, Guion punto 7, Dirección visual, Datos y Confid
 
 - **Videos por proyecto:** cuando haya material (ver `PLAN.md`, Dirección visual), con la idea de
   adelantarlos con el mouse en escritorio.
-- **Revisión general de la página** (fluidez y armonía entre secciones): la pidió Juan después de la
-  segunda vuelta de la etapa 6. Si no se hizo antes, hacerla al empezar la etapa 8.
+- **Capturas de los proyectos en 16:10** (es la proporción del recuadro): las actuales son 1,8 y 2,03 y se
+  recortan a la derecha. La de la inmobiliaria tiene textos de prueba ("enorme casa $ 1.000"): rehacerla
+  con datos creíbles. La del generador de recibos es una ventana clara: enmarcarla para que no choque con
+  el negro. Las tres con el mismo criterio de presentación. Es de esta etapa (la de la óptica) o de la 8.
+- **De la revisión de diseño, para la etapa 8:** en celular, los roles del inicio pisan los puntos del
+  retrato (extender el degradé o subir el retrato); el nombre de la barra en la serif del inicio (a probar);
+  menos grises (blanco, `zinc-300`, `zinc-400`) y dos tamaños de texto corrido (16 y 20 px).
 - **CV:** decidir qué versión se sube (la nueva nombra la ciudad del comercio). Etapa 9.
-- **Revisar en celular** el formulario de Contacto sobre la ola y el largo de Cómo trabajo. Etapa 8.
+- **Revisar en celular** el formulario de Contacto sobre la ola. Etapa 8.
 
 ## Resultado
 
