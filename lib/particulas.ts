@@ -58,14 +58,16 @@ const VAIVEN = 1.4; // px que se mece cada punto
 const ONDA = 1.1; // px de una ondulación lenta que recorre toda la cara
 const TITILEO = 0.18; // cuánto varía el brillo de cada punto (0 = nada)
 
-// Mouse (resortes)
-const RADIO_MOUSE = 110; // px de alcance en escritorio
-const RADIO_MOUSE_CELULAR = 80;
-const REPULSION = 1600; // px/s² con que el cursor aparta los puntos (quieto, los corre ~REPULSION/RIGIDEZ px)
-const ARRASTRE = 2.6; // cuánto se llevan los puntos la velocidad del cursor
-const RIGIDEZ = 55; // fuerza del resorte que los devuelve a su lugar
-const AMORTIGUACION = 4.5; // más bajo = rebotan más al volver; más alto = vuelven sin pasarse
+// Mouse (resortes). Los puntos vuelven despacio y sin rebote: el paso del cursor deja una estela.
+const RADIO_MOUSE = 130; // px de alcance en escritorio
+const RADIO_MOUSE_CELULAR = 95;
+const REPULSION = 900; // px/s² con que el cursor aparta los puntos (quieto, los corre ~REPULSION/RIGIDEZ px)
+const ARRASTRE = 1.6; // cuánto se llevan los puntos la velocidad del cursor
+const RIGIDEZ = 22; // fuerza del resorte que los devuelve a su lugar (más bajo = vuelven más lento)
+const AMORTIGUACION = 11; // más bajo = rebotan al volver; desde ~2·√RIGIDEZ vuelven sin pasarse
 const DISPERSION = 0.5; // cuánto varía la fuerza entre puntos (0 = todos igual, borde marcado)
+const TINTE_MOUSE = 0; // 1 = los puntos que corre el cursor se tiñen del acento; 0 = siguen blancos
+const ACENTO = [1.0, 0.353, 0.122]; // #ff5a1f, el --acento de globals.css
 
 /* GLSL necesita los decimales escritos (1 → 1.0). */
 const f = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
@@ -97,6 +99,7 @@ const vertexShader = /* glsl */ `
 
   varying float vAlpha;
   varying float vShade;
+  varying float vTinte;
 
   void main() {
     vec2 dir = normalize(aSeed.xy - 0.5 + 0.0001);
@@ -156,18 +159,21 @@ const vertexShader = /* glsl */ `
     float alfaImagen = usadoImagen * (0.18 + 0.82 * brilloImagen) * (1.0 - uDisuelto);
     vAlpha = mix(mix(fundido * titileo, brilloDestino, m), alfaImagen, mi) * smoothstep(0.0, 0.6, e);
     vShade = mix(mix(aShade, 1.0, m), brilloImagen, mi);
+    vTinte = ${f(TINTE_MOUSE)} * smoothstep(3.0, 22.0, length(aDesvio)) * (1.0 - m);
   }
 `;
 
 const fragmentShader = /* glsl */ `
   varying float vAlpha;
   varying float vShade;
+  varying float vTinte;
 
   void main() {
     float d = length(gl_PointCoord - 0.5);
     if (d > 0.5) discard;
     float borde = smoothstep(0.5, 0.25, d);
     vec3 color = vec3(mix(${f(GRIS_MIN)}, 1.0, vShade));
+    color = mix(color, vec3(${ACENTO.map(f).join(", ")}), vTinte);
     gl_FragColor = vec4(color, vAlpha * borde);
   }
 `;
