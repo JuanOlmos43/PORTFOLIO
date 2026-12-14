@@ -47,6 +47,14 @@ Leer antes: `PLAN.md` (Visión, Guion punto 7, Dirección visual, Datos y Confid
 - **Iluminar al bajar** (Sobre mí y Cómo trabajo): de 0,18 a 1 de opacidad atado al scroll. Si el caso
   de estudio lo usa, que sea para una sola frase, no para todo.
 - **Filas con línea fina** (Formación, Stack): sirven para datos cortos, como requerimientos o etapas.
+- **Letras que se arman** (`components/ui/Letras`, `lib/letras.ts`): el título del caso de estudio puede
+  entrar así, como los de Proyectos. Botones y enlaces: usar `components/ui/Boton` y la etiqueta
+  `ETIQUETA` de `lib/estilos.ts`, no clases sueltas.
+- **Partículas:** después de Proyectos son polvo y en Contacto vuelven a ser la ola. Si el caso de
+  estudio es otra página, decidir si lleva partículas o va sobre negro.
+- **Variantes para comparar:** en la segunda vuelta se usó un panel (solo en desarrollo) que cambiaba
+  opciones por parámetro de la URL. Sirvió para decidir rápido; se borró al decidir. Si hace falta otra
+  vez, rehacerlo chico y borrarlo al terminar.
 - **Sin Framer Motion ni librerías de íconos:** todo con GSAP. Si hace falta un ícono, SVG propio.
 - **Pruebas en el navegador:** Proyectos está fijada con un pin-spacer, así que su `offsetTop` es 0; para
   ir a una sección por código usar `getBoundingClientRect().top + scrollY` del contenedor. La consola
@@ -64,7 +72,10 @@ Leer antes: `PLAN.md` (Visión, Guion punto 7, Dirección visual, Datos y Confid
 
 ## Pendiente para más adelante (no es de esta etapa)
 
-- **Videos por proyecto:** cuando haya material (ver `PLAN.md`, Dirección visual).
+- **Videos por proyecto:** cuando haya material (ver `PLAN.md`, Dirección visual), con la idea de
+  adelantarlos con el mouse en escritorio.
+- **Revisión general de la página** (fluidez y armonía entre secciones): la pidió Juan después de la
+  segunda vuelta de la etapa 6. Si no se hizo antes, hacerla al empezar la etapa 8.
 - **CV:** decidir qué versión se sube (la nueva nombra la ciudad del comercio). Etapa 9.
 - **Revisar en celular** el formulario de Contacto sobre la ola y el largo de Cómo trabajo. Etapa 8.
 

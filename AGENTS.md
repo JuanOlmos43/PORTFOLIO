@@ -54,10 +54,12 @@ Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visibl
 
 - `app/` — layout, página principal y rutas.
 - `components/sections/` — secciones de la página; `components/layout/` — piezas comunes;
+  `components/ui/` — botón, enlace del menú y texto en letras (`Letras`), reusados en varias secciones;
   `components/hero/` — canvas de partículas (envuelve toda la página menos el pie).
 - `data/` — textos, datos personales, proyectos y stack. Los datos van acá, no escritos en los componentes.
-- `hooks/`, `lib/` — hooks, lo que coordina las partículas con las secciones (`lib/coreografia.ts`) y el
-  motor de partículas (`lib/particulas.ts`).
+- `hooks/`, `lib/` — hooks, lo que coordina las partículas con las secciones (`lib/coreografia.ts`), el
+  motor de partículas (`lib/particulas.ts`), el efecto de letras (`lib/letras.ts`) y clases compartidas
+  (`lib/estilos.ts`).
 - `public/` — imágenes (en `.webp`) y CV.
 
 ## Convenciones de código

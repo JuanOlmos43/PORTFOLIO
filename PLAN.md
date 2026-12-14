@@ -117,21 +117,39 @@ Decidido en la etapa 6 (resto de las secciones):
   paso pasa de apagado a encendido, como Sobre mí. En escritorio es horizontal y la sección queda fija
   (`260svh`); en celular es vertical y se ilumina el punto que cruza el 65 % de la pantalla. Los nudos
   salen de los elementos `data-nudo` de la página. Sin partículas, el hilo y los nudos son CSS.
-- **Después de Proyectos:** las partículas quedan disueltas (Formación y Stack van sobre negro, sin
-  dibujar) y en **Contacto vuelve la ola**, bajando desde una nube. Por eso `ZonaParticulas` envuelve
-  toda la página menos el pie.
-- **Formación y Stack:** filas con una línea fina arriba, sin tarjetas ni íconos. Formación: título en
-  serif, institución y estado en mono. Stack: grupo en mono y las tecnologías en texto separadas por
-  "·", sin colores de marca.
-- **Contacto:** "Hablemos", una línea y LinkedIn a la izquierda; el formulario (Formspree) a la derecha,
-  con campos de fondo negro para leerse sobre la ola, foco y botón en naranja. Sin íconos.
+- **Después de Proyectos:** la imagen del último proyecto se deshace en puntos que se sueltan como
+  **polvo** (tenue, con profundidad: se corre con el scroll a distintas velocidades) detrás de Formación y
+  Stack; en **Contacto** el polvo se junta y vuelve a ser la ola. Las partículas no desaparecen nunca.
+  `ZonaParticulas` envuelve toda la página, pie incluido.
+- **Mouse:** empuja y tiñe de naranja las partículas en toda la página (cara, ola, hilo y polvo), con
+  una estela que se calma sola. No se cambia el cursor del sistema.
+- **Formación y Stack:** lado a lado en escritorio (uno abajo del otro en celular), filas con una línea
+  fina arriba, sin tarjetas ni íconos. Formación: título en serif, institución y estado en mono. Stack:
+  grupo en mono y las tecnologías en blanco separadas por "·", sin logos ni colores de marca.
+- **Contacto y pie** comparten la última pantalla: el formulario centrado y la ola llenando el espacio de
+  abajo, con el pie apoyado encima (degradé para leerse). "Hablemos", una línea y LinkedIn a la izquierda;
+  el formulario (Formspree) a la derecha, con campos de fondo negro, foco y botón en naranja. Sin íconos.
 - **Pie:** una línea en mono: año y nombre, "Hecho con Next.js, Three.js y GSAP", y GitHub, LinkedIn y CV.
+- **Letras que se arman** (un solo idioma de animación para el texto): las letras llegan desenfocadas y se
+  arman una por una. Se usa en el nombre del inicio al cargar (después aparecen roles, frase y botones),
+  en los títulos de Proyectos (el primero también, al llegar), en "Hablemos" al llegar a Contacto, y al
+  pasar el mouse por los botones y el menú (`components/ui/Letras`, `lib/letras.ts`, `useRearmar`). No se
+  usa en Cómo trabajo, que ya tiene el hilo. Probados y descartados: texto que rueda y botón imán.
+- **Botones y enlaces:** los de borde (CV, "Hablemos" del inicio) se llenan de blanco con letras negras al
+  pasar el mouse; el naranja solo rearma las letras. Los enlaces subrayados (LinkedIn, el del proyecto) se
+  subrayan en naranja.
+- **Barra superior:** el menú y CV usan la letra de las etiquetas de sección (mono, mayúsculas). El nombre
+  se esconde mientras se ve el del inicio y aparece al pasarlo.
+- **Etiquetas de sección:** en gris `zinc-400`, todas desde `ETIQUETA` (`lib/estilos.ts`). Se probaron más
+  claras y compiten con el contenido.
+- **Barra de avance de Proyectos:** 3 px, con el fondo gris visible y el relleno naranja.
 - **Dependencias:** se sacaron Framer Motion, `lucide-react` y `react-icons`. Toda la animación es GSAP
   (con Lenis y Three.js).
 
 Pendiente (sin material todavía): un video corto por proyecto (tipo GIF: 5–8 s, mudo, en bucle,
 recorriendo las pantallas principales): las partículas arman su primer cuadro y el video arranca cuando
-aparece; en celular, imagen fija. El de la óptica se graba con datos inventados (etapa 7). Entre
+aparece; en celular, imagen fija. Idea a probar: en escritorio, mover el mouse sobre el video lo adelanta
+o atrasa (en celular no hay hover). El de la óptica se graba con datos inventados (etapa 7). Entre
 proyectos sigue la transición actual.
 
 ## Datos
@@ -160,8 +178,9 @@ proyectos sigue la transición actual.
 - [x] **5. Segunda vuelta de dirección visual:** mouse con estela sin rebote, solapas del polo parejas y
       roles del inicio en celular. Los videos quedan para cuando haya material. → `etapas/etapa-5.md`
 - [x] **6. Resto de las secciones:** Sobre mí con palabras que se iluminan, Cómo trabajo con un hilo
-      de partículas, Formación y Stack en filas, Contacto con la ola de vuelta y el pie.
-      → `etapas/etapa-6.md`
+      de partículas, Formación y Stack en filas, Contacto con la ola de vuelta y el pie. Segunda vuelta:
+      polvo después de Proyectos, mouse en todas las partículas, letras que se arman en botones y menú,
+      Formación y Stack lado a lado, Contacto y pie en una pantalla. → `etapas/etapa-6.md`
 - [ ] **7. Caso de estudio:** la página de la gestión de óptica, con capturas de datos inventados.
 - [ ] **8. Celular, accesibilidad y rendimiento.**
 - [ ] **9. Metadatos y og:image, dominio y publicación.**
