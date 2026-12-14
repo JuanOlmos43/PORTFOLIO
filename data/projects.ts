@@ -3,7 +3,7 @@ export interface Project {
   /* Qué hice en el proyecto. */
   role: string;
   description: string;
-  /* Resultado medible. Ojo: los números del sistema de inventario se confirman con Juan antes de publicar. */
+  /* Qué cambió para el cliente, en una línea (va en naranja). Un hecho, no una promesa: si no hay, se omite. */
   result?: string;
   tech: string[];
   /* Sin imagen se muestra un relleno neutro (todavía no hay capturas con datos inventados). */
@@ -16,23 +16,24 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
-    // Caso de estudio. Texto provisorio: se escribe en la etapa de contenido.
-    title: "Sistema de inventario",
-    role: "Análisis funcional y desarrollo",
+    // Caso de estudio. Se puede decir el rubro, nunca la ciudad ni el nombre (ver Confidencialidad en PLAN.md).
+    title: "Gestión de óptica",
+    role: "Freelance · análisis y desarrollo",
     description:
-      "Sistema web para controlar el stock de un comercio. Relevé cómo trabajaban, escribí las especificaciones por etapas y lo desarrollé con ellas.",
-    result: "Resultado medible: a confirmar.",
+      "Relevé cómo trabaja una óptica y desarrollé por etapas el sistema con el que maneja su stock, sus proveedores y los lentes de contacto.",
+    result: "Primer control de stock que tuvo la óptica",
     tech: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
     // Maqueta provisoria (sin datos): las capturas con datos inventados se hacen en la etapa 7.
     image: "/projects/inventario-maqueta.svg",
     linkPending: "Caso de estudio · próximamente",
   },
   {
-    title: "Sistema web para inmobiliaria",
-    role: "Desarrollo full stack",
+    title: "Gestión inmobiliaria",
+    role: "Análisis y desarrollo en equipo",
     description:
-      "Gestión de propiedades y clientes, con perfiles de usuario para ordenar el flujo de ventas y alquileres.",
-    tech: ["React", "Next.js", "Nest.js", "Prisma"],
+      "Para gestionar propiedades y contratos: relevamos los requerimientos, definimos cinco roles con su panel y modelamos la base de datos.",
+    result: "Proyecto final, aprobado con 9",
+    tech: ["Next.js", "NestJS", "PostgreSQL", "Prisma"],
     image: "/projects/inmohogar-1.webp",
     images: [
       "/projects/inmohogar-1.webp",
@@ -47,9 +48,10 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Generador de recibos",
-    role: "Desarrollo",
+    role: "Freelance · análisis y desarrollo",
     description:
-      "Aplicación de escritorio que arma, numera y guarda los recibos de pago. Evita los errores de hacerlos a mano.",
+      "Aplicación de escritorio para una inmobiliaria: genera recibos personalizados en PDF. Definí los requerimientos junto con el cliente.",
+    result: "Los recibos dejaron de hacerse a mano",
     tech: ["C#"],
     image: "/projects/app-recibo.webp",
     images: ["/projects/app-recibo.webp", "/projects/recibo.webp"],
