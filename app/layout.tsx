@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Analytics } from "@vercel/analytics/next";
+import { META } from "@/data/meta";
 
 /* ──────────────────────────────────────────────
    Fonts
@@ -38,33 +39,22 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Juan Emanuel Olmos — Analista de Sistemas",
+    default: META.title,
     template: "%s | Juan Emanuel Olmos",
   },
-  description:
-    "Portfolio de Juan Emanuel Olmos. Analista de Sistemas en formación, especializado en React, Next.js y TypeScript. Paraná, Entre Ríos, Argentina.",
-  keywords: [
-    "analista de sistemas",
-    "desarrollador web",
-    "react",
-    "next.js",
-    "typescript",
-    "portfolio",
-    "argentina",
-  ],
+  description: META.description,
+  keywords: [...META.keywords],
   authors: [{ name: "Juan Emanuel Olmos" }],
   openGraph: {
-    title: "Juan Emanuel Olmos — Analista de Sistemas",
-    description:
-      "Portfolio profesional. Analista de Sistemas especializado en React, Next.js y TypeScript.",
+    title: META.title,
+    description: META.description,
     type: "website",
     locale: "es_AR",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Juan Emanuel Olmos — Analista de Sistemas",
-    description:
-      "Portfolio profesional. Analista de Sistemas especializado en React, Next.js y TypeScript.",
+    title: META.title,
+    description: META.description,
   },
 };
 
