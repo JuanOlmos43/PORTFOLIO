@@ -40,8 +40,8 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
 ## Guion del sitio (borrador, se ajusta después del prototipo)
 
 1. **Inicio:** partículas que forman la cara (es la entrada: no hay loader aparte). Nombre, "Analista de
-   Sistemas | Analista Funcional | Desarrollo web", "Conecto los problemas reales de las personas con
-   soluciones tecnológicas.", botones *Ver proyectos* y *Hablemos*.
+   Sistemas | Analista Funcional | Desarrollo web", "Entiendo cómo trabaja un negocio y lo convierto en
+   un sistema que lo ordena.", botones *Ver proyectos* y *Hablemos*.
 2. **Sobre mí:** frase larga que se ilumina palabra por palabra al bajar.
 3. **Cómo trabajo:** relevamiento → especificación → desarrollo por etapas → validación (las partículas
    pueden armar este diagrama).
@@ -119,9 +119,10 @@ del inventario se graba con datos inventados (etapa 7). Entre proyectos sigue la
       versión el 13/12. → `etapas/etapa-2.md`
 - [x] **3. Dirección visual:** retrato y mouse, transformación al bajar, transición de proyectos, color
       de acento, tipografía y barra superior. Se itera en vivo. → `etapas/etapa-3.md`
-- [ ] **4. Contenido y textos:** Sobre mí, proyectos, el resultado medible confirmado por Juan y metadatos
-      de texto. → `etapas/etapa-4.md`
+- [x] **4. Contenido y textos:** proyectos (con "qué cambió para el cliente" en naranja), Sobre mí
+      (provisorio: Juan lo refina), frase del inicio y metadatos de texto, todo en `data/`. → `etapas/etapa-4.md`
 - [ ] **5. Segunda vuelta de dirección visual:** corta, ya con los textos reales. Si no hace falta, se salta.
+      → `etapas/etapa-5.md`
 - [ ] **6. Resto de las secciones:** Sobre mí con palabras que se iluminan, Cómo trabajo con las
       partículas, Formación, Stack, Contacto y el pie, con la dirección visual de la etapa 3.
 - [ ] **7. Caso de estudio:** la página de la gestión de óptica, con capturas de datos inventados.
@@ -131,5 +132,4 @@ del inventario se graba con datos inventados (etapa 7). Entre proyectos sigue la
 ## Pendientes conocidos del sitio actual (se resuelven en las etapas)
 
 - Sin `og:image`, `og:url`, canonical, robots ni sitemap: LinkedIn no muestra la vista previa.
-- Texto viejo en los metadatos: "Analista de Sistemas en formación".
 - Dominio `portfolio-seven-swart-42.vercel.app`: cambiarlo antes de compartir en LinkedIn.
