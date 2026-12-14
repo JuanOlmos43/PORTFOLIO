@@ -17,9 +17,14 @@ import { PAUSA_CAMBIO_PROYECTO, lugaresDeNudos } from "@/lib/coreografia";
     imagen del primer proyecto y la dibuja en puntos; cuando llega, se disuelve y queda la imagen real;
   - cambio de proyecto: las partículas reaparecen sobre la imagen, se desarman pasando por una nube y
     dibujan la imagen siguiente (A → B); después se disuelven otra vez;
-  - vuelta (0 → 1, lo mueve el scroll): en Contacto, los puntos bajan desde una nube y vuelven a ser la ola;
+  - polvo (0 → 1, lo mueve el scroll): al salir de Proyectos, la imagen del último proyecto vuelve a ser
+    puntos que se sueltan por toda la pantalla, tenues, y se corren con el scroll a distintas velocidades
+    (como si tuvieran profundidad);
+  - vuelta (0 → 1, lo mueve el scroll): en Contacto, el polvo se junta y vuelve a ser la ola;
   - mouse: cada punto está atado a su lugar con un resorte (física en JS). El cursor lo empuja y lo
     arrastra en la dirección en que se mueve; al soltarlo vuelve, se pasa un poco y se asienta.
+    Fuera de la cara (ola, hilo, polvo), el cursor deja un rastro de puntos que se apaga solo: cada uno
+    aparta las partículas cercanas, que se tiñen del acento y vuelven a su lugar cuando el rastro se apaga.
   Las coordenadas son píxeles CSS con el origen en el centro del canvas.
 */
 
@@ -42,6 +47,18 @@ const PUNTOS_LINEA = 1300;
 const PUNTOS_NUDO = 170; // por nudo; algunos forman el centro, que se enciende cuando llega el trazo
 const GROSOR_HILO = 2.5; // px
 const ONDA_HILO = 1.5; // px que ondula la línea
+
+// Polvo (después de Proyectos)
+const PARTE_POLVO = 0.35; // proporción de puntos que se ven
+const BRILLO_POLVO = 0.32; // brillo máximo
+const PARALAJE_POLVO = 0.35; // cuánto se corren con el scroll los más cercanos (1 = como la página)
+
+// Mouse fuera de la cara: rastro de puntos que apartan las partículas.
+const RASTRO = 12; // puntos del rastro
+const PASO_RASTRO = 14; // px que tiene que moverse el cursor para sumar un punto
+const VIDA_RASTRO = 2.2; // qué tan rápido se apaga cada punto (1/s)
+const EMPUJE_RASTRO = 26; // px que corre a los puntos que tiene justo encima
+const RADIO_RASTRO = 70; // px de alcance
 
 // Cantidad de puntos: uno cada PX_POR_PUNTO px² de pantalla, entre un mínimo y un máximo.
 const PX_POR_PUNTO = 68;
@@ -114,6 +131,9 @@ const vertexShader = /* glsl */ `
   uniform vec4 uNudosT; // lugar de cada nudo a lo largo del hilo (0…1)
   uniform float uRadioNudo;
   uniform float uVuelta;
+  uniform float uPolvo;
+  uniform float uScroll; // px bajados desde que empezó el polvo
+  uniform vec3 uRastro[${RASTRO}]; // x, y (px) y fuerza de cada punto del rastro del mouse
 
   varying float vAlpha;
   varying float vShade;
@@ -189,10 +209,35 @@ const vertexShader = /* glsl */ `
     pos = mix(pos, enImagen, mi);
     pos += dir * (30.0 + aSeed.w * 110.0) * sin(mi * 3.14159);
 
-    // Vuelta en Contacto: los puntos (ya disueltos) bajan desde una nube y arman la ola otra vez.
-    float hayVuelta = step(0.0005, uVuelta);
+    // Polvo: desde la imagen del último proyecto, cada punto va a un lugar al azar de la pantalla, que
+    // sube con el scroll según su profundidad y da la vuelta.
+    float profundidad = 0.25 + 0.75 * aSeed.w;
+    float alto = uViewport.y + 40.0;
+    float yPolvo = mod(aSeed.y * alto + uScroll * profundidad * ${f(PARALAJE_POLVO)}, alto) - alto * 0.5;
+    vec2 enPolvo = vec2((aSeed.x - 0.5) * uViewport.x, yPolvo)
+                 + vec2(sin(uTime * 0.15 + aSeed.z * 6.283), cos(uTime * 0.12 + aSeed.x * 6.283)) * 12.0;
+    float mp = smoothstep(0.0, 1.0, clamp(uPolvo * 1.5 - aSeed.z * 0.5, 0.0, 1.0));
+    float alfaPolvo = step(aSeed.z, ${f(PARTE_POLVO)}) * ${f(BRILLO_POLVO)} * (0.3 + 0.7 * profundidad);
+    float tamPolvo = 0.9 + 1.4 * profundidad;
+    pos = mix(pos, enPolvo, mp);
+    pos += dir * (40.0 + aSeed.w * 140.0) * sin(mp * 3.14159);
+
+    // Vuelta: el polvo se junta y arma la ola otra vez.
     float mv = smoothstep(0.0, 1.0, clamp(uVuelta * 1.5 - aSeed.y * 0.5, 0.0, 1.0));
-    pos = mix(pos, destino + (dir * (80.0 + aSeed.w * 240.0) + vec2(0.0, 160.0)) * (1.0 - mv), hayVuelta);
+    pos = mix(pos, destino, mv);
+    pos += perp * 50.0 * (aSeed.x - 0.5) * sin(mv * 3.14159);
+    float fin = max(mp, mv);
+
+    // Mouse fuera de la cara: el rastro aparta los puntos (en la imagen de un proyecto, no).
+    vec2 empuje = vec2(0.0);
+    for (int i = 0; i < ${RASTRO}; i++) {
+      vec2 d = pos - uRastro[i].xy;
+      float g = exp(-dot(d, d) / ${f(RADIO_RASTRO * RADIO_RASTRO * 0.5)}) * uRastro[i].z;
+      empuje += normalize(d + 0.0001) * g;
+    }
+    float conRastro = m * (1.0 - mi * (1.0 - fin));
+    empuje *= ${f(EMPUJE_RASTRO)} * (0.6 + 0.8 * aSeed.w) * conRastro;
+    pos += empuje;
 
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 0.0, 1.0);
 
@@ -201,16 +246,18 @@ const vertexShader = /* glsl */ `
     float usadoImagen = mix(step(0.0, aBrilloImagen), step(0.0, aBrilloImagenB), c);
     float tamImagen = 1.2 + 1.6 * brilloImagen;
     float tam = mix(mix(mix(tamCara, tamDestino, m), tamHilo, mh), tamImagen, mi);
-    gl_PointSize = mix(tam, tamDestino, hayVuelta) * uPixelRatio;
+    tam = mix(mix(tam, tamPolvo, mp), tamDestino, mv);
+    gl_PointSize = tam * uPixelRatio;
 
     // Los hombros se funden con el fondo en lugar de cortar en seco.
     float fundido = smoothstep(${f(-0.5 - EXTENSION_PECHO)}, ${f(-0.38 - EXTENSION_PECHO)}, position.y);
     float titileo = 1.0 - ${f(TITILEO)} * (0.5 + 0.5 * sin(uTime * (1.2 + aSeed.y * 1.6) + aSeed.x * 40.0));
     float alfaImagen = usadoImagen * (0.18 + 0.82 * brilloImagen) * (1.0 - uDisuelto);
     float alfa = mix(mix(mix(fundido * titileo, brilloDestino, m), alfaHilo, mh), alfaImagen, mi);
-    vAlpha = mix(alfa, brilloDestino * mv, hayVuelta) * smoothstep(0.0, 0.6, e);
-    vShade = mix(mix(mix(aShade, 1.0, m), brilloImagen, mi), 1.0, hayVuelta);
-    vTinte = ${f(TINTE_MOUSE)} * smoothstep(3.0, 22.0, length(aDesvio)) * (1.0 - m);
+    alfa = mix(mix(alfa, alfaPolvo, mp), brilloDestino, mv);
+    vAlpha = alfa * smoothstep(0.0, 0.6, e);
+    vShade = mix(mix(mix(aShade, 1.0, m), brilloImagen, mi), 1.0, fin);
+    vTinte = ${f(TINTE_MOUSE)} * max(smoothstep(3.0, 22.0, length(aDesvio)) * (1.0 - m), smoothstep(2.0, 14.0, length(empuje)));
   }
 `;
 
@@ -505,8 +552,10 @@ export interface RetratoParticulas {
   setHilo(valor: number): void;
   /* Cuánto del hilo está iluminado: 0 = nada, 1 = hasta el último nudo. */
   setTrazo(valor: number): void;
-  /* 0 = disueltas (después de Proyectos), 1 = la ola otra vez (Contacto). */
+  /* 0 = polvo, 1 = la ola otra vez (Contacto). */
   setVuelta(valor: number): void;
+  /* 0 = la imagen del último proyecto, 1 = polvo suelto por la pantalla. */
+  setPolvo(valor: number): void;
   /* 0 = ola, 1 = imagen del proyecto armada (y después disuelta). */
   setImagen(valor: number): void;
   /* Deshace la imagen actual y arma la del proyecto i. */
@@ -657,6 +706,9 @@ export function crearRetratoParticulas(
     uNudosT: { value: new THREE.Vector4(0, 1 / 3, 2 / 3, 1) },
     uRadioNudo: { value: 14 },
     uVuelta: { value: 0 },
+    uPolvo: { value: 0 },
+    uScroll: { value: 0 },
+    uRastro: { value: Array.from({ length: RASTRO }, () => new THREE.Vector3(0, 0, 0)) },
   };
   const material = new THREE.ShaderMaterial({
     vertexShader,
@@ -770,6 +822,10 @@ export function crearRetratoParticulas(
   let hiloObjetivo = 0;
   let trazoObjetivo = 0;
   let vueltaObjetivo = 0;
+  let polvoObjetivo = 0;
+  let scrollPolvo = window.scrollY; // scroll al empezar el polvo
+  let rastroUltimo: { x: number; y: number } | null = null;
+  let rastroIndice = 0;
   let imagenObjetivo = 0;
   let vacioDibujado = false; // con la imagen real ya visible, no hace falta seguir dibujando
   let activo = false;
@@ -790,6 +846,24 @@ export function crearRetratoParticulas(
     uniforms.uHilo.value += (hiloObjetivo - uniforms.uHilo.value) * suavizado;
     uniforms.uTrazo.value += (trazoObjetivo - uniforms.uTrazo.value) * suavizado;
     uniforms.uVuelta.value += (vueltaObjetivo - uniforms.uVuelta.value) * suavizado;
+    uniforms.uPolvo.value += (polvoObjetivo - uniforms.uPolvo.value) * suavizado;
+    if (uniforms.uPolvo.value < 0.0005) scrollPolvo = window.scrollY;
+    uniforms.uScroll.value = window.scrollY - scrollPolvo;
+
+    // Rastro del mouse (fuera de la cara): un punto nuevo cada PASO_RASTRO px; todos se apagan solos.
+    const rastro = uniforms.uRastro.value;
+    if (mouse && uniforms.uMorph.value > 0.5) {
+      const lejos = !rastroUltimo || Math.hypot(mouse.x - rastroUltimo.x, mouse.y - rastroUltimo.y) > PASO_RASTRO;
+      if (lejos) {
+        rastro[rastroIndice].set(mouse.x, mouse.y, 1);
+        rastroIndice = (rastroIndice + 1) % RASTRO;
+        rastroUltimo = { ...mouse };
+      }
+    } else {
+      rastroUltimo = null;
+    }
+    const apagado = Math.exp(-VIDA_RASTRO * dt);
+    for (const punto of rastro) punto.z = punto.z * apagado < 0.01 ? 0 : punto.z * apagado;
     // Cambio de proyecto: aparecen, esperan un instante, viajan de A a B y al final B pasa a ser A.
     let enCambio = false;
     if (inicioCambio >= 0) {
@@ -804,7 +878,8 @@ export function crearRetratoParticulas(
         inicioCambio = -1;
       }
     }
-    const disuelto = uniforms.uImagen.value > 0.97 && !enCambio ? 1 : 0;
+    // Disueltas mientras se ve la imagen real; al salir de Proyectos (polvo) vuelven a verse sobre ella.
+    const disuelto = uniforms.uImagen.value > 0.97 && !enCambio && polvoObjetivo === 0 ? 1 : 0;
     const ritmo = disuelto > uniforms.uDisuelto.value ? DISOLUCION : APARICION;
     uniforms.uDisuelto.value += (disuelto - uniforms.uDisuelto.value) * (1 - Math.exp(-ritmo * dt));
 
@@ -862,7 +937,8 @@ export function crearRetratoParticulas(
     }
 
     // Disueltas después de Proyectos (y sin la ola de Contacto): se dibuja un cuadro vacío y se para.
-    if (uniforms.uDisuelto.value > 0.995 && uniforms.uImagen.value > 0.99 && uniforms.uVuelta.value < 0.0005) {
+    const final = uniforms.uVuelta.value > 0.0005 || uniforms.uPolvo.value > 0.0005;
+    if (uniforms.uDisuelto.value > 0.995 && uniforms.uImagen.value > 0.99 && !final) {
       if (vacioDibujado) return;
       vacioDibujado = true;
     } else {
@@ -883,6 +959,9 @@ export function crearRetratoParticulas(
     },
     setVuelta(valor) {
       vueltaObjetivo = THREE.MathUtils.clamp(valor, 0, 1);
+    },
+    setPolvo(valor) {
+      polvoObjetivo = THREE.MathUtils.clamp(valor, 0, 1);
     },
     setImagen(valor) {
       imagenObjetivo = proyecto ? THREE.MathUtils.clamp(valor, 0, 1) : 0;

@@ -7,7 +7,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useLenis } from "lenis/react";
 import { PROJECTS, type Project } from "@/data/projects";
+import { Letras } from "@/components/ui/Letras";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { ETIQUETA } from "@/lib/estilos";
 import { ATRIBUTO_PARTICULAS, EVENTO_PROYECTO, PAUSA_CAMBIO_PROYECTO } from "@/lib/coreografia";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -75,26 +77,21 @@ function ocultarConTrama(el: HTMLElement) {
 
 const numero = (i: number) => String(i + 1).padStart(2, "0");
 
-/* Título partido en letras (para el desenfoque letra por letra). Los lectores de pantalla leen el texto entero. */
-function TituloEnLetras({ texto }: { texto: string }) {
-  return (
-    <>
-      <span className="sr-only">{texto}</span>
-      <span aria-hidden="true">
-        {texto.split(" ").map((palabra, i) => (
-          <span key={i} className="inline-block whitespace-nowrap">
-            {palabra.split("").map((letra, j) => (
-              <span key={j} className="letra inline-block">
-                {letra}
-              </span>
-            ))}
-            {i < texto.split(" ").length - 1 && <span className="inline-block">&nbsp;</span>}
-          </span>
-        ))}
-      </span>
-    </>
+/* Entrada del texto de un proyecto: el nombre con desenfoque letra por letra, el resto sube suave. */
+function entrarTexto(panel: Element) {
+  gsap.fromTo(
+    panel.querySelectorAll(".letra"),
+    { opacity: 0, filter: "blur(12px)", yPercent: 30 },
+    { opacity: 1, filter: "blur(0px)", yPercent: 0, duration: 0.7, stagger: 0.025, ease: "power3.out" },
+  );
+  gsap.fromTo(
+    panel.querySelectorAll(".extra"),
+    { opacity: 0, y: 14 },
+    { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, delay: 0.15, ease: "power2.out" },
   );
 }
+
+/* Título partido en letras (para el desenfoque letra por letra). Los lectores de pantalla leen el texto entero. */
 
 function Relleno() {
   return (
@@ -116,7 +113,7 @@ function Texto({ project, i }: { project: Project; i: number }) {
         {numero(i)} — {project.role}
       </p>
       <h3 className="mt-4 text-5xl leading-[0.95] font-display md:text-7xl">
-        <TituloEnLetras texto={project.title} />
+        <Letras texto={project.title} />
       </h3>
       <p className="extra mt-5 max-w-md leading-relaxed text-zinc-300">{project.description}</p>
       {project.result && (
@@ -138,7 +135,7 @@ function Texto({ project, i }: { project: Project; i: number }) {
             href={project.link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="border-b border-zinc-600 pb-0.5 transition-colors hover:border-white"
+            className="border-b border-zinc-600 pb-0.5 transition-colors hover:border-acento"
           >
             {project.link.label} →
           </a>
@@ -193,14 +190,17 @@ export default function Projects() {
 
   /*
     Llegada: mientras la sección sube, las partículas de la ola se juntan en el recuadro de la primera
-    imagen (ver ZonaParticulas). Cuando queda fija, la imagen real aparece con la trama; si se vuelve a
-    subir, se esconde y las partículas reaparecen.
+    imagen (ver ZonaParticulas). Cuando queda fija, la imagen real aparece con la trama y el texto entra
+    como en los demás proyectos; si se vuelve a subir, los dos se esconden y las partículas reaparecen.
   */
   useGSAP(
     () => {
       if (reduced) return;
-      const primera = gsap.utils.selector(seccion)('[data-imagen="0"]')[0] as HTMLElement | undefined;
-      if (!primera) return;
+      const q = gsap.utils.selector(seccion);
+      const primera = q('[data-imagen="0"]')[0] as HTMLElement | undefined;
+      const panel = q('[data-panel="0"]')[0] as HTMLElement | undefined;
+      if (!primera || !panel) return;
+      const texto = [...panel.querySelectorAll(".letra"), ...panel.querySelectorAll(".extra")];
       const sincronizar = (progreso: number) => {
         const llego = progreso >= 0.995;
         if (llego === llegada.current) return;
@@ -209,11 +209,18 @@ export default function Projects() {
         tramaActiva.current?.kill();
         limpiarMascara(primera);
         gsap.killTweensOf(primera);
-        if (llego) tramaActiva.current = revelarConTrama(primera, true);
-        else gsap.to(primera, { autoAlpha: 0, duration: 0.35, ease: "power2.out" });
+        gsap.killTweensOf(texto);
+        if (llego) {
+          tramaActiva.current = revelarConTrama(primera, true);
+          entrarTexto(panel);
+        } else {
+          gsap.to(primera, { autoAlpha: 0, duration: 0.35, ease: "power2.out" });
+          gsap.to(texto, { opacity: 0, duration: 0.3, ease: "power2.out" });
+        }
       };
       llegada.current = false;
       gsap.set(primera, { autoAlpha: 0 });
+      gsap.set(texto, { opacity: 0 });
       const st = ScrollTrigger.create({
         trigger: seccion.current,
         start: "top bottom",
@@ -226,6 +233,41 @@ export default function Projects() {
       return () => {
         llegada.current = true;
       };
+    },
+    { scope: seccion, dependencies: [reduced] },
+  );
+
+  /*
+    Salida: cuando termina Proyectos y sube Formación, la imagen real del último proyecto se deshace en
+    puntos y las partículas (que reaparecen sobre ella) se sueltan como polvo (ver ZonaParticulas). Si se
+    vuelve a subir, la imagen se rearma. Sin partículas, la imagen queda como está.
+  */
+  useGSAP(
+    () => {
+      const siguiente = document.getElementById("education");
+      if (reduced || !siguiente) return;
+      const imagenActiva = () => seccion.current?.querySelector<HTMLElement>(`[data-imagen="${activoRef.current}"]`);
+      const conParticulas = () => document.documentElement.hasAttribute(ATRIBUTO_PARTICULAS);
+      const st = ScrollTrigger.create({
+        trigger: siguiente,
+        start: "top bottom",
+        onEnter: () => {
+          const img = imagenActiva();
+          if (!img || !conParticulas()) return;
+          tramaActiva.current?.kill();
+          limpiarMascara(img);
+          tramaActiva.current = ocultarConTrama(img);
+        },
+        onLeaveBack: () => {
+          const img = imagenActiva();
+          if (!img || !conParticulas()) return;
+          tramaActiva.current?.kill();
+          limpiarMascara(img);
+          // Espera a que las partículas vuelvan a juntarse en la imagen.
+          tramaActiva.current = gsap.timeline().add(revelarConTrama(img, false), 0.5);
+        },
+      });
+      return () => st.kill();
     },
     { scope: seccion, dependencies: [reduced] },
   );
@@ -257,17 +299,7 @@ export default function Projects() {
         return;
       }
 
-      // Texto: el nombre aparece con desenfoque letra por letra, el resto sube suave.
-      gsap.fromTo(
-        panelIn[0].querySelectorAll(".letra"),
-        { opacity: 0, filter: "blur(12px)", yPercent: 30 },
-        { opacity: 1, filter: "blur(0px)", yPercent: 0, duration: 0.7, stagger: 0.025, ease: "power3.out" },
-      );
-      gsap.fromTo(
-        panelIn[0].querySelectorAll(".extra"),
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, delay: 0.15, ease: "power2.out" },
-      );
+      entrarTexto(panelIn[0]);
 
       const desdeAbajo = a > de;
       const conParticulas = document.documentElement.hasAttribute(ATRIBUTO_PARTICULAS) && llegada.current;
@@ -309,7 +341,7 @@ export default function Projects() {
       aria-label="Proyectos"
       className="relative flex h-svh flex-col overflow-hidden px-6 pt-20 pb-6 md:px-12 md:pt-24 md:pb-10 lg:px-20"
     >
-      <div className="flex items-baseline justify-between font-mono text-xs tracking-wider text-zinc-500 uppercase">
+      <div className={`flex items-baseline justify-between ${ETIQUETA}`}>
         <h2>Proyectos</h2>
         <p aria-live="polite">
           <span className="text-acento">{numero(activo)}</span> / {numero(N - 1)}
@@ -361,7 +393,7 @@ export default function Projects() {
             aria-current={activo === i ? "true" : undefined}
             className="group text-left"
           >
-            <span className="relative block h-0.5 w-full overflow-hidden bg-zinc-800">
+            <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-zinc-500/60">
               <span
                 ref={(el) => {
                   barras.current[i] = el;

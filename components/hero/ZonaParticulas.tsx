@@ -122,7 +122,19 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
           : null;
         if (llegada) retrato.setImagen(llegada.progress);
 
-        // En Contacto vuelve la ola.
+        // Al salir de Proyectos, la imagen vuelve a ser puntos que se sueltan como polvo (detrás de
+        // Formación y Stack); en Contacto, el polvo se junta y vuelve a ser la ola.
+        const formacion = document.getElementById("education");
+        const polvo = formacion
+          ? ScrollTrigger.create({
+              trigger: formacion,
+              start: "top bottom",
+              end: "top 50%",
+              invalidateOnRefresh: true,
+              onUpdate: (self) => retrato.setPolvo(self.progress),
+            })
+          : null;
+        if (polvo) retrato.setPolvo(polvo.progress);
         const contacto = document.getElementById("contact");
         const vuelta = contacto
           ? ScrollTrigger.create({
@@ -157,6 +169,7 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
           trigger.kill();
           llegada?.kill();
           vuelta?.kill();
+          polvo?.kill();
           mm.revert();
           window.removeEventListener(EVENTO_TRAZO, onTrazo);
           window.removeEventListener(EVENTO_PROYECTO, onProyecto);
