@@ -66,7 +66,7 @@ const ARRASTRE = 1.6; // cuánto se llevan los puntos la velocidad del cursor
 const RIGIDEZ = 22; // fuerza del resorte que los devuelve a su lugar (más bajo = vuelven más lento)
 const AMORTIGUACION = 11; // más bajo = rebotan al volver; desde ~2·√RIGIDEZ vuelven sin pasarse
 const DISPERSION = 0.5; // cuánto varía la fuerza entre puntos (0 = todos igual, borde marcado)
-const TINTE_MOUSE = 0; // 1 = los puntos que corre el cursor se tiñen del acento; 0 = siguen blancos
+const TINTE_MOUSE = 1; // 1 = los puntos que corre el cursor se tiñen del acento; 0 = siguen blancos
 const ACENTO = [1.0, 0.353, 0.122]; // #ff5a1f, el --acento de globals.css
 
 /* GLSL necesita los decimales escritos (1 → 1.0). */
