@@ -349,8 +349,14 @@ export default function Projects() {
       </div>
 
       <div className="mt-6 grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-6 md:mt-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-1 md:items-center md:gap-14">
-        {/* Imagen (arriba en celular, a la derecha en escritorio) */}
-        <div data-destino-particulas className="relative h-full min-h-0 md:order-2 md:h-auto md:aspect-16/10">
+        {/*
+          Imagen (arriba en celular, a la derecha en escritorio), siempre en 16:10 para no recortar las capturas.
+          En celular ocupa el ancho, salvo que no entre en el alto que queda: ahí se achica entera.
+        */}
+        <div
+          data-destino-particulas
+          className="relative aspect-16/10 h-[min(100%,calc((100vw-3rem)/1.6))] min-h-0 justify-self-center md:order-2 md:h-auto md:w-full md:justify-self-stretch"
+        >
           {PROJECTS.map((project, i) => (
             <div
               key={project.title}
@@ -391,7 +397,7 @@ export default function Projects() {
             onClick={() => irA(i)}
             aria-label={`Ir al proyecto ${numero(i)}: ${project.title}`}
             aria-current={activo === i ? "true" : undefined}
-            className="group text-left"
+            className="group py-2 text-left md:py-0"
           >
             <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-zinc-500/60">
               <span

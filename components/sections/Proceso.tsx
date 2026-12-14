@@ -18,6 +18,10 @@ import {
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const APAGADO = 0.18; // opacidad de los pasos a los que todavía no llegó el hilo (como en Sobre mí)
+// El hilo pasa un poco del último nudo (para que se encienda entero) y, en escritorio, termina antes de que
+// la sección se suelte: el último tramo del scroll muestra los cuatro pasos encendidos.
+const MARGEN = 0.04;
+const FIN_ESCRITORIO = 0.85;
 
 // Con las partículas andando, el hilo y los nudos los dibujan ellas: los de CSS se esconden.
 const SIN_PARTICULAS = "[html[data-particulas]_&]:invisible";
@@ -41,7 +45,8 @@ export default function Proceso() {
       const nudos = q("[data-nudo]") as HTMLElement[];
       let lugares = lugaresDeNudos(nudos);
 
-      const aplicar = (avance: number) => {
+      const aplicar = (progreso: number, fin: number) => {
+        const avance = Math.min(1 + MARGEN, (progreso * (1 + MARGEN)) / fin);
         pasos.forEach((paso, k) => {
           const t = lugares[k] ?? 0;
           const luz = gsap.utils.clamp(0, 1, (avance - t + 0.01) / 0.04);
@@ -49,20 +54,25 @@ export default function Proceso() {
         });
         window.dispatchEvent(new CustomEvent(EVENTO_TRAZO, { detail: avance }));
       };
-      const opciones = {
+      const opciones = (fin: number) => ({
         invalidateOnRefresh: true,
-        onUpdate: (self: ScrollTrigger) => aplicar(self.progress),
+        onUpdate: (self: ScrollTrigger) => aplicar(self.progress, fin),
         onRefresh: (self: ScrollTrigger) => {
           lugares = lugaresDeNudos(nudos);
-          aplicar(self.progress);
+          aplicar(self.progress, fin);
         },
-      };
+      });
 
       const mm = gsap.matchMedia();
       // Escritorio: la sección queda fija y el hilo se dibuja mientras se baja.
       mm.add(MEDIA_ESCRITORIO, () => {
-        const st = ScrollTrigger.create({ trigger: seccion.current, start: "top top", end: "bottom bottom", ...opciones });
-        aplicar(st.progress);
+        const st = ScrollTrigger.create({
+          trigger: seccion.current,
+          start: "top top",
+          end: "bottom bottom",
+          ...opciones(FIN_ESCRITORIO),
+        });
+        aplicar(st.progress, FIN_ESCRITORIO);
       });
       // Celular: se ilumina el punto del hilo que cruza esa altura de la pantalla.
       mm.add(MEDIA_CELULAR, () => {
@@ -71,9 +81,9 @@ export default function Proceso() {
           start: `center ${ALTURA_TRAZO_CELULAR}`,
           endTrigger: nudos[nudos.length - 1],
           end: `center ${ALTURA_TRAZO_CELULAR}`,
-          ...opciones,
+          ...opciones(1),
         });
-        aplicar(st.progress);
+        aplicar(st.progress, 1);
       });
       return () => {
         mm.revert();

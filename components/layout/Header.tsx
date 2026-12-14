@@ -4,7 +4,7 @@ import { PERSONAL } from "@/data/personal";
 
 const LINKS = [
   { href: "#about", label: "Sobre mí" },
-  { href: "#projects", label: "Proyectos" },
+  { href: "#proyectos", label: "Proyectos" },
   { href: "#contact", label: "Contacto" },
 ];
 

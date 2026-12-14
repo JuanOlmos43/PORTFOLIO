@@ -38,7 +38,7 @@ export default function Hero() {
           {PERSONAL.tagline}
         </p>
         <div className="animate-aparecer mt-9 flex flex-wrap gap-3 [animation-delay:1400ms]">
-          <Boton href="#projects">Ver proyectos</Boton>
+          <Boton href="#proyectos">Ver proyectos</Boton>
           <Boton href="#contact" estilo="borde">
             Hablemos
           </Boton>

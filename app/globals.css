@@ -115,3 +115,11 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-text-muted);
 }
+
+/* Tailwind 4 deja los botones con la flecha: los que se pueden tocar muestran la mano, como los enlaces. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
