@@ -162,6 +162,13 @@ aparece; en celular, imagen fija. Idea a probar: en escritorio, mover el mouse s
 o atrasa (en celular no hay hover). El de la óptica se graba con datos inventados (etapa 7). Entre
 proyectos sigue la transición actual.
 
+Decidido, para después del caso de estudio (etapa 8 o una etapa corta propia): **cara en 2,5D**. Cada
+partícula del retrato toma su profundidad de un mapa de profundidad sacado de la foto (imagen en grises:
+claro = cerca), y la cara gira unos 10–15° siguiendo al mouse; en la intro los puntos se arman con volumen.
+No más giro que eso (detrás no hay nada). Falta decidir cómo se saca el mapa: herramienta web (la foto
+queda en un servicio de terceros) o el modelo corriendo en la compu de Juan (descarga de cientos de MB,
+pedir permiso antes). Descartado: escaneo 3D real (mucho trabajo y peso para unos segundos de pantalla).
+
 ## Datos
 
 - **LinkedIn:** https://www.linkedin.com/in/juan-olmos-sistemas (el sitio actual tiene el link viejo).
