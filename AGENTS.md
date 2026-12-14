@@ -38,11 +38,12 @@ Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visibl
 ## Stack y versiones
 
 - Next 16 (App Router, Turbopack), React 19, TypeScript 6, Tailwind CSS 4.
-- Animación actual: Framer Motion. Rediseño: Lenis (scroll suave), GSAP + `@gsap/react` (ScrollTrigger),
+- Animación: Lenis (scroll suave), GSAP + `@gsap/react` (ScrollTrigger),
   Three.js (partículas).
 - **TypeScript queda en 6.0.x** (`~6.0`): typescript-eslint todavía no soporta la 7 y `npm run lint`
   dejaría de andar.
-- No actualizar `framer-motion`, `lucide-react` ni `eslint` 10 sin decidirlo en la etapa de diseño.
+- Sin Framer Motion ni librerías de íconos (se sacaron en la etapa 6): no volver a sumarlas.
+- No actualizar a `eslint` 10 sin decidirlo antes.
 - Documentación: antes de escribir código con una API (Next, GSAP, Lenis, Three…), consultar Context7.
   Para Next, la doc de la versión instalada está en `node_modules/next/dist/docs/`.
 - Lenis + GSAP: un solo bucle de animación. Lenis con `autoRaf: false`, movido desde `gsap.ticker`, y
@@ -52,10 +53,11 @@ Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visibl
 ## Estructura
 
 - `app/` — layout, página principal y rutas.
-- `components/sections/` — secciones de la página; `components/layout/` y `components/ui/` — piezas comunes;
-  `components/hero/` — canvas de partículas del inicio.
+- `components/sections/` — secciones de la página; `components/layout/` — piezas comunes;
+  `components/hero/` — canvas de partículas (envuelve toda la página menos el pie).
 - `data/` — textos, datos personales, proyectos y stack. Los datos van acá, no escritos en los componentes.
-- `hooks/`, `lib/` — hooks, variantes de animación y el motor de partículas (`lib/particulas.ts`).
+- `hooks/`, `lib/` — hooks, lo que coordina las partículas con las secciones (`lib/coreografia.ts`) y el
+  motor de partículas (`lib/particulas.ts`).
 - `public/` — imágenes (en `.webp`) y CV.
 
 ## Convenciones de código

@@ -44,17 +44,18 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
    un sistema que lo ordena.", botones *Ver proyectos* y *Hablemos*.
 2. **Sobre mí:** frase larga que se ilumina palabra por palabra al bajar.
 3. **Cómo trabajo:** relevamiento → especificación → desarrollo por etapas → validación (las partículas
-   pueden armar este diagrama).
+   arman el diagrama: un hilo con un nudo por paso).
 4. **Proyectos:** sección fija; la rueda pasa los proyectos con pestañas y barra de progreso. Texto a un lado
    (nombre, rol, qué cambió para el cliente, link) e imagen al otro con transición. Orden: gestión de óptica
    (caso de estudio), gestión inmobiliaria, generador de recibos.
-5. **Formación** (corta) y **Stack** (a decidir: franja compacta o dentro de cada proyecto).
-6. **Contacto:** mail, LinkedIn y el formulario actual. Sin WhatsApp. Después, el **pie**.
+5. **Formación** (corta) y **Stack** (franja compacta de texto; además, los chips de cada proyecto).
+6. **Contacto:** LinkedIn y el formulario actual. Sin WhatsApp ni mail visible. Después, el **pie**.
 7. **Página del caso de estudio** (`/proyectos/gestion-de-optica`): problema → relevamiento →
    requerimientos → modelo de datos → decisiones → etapas con specs y criterios de aceptación → resultado.
    Ahí va el carrusel 3D de pantallas (con datos inventados).
 
-Descartado: loader de logo (las partículas cumplen ese papel), WhatsApp, el proyecto Gestor de gastos.
+Descartado: loader de logo (las partículas cumplen ese papel), WhatsApp, mail visible, el proyecto Gestor
+de gastos.
 
 ## Dirección visual (decidida en la etapa 3)
 
@@ -103,6 +104,31 @@ Los valores exactos están al principio de `lib/particulas.ts`.
 - **Roles del inicio:** cada rol lleva el "|" adelante y el que empieza una línea lo deja recortado
   fuera del borde: en celular la segunda línea no empieza con barra.
 
+Decidido en la etapa 6 (resto de las secciones):
+
+- **Encabezados de sección:** etiqueta chica en Geist Mono, en mayúsculas y gris (como en Proyectos). El
+  contenido es lo grande. La excepción es Contacto, que cierra con "Hablemos" en serif grande
+  (`text-6xl / md:8xl`).
+- **Sobre mí:** la frase en Instrument Serif (`text-4xl / md:6xl`), que se ilumina palabra por palabra
+  atada al scroll (de 0,18 a 1 de opacidad). Llega encendida del servidor: sin JavaScript o con
+  "reducir movimiento" se lee igual. No cuenta el proceso: eso lo hace Cómo trabajo.
+- **Cómo trabajo:** la ola se levanta y forma un **hilo** con un nudo (anillo de puntos) por paso. Al
+  bajar, el hilo se ilumina del primer nudo al último; al llegar a un nudo se le enciende el centro y su
+  paso pasa de apagado a encendido, como Sobre mí. En escritorio es horizontal y la sección queda fija
+  (`260svh`); en celular es vertical y se ilumina el punto que cruza el 65 % de la pantalla. Los nudos
+  salen de los elementos `data-nudo` de la página. Sin partículas, el hilo y los nudos son CSS.
+- **Después de Proyectos:** las partículas quedan disueltas (Formación y Stack van sobre negro, sin
+  dibujar) y en **Contacto vuelve la ola**, bajando desde una nube. Por eso `ZonaParticulas` envuelve
+  toda la página menos el pie.
+- **Formación y Stack:** filas con una línea fina arriba, sin tarjetas ni íconos. Formación: título en
+  serif, institución y estado en mono. Stack: grupo en mono y las tecnologías en texto separadas por
+  "·", sin colores de marca.
+- **Contacto:** "Hablemos", una línea y LinkedIn a la izquierda; el formulario (Formspree) a la derecha,
+  con campos de fondo negro para leerse sobre la ola, foco y botón en naranja. Sin íconos.
+- **Pie:** una línea en mono: año y nombre, "Hecho con Next.js, Three.js y GSAP", y GitHub, LinkedIn y CV.
+- **Dependencias:** se sacaron Framer Motion, `lucide-react` y `react-icons`. Toda la animación es GSAP
+  (con Lenis y Three.js).
+
 Pendiente (sin material todavía): un video corto por proyecto (tipo GIF: 5–8 s, mudo, en bucle,
 recorriendo las pantallas principales): las partículas arman su primer cuadro y el video arranca cuando
 aparece; en celular, imagen fija. El de la óptica se graba con datos inventados (etapa 7). Entre
@@ -133,8 +159,9 @@ proyectos sigue la transición actual.
       (provisorio: Juan lo refina), frase del inicio y metadatos de texto, todo en `data/`. → `etapas/etapa-4.md`
 - [x] **5. Segunda vuelta de dirección visual:** mouse con estela sin rebote, solapas del polo parejas y
       roles del inicio en celular. Los videos quedan para cuando haya material. → `etapas/etapa-5.md`
-- [ ] **6. Resto de las secciones:** Sobre mí con palabras que se iluminan, Cómo trabajo con las
-      partículas, Formación, Stack, Contacto y el pie, con la dirección visual de la etapa 3.
+- [x] **6. Resto de las secciones:** Sobre mí con palabras que se iluminan, Cómo trabajo con un hilo
+      de partículas, Formación y Stack en filas, Contacto con la ola de vuelta y el pie.
+      → `etapas/etapa-6.md`
 - [ ] **7. Caso de estudio:** la página de la gestión de óptica, con capturas de datos inventados.
 - [ ] **8. Celular, accesibilidad y rendimiento.**
 - [ ] **9. Metadatos y og:image, dominio y publicación.**
