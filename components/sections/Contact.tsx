@@ -1,8 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { CONTACTO } from "@/data/contacto";
 import { PERSONAL } from "@/data/personal";
+import { Boton } from "@/components/ui/Boton";
+import { Letras } from "@/components/ui/Letras";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { armarLetras } from "@/lib/letras";
+import { ETIQUETA } from "@/lib/estilos";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 type Campo = keyof typeof CONTACTO.campos;
 type Datos = Record<Campo, string>;
@@ -52,6 +62,25 @@ export default function Contact() {
   const [estado, setEstado] = useState<Estado>("listo");
   const [trampa, setTrampa] = useState("");
   const cargado = useRef(0);
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const reduced = useReducedMotion();
+
+  // "Hablemos" se arma letra por letra al llegar, como el nombre del inicio. Si el JavaScript no
+  // carga, se ve entero desde el principio.
+  useGSAP(
+    () => {
+      if (reduced) return;
+      const letras = gsap.utils.toArray<HTMLElement>(".letra", titulo.current);
+      gsap.set(letras, { opacity: 0 });
+      ScrollTrigger.create({
+        trigger: titulo.current,
+        start: "top 80%",
+        once: true,
+        onEnter: () => armarLetras(letras, letras.length),
+      });
+    },
+    { scope: titulo, dependencies: [reduced] },
+  );
 
   // Se marca al montar (no en el render) para la trampa de tiempo anti-spam.
   useEffect(() => {
@@ -107,19 +136,19 @@ export default function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-titulo"
-      className="grid min-h-svh content-start gap-16 px-6 pt-32 pb-24 md:grid-cols-2 md:gap-20 md:px-12 md:pt-40 lg:px-20"
+      className="grid flex-1 content-center gap-16 px-6 pt-28 pb-16 md:grid-cols-2 md:gap-20 md:px-12 lg:px-20"
     >
       <div>
-        <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase">Contacto</p>
-        <h2 id="contact-titulo" className="mt-6 text-6xl leading-[0.9] font-display md:text-8xl">
-          {CONTACTO.titulo}
+        <p className={ETIQUETA}>Contacto</p>
+        <h2 ref={titulo} id="contact-titulo" className="mt-6 text-6xl leading-[0.9] font-display md:text-8xl">
+          <Letras texto={CONTACTO.titulo} />
         </h2>
         <p className="mt-8 max-w-sm text-lg leading-snug text-zinc-300">{CONTACTO.texto}</p>
         <a
           href={PERSONAL.linkedin}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-6 inline-block border-b border-zinc-600 pb-0.5 text-sm transition-colors hover:border-white"
+          className="mt-6 inline-block border-b border-zinc-600 pb-0.5 text-sm transition-colors hover:border-acento"
         >
           LinkedIn ↗
         </a>
@@ -151,17 +180,13 @@ export default function Contact() {
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
-          <button
-            type="submit"
-            disabled={estado === "enviando" || estado === "enviado"}
-            className="rounded-full bg-acento px-6 py-3 text-sm font-medium text-black transition-[filter,opacity] hover:brightness-90 disabled:pointer-events-none disabled:opacity-60"
-          >
+          <Boton type="submit" disabled={estado === "enviando" || estado === "enviado"}>
             {estado === "enviando"
               ? CONTACTO.boton.enviando
               : estado === "enviado"
                 ? CONTACTO.boton.enviado
                 : CONTACTO.boton.enviar}
-          </button>
+          </Boton>
           <p role="status" className="text-sm text-red-400">
             {estado === "error" ? CONTACTO.errores.envio : ""}
           </p>

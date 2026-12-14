@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Analytics } from "@vercel/analytics/next";
 import { META } from "@/data/meta";
@@ -73,7 +72,6 @@ export default function RootLayout({
         <SmoothScroll>
           <Header />
           <main>{children}</main>
-          <Footer />
         </SmoothScroll>
         <Analytics />
       </body>
