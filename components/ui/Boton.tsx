@@ -5,7 +5,7 @@ import { Letras } from "@/components/ui/Letras";
 import { useRearmar } from "@/hooks/useRearmar";
 
 const ESTILOS = {
-  lleno: "bg-acento text-black",
+  lleno: "bg-acento text-black hover:brightness-115",
   borde: "border border-zinc-600 text-white hover:border-white hover:bg-white hover:text-black",
 };
 
@@ -25,7 +25,7 @@ type Props = {
 export function Boton({ children, estilo = "lleno", className = "", ...props }: Props) {
   const ref = useRef<HTMLElement>(null);
   useRearmar(ref);
-  const clases = `inline-flex rounded-full px-6 py-3 text-sm font-medium transition-[border-color,background-color,color,opacity] disabled:pointer-events-none disabled:opacity-60 ${ESTILOS[estilo]} ${className}`;
+  const clases = `inline-flex rounded-full px-6 py-3 text-sm font-medium transition-[border-color,background-color,color,opacity,filter] duration-150 disabled:pointer-events-none disabled:opacity-60 ${ESTILOS[estilo]} ${className}`;
   const contenido = <Letras texto={children} clase="letra-hover" />;
 
   if (props.href !== undefined) {

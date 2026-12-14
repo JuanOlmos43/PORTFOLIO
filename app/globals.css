@@ -66,9 +66,10 @@
 /* El scroll suave lo hace Lenis (components/layout/SmoothScroll.tsx). */
 
 /* Cada letra espera según su número (--i, ver components/ui/Letras) y el retraso del bloque. */
+/* Misma receta que lib/letras.ts (0,7 s, 40 ms entre letras, curva power3.out de GSAP). */
 .letra-inicio {
-  animation: armar-letra 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--retraso, 0ms) + var(--i) * 45ms);
+  animation: armar-letra 0.7s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+  animation-delay: calc(var(--retraso, 0ms) + var(--i) * 40ms);
 }
 
 @media (prefers-reduced-motion: reduce) {

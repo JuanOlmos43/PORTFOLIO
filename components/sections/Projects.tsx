@@ -8,6 +8,7 @@ import { useGSAP } from "@gsap/react";
 import { useLenis } from "lenis/react";
 import { PROJECTS, type Project } from "@/data/projects";
 import { Letras } from "@/components/ui/Letras";
+import { armarLetras } from "@/lib/letras";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ETIQUETA } from "@/lib/estilos";
 import { ATRIBUTO_PARTICULAS, EVENTO_PROYECTO, PAUSA_CAMBIO_PROYECTO } from "@/lib/coreografia";
@@ -79,11 +80,8 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
 
 /* Entrada del texto de un proyecto: el nombre con desenfoque letra por letra, el resto sube suave. */
 function entrarTexto(panel: Element) {
-  gsap.fromTo(
-    panel.querySelectorAll(".letra"),
-    { opacity: 0, filter: "blur(12px)", yPercent: 30 },
-    { opacity: 1, filter: "blur(0px)", yPercent: 0, duration: 0.7, stagger: 0.025, ease: "power3.out" },
-  );
+  const letras = panel.querySelectorAll(".letra");
+  armarLetras(letras, letras.length);
   gsap.fromTo(
     panel.querySelectorAll(".extra"),
     { opacity: 0, y: 14 },
@@ -112,7 +110,7 @@ function Texto({ project, i }: { project: Project; i: number }) {
       <p className="extra font-mono text-xs tracking-wider text-zinc-500 uppercase">
         {numero(i)} — {project.role}
       </p>
-      <h3 className="mt-4 text-5xl leading-[0.95] font-display md:text-7xl">
+      <h3 className="mt-4 text-5xl leading-[0.95] font-display md:text-6xl">
         <Letras texto={project.title} />
       </h3>
       <p className="extra mt-5 max-w-md leading-relaxed text-zinc-300">{project.description}</p>
