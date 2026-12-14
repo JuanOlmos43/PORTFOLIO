@@ -1,26 +1,24 @@
 import { STACK } from "@/data/stack";
+import { ETIQUETA } from "@/lib/estilos";
 
-/* Stack: franja compacta, solo texto. Una fila por grupo, con el mismo estilo que Formación. */
+/* Stack: franja compacta, solo texto. Una fila por grupo, con el mismo estilo que Formación (al lado). */
 export default function Stack() {
   return (
-    <section id="stack" aria-labelledby="stack-titulo" className="px-6 pt-32 md:px-12 lg:px-20">
-      <h2 id="stack-titulo" className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
+    <section id="stack" aria-labelledby="stack-titulo" className="px-6 pt-20 md:px-0 md:pt-0">
+      <h2 id="stack-titulo" className={ETIQUETA}>
         Stack
       </h2>
-      <dl className="mt-10 border-b border-zinc-800">
+      <dl className="mt-6">
         {STACK.map((fila) => (
-          <div
-            key={fila.grupo}
-            className="grid gap-2 border-t border-zinc-800 py-6 md:grid-cols-[14rem_minmax(0,1fr)] md:items-baseline md:gap-8"
-          >
-            <dt className="font-mono text-xs tracking-wider text-zinc-400 uppercase">{fila.grupo}</dt>
+          <div key={fila.grupo} className="grid gap-1 border-t border-zinc-800 py-4">
+            <dt className="font-mono text-xs tracking-wider text-zinc-300 uppercase">{fila.grupo}</dt>
             <dd>
-              <ul className="flex flex-wrap text-lg text-zinc-200 md:text-xl">
+              <ul className="flex flex-wrap text-lg text-white md:text-xl">
                 {fila.items.map((item, i) => (
                   <li key={item} className="whitespace-nowrap">
                     {item}
                     {i < fila.items.length - 1 && (
-                      <span aria-hidden="true" className="px-2 text-zinc-600">
+                      <span aria-hidden="true" className="px-2 text-zinc-500">
                         ·
                       </span>
                     )}
