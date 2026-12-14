@@ -1,4 +1,5 @@
 import { NombreBarra } from "@/components/layout/NombreBarra";
+import { BarraAlBajar } from "@/components/layout/BarraAlBajar";
 import { EnlaceMenu } from "@/components/ui/EnlaceMenu";
 import { PERSONAL } from "@/data/personal";
 
@@ -8,11 +9,12 @@ const LINKS = [
   { href: "#contact", label: "Contacto" },
 ];
 
-/* Barra superior mínima. mix-blend-difference: se lee sobre fondo negro y sobre imágenes claras. */
+/* Barra superior mínima, con un degradé negro para que no se monte sobre el contenido; se esconde al bajar. */
 export function Header() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-5 text-sm text-white mix-blend-difference md:px-12 lg:px-20">
+    <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between bg-linear-to-b from-black via-black/75 to-transparent px-6 pt-5 pb-10 text-sm text-white transition-transform duration-500 ease-out data-oculta:-translate-y-full md:px-12 lg:px-20">
       <NombreBarra />
+      <BarraAlBajar />
       <nav aria-label="Secciones" className="flex items-center gap-6">
         {LINKS.map((link) => (
           <EnlaceMenu
