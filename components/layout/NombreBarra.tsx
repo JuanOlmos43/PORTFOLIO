@@ -31,7 +31,7 @@ export function NombreBarra() {
       ref={ref}
       href="#hero"
       data-oculto=""
-      className="font-medium tracking-tight transition-opacity duration-500 focus-visible:opacity-100 data-oculto:pointer-events-none data-oculto:opacity-0"
+      className="text-xl leading-none font-display whitespace-nowrap transition-opacity duration-500 focus-visible:opacity-100 md:text-[22px] data-oculto:pointer-events-none data-oculto:opacity-0"
     >
       {PERSONAL.name}
     </a>

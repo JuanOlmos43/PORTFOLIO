@@ -11,7 +11,7 @@ import { Letras } from "@/components/ui/Letras";
 import { armarLetras, desarmarLetras } from "@/lib/letras";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ETIQUETA } from "@/lib/estilos";
-import { ATRIBUTO_PARTICULAS, EVENTO_CAPTURA, EVENTO_PROYECTO, PAUSA_CAMBIO_PROYECTO } from "@/lib/coreografia";
+import { ATRIBUTO_PARTICULAS, EVENTO_CAPTURA, EVENTO_PROYECTO, MEDIA_CELULAR, PAUSA_CAMBIO_PROYECTO } from "@/lib/coreografia";
 import { Recorrido } from "@/components/sections/Recorrido";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -28,8 +28,11 @@ const CANTIDAD = PROJECTS.map((p) => Math.max(1, p.images?.length ?? 1)); // cap
 const INICIO = CANTIDAD.map((_, k) => CANTIDAD.slice(0, k).reduce((a, n) => a + n, 0)); // lugar de su primera captura
 const ULTIMA = T - 1; // última captura (y última parada)
 const PANTALLAS_POR_PASO = 0.6; // de scroll entre una parada y la siguiente
+const PANTALLAS_POR_PASO_CELULAR = 0.35; // con el dedo no hay saltos: más corto, para no cansar
 const TRAMO = 0.97; // parte de la sección que ocupan las paradas; el resto es el tramito final
-const PANTALLAS_TOTALES = (ULTIMA * PANTALLAS_POR_PASO) / TRAMO;
+/* Largo de la sección fija, en pantallas. */
+const pantallasTotales = () =>
+  (ULTIMA * (window.matchMedia(MEDIA_CELULAR).matches ? PANTALLAS_POR_PASO_CELULAR : PANTALLAS_POR_PASO)) / TRAMO;
 const SEGUNDOS_PASO = 0.6; // lo que tarda el salto entre capturas
 const SEGUNDOS_CAMBIO = 1.3; // lo que tarda si el salto cambia de proyecto (partículas incluidas)
 const ESPERA_GESTO = 90; // ms sin ruedita para considerar que empezó otro gesto (trackpad con inercia)
@@ -218,7 +221,7 @@ export default function Projects() {
         trigger: seccion.current,
         pin: true,
         start: "top top",
-        end: () => `+=${window.innerHeight * PANTALLAS_TOTALES}`,
+        end: () => `+=${window.innerHeight * pantallasTotales()}`,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const x = enPasos(self.progress);
