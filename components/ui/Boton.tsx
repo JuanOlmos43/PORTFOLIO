@@ -6,7 +6,7 @@ import { useRearmar } from "@/hooks/useRearmar";
 
 const ESTILOS = {
   lleno: "bg-acento text-black hover:brightness-115",
-  borde: "border border-zinc-600 text-white hover:border-white hover:bg-white hover:text-black",
+  borde: "border border-zinc-600 bg-black text-white hover:border-white hover:bg-white hover:text-black",
 };
 
 type Props = {
