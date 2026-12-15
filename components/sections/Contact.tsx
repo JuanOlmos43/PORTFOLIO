@@ -9,7 +9,7 @@ import { PERSONAL } from "@/data/personal";
 import { Boton } from "@/components/ui/Boton";
 import { Letras } from "@/components/ui/Letras";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { armarLetras } from "@/lib/letras";
+import { armarLetras, desarmarLetras } from "@/lib/letras";
 import { ETIQUETA } from "@/lib/estilos";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -63,23 +63,37 @@ export default function Contact() {
   const [trampa, setTrampa] = useState("");
   const cargado = useRef(0);
   const titulo = useRef<HTMLHeadingElement>(null);
+  const bloque = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
-  // "Hablemos" se arma letra por letra al llegar, como el nombre del inicio. Si el JavaScript no
-  // carga, se ve entero desde el principio.
+  // "Hablemos" se arma letra por letra cada vez que se llega a Contacto y se desarma al subir, así vuelve a
+  // armarse en la próxima bajada. Si el JavaScript no carga, se ve entero desde el principio.
   useGSAP(
     () => {
       if (reduced) return;
       const letras = gsap.utils.toArray<HTMLElement>(".letra", titulo.current);
+      // El texto de abajo y el enlace entran como los textos secundarios de Proyectos: suben desde abajo.
+      const extras = gsap.utils.toArray<HTMLElement>(".extra", bloque.current);
       gsap.set(letras, { opacity: 0 });
+      gsap.set(extras, { opacity: 0, y: 14 });
       ScrollTrigger.create({
         trigger: titulo.current,
         start: "top 80%",
-        once: true,
-        onEnter: () => armarLetras(letras, letras.length),
+        onEnter: () => {
+          gsap.killTweensOf(letras);
+          gsap.killTweensOf(extras);
+          armarLetras(letras, letras.length);
+          gsap.to(extras, { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, delay: 0.15, ease: "power2.out" });
+        },
+        onLeaveBack: () => {
+          gsap.killTweensOf(letras);
+          desarmarLetras(letras, letras.length);
+          gsap.killTweensOf(extras);
+          gsap.to(extras, { opacity: 0, y: -10, duration: 0.4, ease: "power2.in" });
+        },
       });
     },
-    { scope: titulo, dependencies: [reduced] },
+    { scope: bloque, dependencies: [reduced] },
   );
 
   // Se marca al montar (no en el render) para la trampa de tiempo anti-spam.
@@ -138,17 +152,17 @@ export default function Contact() {
       aria-labelledby="contact-titulo"
       className="grid flex-1 content-center gap-16 px-6 pt-28 pb-16 md:grid-cols-2 md:gap-20 md:px-12 lg:px-20"
     >
-      <div>
+      <div ref={bloque}>
         <p className={ETIQUETA}>Contacto</p>
         <h2 ref={titulo} id="contact-titulo" className="mt-6 text-6xl leading-[0.9] font-display md:text-8xl">
           <Letras texto={CONTACTO.titulo} />
         </h2>
-        <p className="mt-8 max-w-sm text-lg leading-snug text-zinc-300">{CONTACTO.texto}</p>
+        <p className="extra mt-8 max-w-sm text-lg leading-snug text-zinc-300">{CONTACTO.texto}</p>
         <a
           href={PERSONAL.linkedin}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-6 inline-block border-b border-zinc-600 pb-0.5 text-sm transition-colors hover:border-acento"
+          className="extra mt-6 inline-block border-b border-zinc-600 pb-0.5 text-sm transition-colors hover:border-acento"
         >
           LinkedIn ↗
         </a>
