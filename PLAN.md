@@ -40,8 +40,8 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
 ## Guion del sitio (borrador, se ajusta después del prototipo)
 
 1. **Inicio:** partículas que forman la cara (es la entrada: no hay loader aparte). Nombre, "Analista de
-   Sistemas | Analista Funcional | Desarrollo web", "Entiendo cómo trabaja un negocio y lo convierto en
-   un sistema que lo ordena.", botones *Ver proyectos* y *Hablemos*.
+   Sistemas | Analista Funcional | Desarrollo web", "Entiendo cómo trabaja un negocio y armo el
+   sistema que lo ordena.", botones *Ver proyectos* y *Hablemos*.
 2. **Sobre mí:** frase larga que se ilumina palabra por palabra al bajar.
 3. **Cómo trabajo:** relevamiento → especificación → desarrollo por etapas → validación (las partículas
    arman el diagrama: un hilo con un nudo por paso).
@@ -154,6 +154,9 @@ Decidido en la etapa 6 (resto de las secciones):
 - **Revisión de diseño** (al cerrar la etapa 6, una propia y otra de otra IA sin contexto): de ahí salieron
   los arreglos y decisiones de arriba. Se probó subir la frase de Sobre mí para que la ola no la roce y
   se descartó (casi no cambia); se mantiene la entrada actual del inicio (botones a los 1,4 s).
+- **Etapa 8:** el nombre de la barra va en la serif del inicio (22 px; 20 en celular). Texto corrido en 16 y 20 px, en blanco,
+  `zinc-300` o `zinc-400`. En celular, la cara termina donde empieza el texto y Proyectos avanza una captura cada
+  0,35 pantallas (0,6 en escritorio).
 - **Dependencias:** se sacaron Framer Motion, `lucide-react` y `react-icons`. Toda la animación es GSAP
   (con Lenis y Three.js).
 

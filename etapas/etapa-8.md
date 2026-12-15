@@ -43,10 +43,11 @@ Hecho:
   `revertOnUpdate: true`.
 - **Accesibilidad:** foco naranja, `alt` en las 14 capturas, la barra vuelve si el foco entra en ella, el formulario lleva
   el foco al primer error. Textos en blanco, `zinc-300` y `zinc-400`; texto corrido en 16 y 20 px.
+- **Aprobado por Juan y aplicado:** textos de `data/`, nombre de la barra en serif y Proyectos más corto en celular
+  (de unas 8 pantallas a menos de 5).
 
 Falta, decide Juan:
 
 - **Capturas con datos a cubrir** antes de subir la rama (Confidencialidad en `AGENTS.md`): óptica 2 y 3, y recibos 2.
   Como ya están en commits locales, hay que limpiar también la historia: el repo es público.
-- Textos de `data/`, nombre de la barra en serif y largo de Proyectos en celular.
 - Probar la rueda con mouse y trackpad reales, y el sitio en un teléfono real.
