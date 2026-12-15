@@ -1,6 +1,6 @@
 /*
   Textos de los metadatos (pestaña del navegador, Google y la vista previa al compartir en LinkedIn).
-  La imagen de Open Graph, el dominio y el sitemap van en la etapa 9.
+  La dirección del sitio sale de lib/sitio.ts.
 */
 export const META = {
   title: "Juan Emanuel Olmos — Analista de Sistemas",

@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Analytics } from "@vercel/analytics/next";
 import { META } from "@/data/meta";
+import { URL_SITIO } from "@/lib/sitio";
 
 /* ──────────────────────────────────────────────
    Fonts
@@ -31,12 +32,8 @@ const instrumentSerif = Instrument_Serif({
    Metadata
    ────────────────────────────────────────────── */
 
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(URL_SITIO),
   title: {
     default: META.title,
     template: "%s | Juan Emanuel Olmos",
@@ -44,7 +41,10 @@ export const metadata: Metadata = {
   description: META.description,
   keywords: [...META.keywords],
   authors: [{ name: "Juan Emanuel Olmos" }],
+  alternates: { canonical: "/" },
   openGraph: {
+    url: "/",
+    siteName: "Juan Emanuel Olmos",
     title: META.title,
     description: META.description,
     type: "website",
