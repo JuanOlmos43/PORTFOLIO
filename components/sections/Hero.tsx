@@ -14,8 +14,12 @@ export default function Hero() {
       aria-label="Inicio"
       className="relative flex min-h-svh flex-col justify-end px-6 pb-14 md:justify-center md:px-12 md:pb-0 lg:px-20"
     >
-      {/* En celular la cara queda arriba y el texto abajo: un degradé ayuda a leerlo. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black via-black/80 to-transparent md:hidden" />
+      {/*
+        En celular la cara queda arriba y el texto abajo: un degradé ayuda a leerlo. Se desvanece por los dos lados:
+        sigue 8rem más abajo del inicio (hasta donde empieza el texto de Sobre mí), para que al bajar las partículas
+        pasen por detrás sin un corte. Es negro pleno recién a la altura de los botones (11,5rem).
+      */}
+      <div className="pointer-events-none absolute inset-x-0 -bottom-32 h-[calc(66%+8rem)] bg-[linear-gradient(to_top,transparent,rgb(0_0_0/0.12)_2.5rem,rgb(0_0_0/0.4)_5.5rem,rgb(0_0_0/0.75)_8.5rem,#000_11.5rem,rgb(0_0_0/0.8)_60%,transparent)] md:hidden" />
 
       {/* data-texto-inicio: en celular, la cara de partículas termina donde empieza este bloque. */}
       <div data-texto-inicio className="relative max-w-2xl">
