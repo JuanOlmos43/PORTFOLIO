@@ -33,12 +33,12 @@ Hecho, en local:
 - `og:image` (`app/opengraph-image.png`, 1200×630): el inicio real con la cara en partículas, sin botones ni barra.
 - Favicon: la "J" en la serif del inicio con un punto naranja (`app/favicon.ico` y `app/apple-icon.png`). Se descartaron
   "JO" (muy finita en chico) y la cara (a 16 px no se distingue).
+- Título: "Juan Olmos | Analista de Sistemas".
 - `public/profile.webp` borrado (no se usaba) y README al día.
 
 Falta, en este orden:
 
-1. **Título de la página:** elegir uno más corto.
-2. **Dominio:** sin pagar. Un nombre más claro en `vercel.app` (Settings → Domains), con el viejo redirigido al nuevo.
-3. **CV:** lo sube Juan al final, con el link nuevo del portfolio, el LinkedIn actual y las erratas corregidas.
-4. **Prueba real** en un teléfono, con mouse y trackpad, y un mensaje por el formulario.
-5. **Publicación**, cuando Juan lo pida.
+1. **Dominio:** sin pagar. Un nombre más claro en `vercel.app` (Settings → Domains), con el viejo redirigido al nuevo.
+2. **CV:** lo sube Juan al final, con el link nuevo del portfolio, el LinkedIn actual y las erratas corregidas.
+3. **Prueba real** en un teléfono, con mouse y trackpad, y un mensaje por el formulario.
+4. **Publicación**, cuando Juan lo pida.
