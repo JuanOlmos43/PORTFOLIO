@@ -30,3 +30,16 @@ El repo es público y `feat/rediseno` todavía no se subió.
 
 Igual que antes: mostrar antes de aplicar, commits chicos, `lint`, `tsc` y `build` sin errores. Push y publicación, solo
 cuando Juan lo pida.
+
+## Estado (15/12)
+
+Hecho, en local:
+
+- Canonical, `og:url`, robots y sitemap. La dirección sale de `lib/sitio.ts`, que usa el dominio de producción de Vercel.
+- `public/profile.webp` borrado (no se usaba) y README al día.
+- Historial: las capturas de la óptica y de recibos entraron en un solo commit (`c67f934`), así que alcanza con reescribir
+  desde ahí.
+- `recibo.webp` de `master`: teléfono, dirección y CUIT están tapados, también en las versiones viejas. Se ven la marca
+  y la localidad de la inmobiliaria.
+
+Falta: aprobar la `og:image`, capturas, historial, CV, dominio, prueba en equipos reales y publicación.
