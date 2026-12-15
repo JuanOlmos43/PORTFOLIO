@@ -9,11 +9,12 @@ export interface Project {
   /* Sin imagen se muestra un relleno neutro (todavía no hay capturas con datos inventados). */
   image?: string;
   images?: string[];
+  /* Qué muestra cada captura, para lectores de pantalla (mismo orden que images). Sin nombrar a ningún comercio. */
+  alts?: string[];
   /* Cómo entran las capturas en el recuadro 2:1: "cover" lo llena (recorta lo que sobra abajo), "contain" las deja
      enteras con barras negras a los costados. Por defecto, "cover". */
   ajuste?: "cover" | "contain";
   link?: { label: string; href: string };
-  /* Texto en lugar del link cuando todavía no existe la página. */
 }
 
 const capturas = (carpeta: string, cantidad: number) =>
@@ -30,6 +31,13 @@ export const PROJECTS: Project[] = [
     tech: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
     image: "/projects/optica/1.webp",
     images: capturas("optica", 5),
+    alts: [
+      "Inventario: lista de anteojos con foto, marca, modelo, color, stock y precio",
+      "Foto ampliada de un anteojo con su stock, costo y precio",
+      "Formulario para agregar un anteojo al inventario",
+      "Proveedores con las marcas y la cantidad de anteojos de cada uno",
+      "Lista de marcas con su proveedor y su cantidad de anteojos",
+    ],
   },
   {
     title: "Gestión inmobiliaria",
@@ -40,6 +48,15 @@ export const PROJECTS: Project[] = [
     tech: ["Next.js", "NestJS", "PostgreSQL", "Prisma"],
     image: "/projects/inmobiliaria/1.webp",
     images: capturas("inmobiliaria", 7),
+    alts: [
+      "Inicio del sitio, con buscador y propiedades destacadas",
+      "Listado de propiedades con filtros",
+      "Panel del administrador: usuarios por rol",
+      "Panel del agente: propiedades en venta y en alquiler",
+      "Panel de gerencia: totales y actividad de los últimos 12 meses",
+      "Panel del propietario: sus propiedades publicadas",
+      "Panel del inquilino: sus alquileres y contratos",
+    ],
     link: { label: "Ver código", href: "https://github.com/JuanOlmos43/Inmobiliaria" },
   },
   {
@@ -51,6 +68,7 @@ export const PROJECTS: Project[] = [
     tech: ["C#"],
     image: "/projects/recibos/1.webp",
     images: capturas("recibos", 2),
+    alts: ["Formulario para cargar el alquiler y los servicios del mes", "Recibo generado, con el detalle y el total"],
     // Son documentos (recibos): recortarlos corta texto, así que se ven enteros aunque queden barras a los costados.
     ajuste: "contain",
   },

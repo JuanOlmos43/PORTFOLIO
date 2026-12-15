@@ -15,15 +15,21 @@ gsap.registerPlugin(useGSAP);
 */
 export function Recorrido({
   imagenes,
+  alts,
   titulo,
   paso,
   activo,
+  cargar,
   ajuste = "cover",
 }: {
   imagenes: string[];
+  /* Qué muestra cada captura, para lectores de pantalla (mismo orden que imagenes). */
+  alts?: string[];
   titulo: string;
   paso: number;
   activo: boolean;
+  /* true = bajar todas las capturas ya (la sección está cerca). Antes, el navegador decide. */
+  cargar: boolean;
   /* "contain": cada captura entera, con barras a los costados si hace falta. */
   ajuste?: "cover" | "contain";
 }) {
@@ -53,9 +59,9 @@ export function Recorrido({
           <div key={src} className="relative h-full w-full shrink-0">
             <Image
               src={src}
-              alt={i === 0 ? `Captura de ${titulo}` : ""}
+              alt={alts?.[i] ?? `Captura ${i + 1} de ${titulo}`}
               fill
-              loading="eager"
+              loading={cargar ? "eager" : "lazy"}
               sizes="(min-width: 768px) 58vw, 100vw"
               className={ajuste === "contain" ? "object-contain" : "object-cover object-top"}
             />

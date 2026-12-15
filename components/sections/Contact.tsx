@@ -33,12 +33,12 @@ function validar(datos: Datos): Errores {
 }
 
 const ESTILO_CAMPO =
-  "w-full rounded-lg border border-zinc-700 bg-black px-4 py-3 text-white placeholder:text-zinc-600 transition-colors focus:border-acento focus:ring-1 focus:ring-acento focus:outline-none aria-[invalid=true]:border-red-400/70";
+  "w-full rounded-lg border border-zinc-500 bg-black px-4 py-3 text-white placeholder:text-zinc-400 transition-colors focus:border-acento focus:ring-1 focus:ring-acento focus:outline-none aria-[invalid=true]:border-red-400/70";
 
 function Campo({ id, campo, error, children }: { id: string; campo: Campo; error?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="block font-mono text-xs tracking-wider text-zinc-400 uppercase">
+      <label htmlFor={id} className="block w-fit bg-black pr-2 font-mono text-xs tracking-wider text-zinc-400 uppercase">
         {CONTACTO.campos[campo].etiqueta}
       </label>
       <div className="mt-2">{children}</div>
@@ -93,7 +93,7 @@ export default function Contact() {
         },
       });
     },
-    { scope: bloque, dependencies: [reduced] },
+    { scope: bloque, dependencies: [reduced], revertOnUpdate: true },
   );
 
   // Se marca al montar (no en el render) para la trampa de tiempo anti-spam.
@@ -111,6 +111,9 @@ export default function Contact() {
     const nuevos = validar(datos);
     if (Object.keys(nuevos).length > 0) {
       setErrores(nuevos);
+      // El foco va al primer campo con error: el lector de pantalla lo lee con su mensaje.
+      const primero = (Object.keys(VACIO) as Campo[]).find((campo) => nuevos[campo]);
+      if (primero) document.getElementById(`contacto-${primero}`)?.focus();
       return;
     }
 
@@ -139,6 +142,8 @@ export default function Contact() {
 
   const propsCampo = (campo: Campo) => ({
     id: `contacto-${campo}`,
+    name: campo,
+    required: true,
     value: datos[campo],
     placeholder: CONTACTO.campos[campo].placeholder,
     "aria-invalid": errores[campo] ? true : undefined,
@@ -157,12 +162,12 @@ export default function Contact() {
         <h2 ref={titulo} id="contact-titulo" className="mt-6 text-6xl leading-[0.9] font-display md:text-8xl">
           <Letras texto={CONTACTO.titulo} />
         </h2>
-        <p className="extra mt-8 max-w-sm text-lg leading-snug text-zinc-300">{CONTACTO.texto}</p>
+        <p className="extra mt-8 max-w-sm text-xl leading-snug text-pretty text-zinc-300">{CONTACTO.texto}</p>
         <a
           href={PERSONAL.linkedin}
           target="_blank"
           rel="noopener noreferrer"
-          className="extra mt-6 inline-block border-b border-zinc-600 pb-0.5 text-sm transition-colors hover:border-acento"
+          className="extra mt-6 inline-block border-b border-zinc-600 pb-0.5 transition-colors hover:border-acento"
         >
           LinkedIn ↗
         </a>
@@ -201,8 +206,9 @@ export default function Contact() {
                 ? CONTACTO.boton.enviado
                 : CONTACTO.boton.enviar}
           </Boton>
-          <p role="status" className="text-sm text-red-400">
-            {estado === "error" ? CONTACTO.errores.envio : ""}
+          {/* El botón ya dice "Mensaje enviado": acá se repite solo para lectores de pantalla. */}
+          <p role="status" className={estado === "enviado" ? "sr-only" : "text-sm text-red-400"}>
+            {estado === "error" ? CONTACTO.errores.envio : estado === "enviado" ? CONTACTO.boton.enviado : ""}
           </p>
         </div>
       </form>

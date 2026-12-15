@@ -9,7 +9,7 @@
   --color-bg: #000000;
   --color-text-primary: #ffffff;
   --color-text-secondary: #a1a1aa; /* zinc-400 */
-  --color-text-muted: #71717a; /* zinc-500 */
+  --color-text-muted: #71717a; /* zinc-500: no llega al contraste para texto, solo para bordes y detalles */
   --color-border: #52525b; /* zinc-800 */
   --color-surface: #0a0a0a;
 
@@ -52,6 +52,9 @@
     }
   }
 }
+
+/* Celulares con poco alto (la mayoría, con las barras del navegador a la vista): Proyectos se compacta. */
+@custom-variant bajo (@media (width < 48rem) and (height < 45rem));
 
 @utility font-display {
   font-family: var(--display), Georgia, serif;
@@ -119,6 +122,12 @@ body {
 
 /* Tailwind 4 deja los botones con la flecha: los que se pueden tocar muestran la mano, como los enlaces. */
 @layer base {
+  /* Foco del teclado: el mismo en todo el sitio. Los campos de Contacto tienen el suyo. */
+  :focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 4px;
+  }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;

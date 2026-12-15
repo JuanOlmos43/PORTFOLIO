@@ -41,7 +41,7 @@ export default function About() {
         },
       );
     },
-    { scope: seccion, dependencies: [reduced] },
+    { scope: seccion, dependencies: [reduced], revertOnUpdate: true },
   );
 
   return (

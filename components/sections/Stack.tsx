@@ -21,7 +21,7 @@ export default function Stack() {
                   <li key={item} className="whitespace-nowrap">
                     {item}
                     {i < fila.items.length - 1 && (
-                      <span aria-hidden="true" className="px-2 text-zinc-500">
+                      <span aria-hidden="true" className="px-2 text-zinc-400">
                         ·
                       </span>
                     )}

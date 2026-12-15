@@ -122,8 +122,6 @@ function salirTexto(panel: Element) {
   gsap.to(extras, { opacity: 0, y: -10, duration: 0.4, stagger: 0.04, ease: "power2.in" });
 }
 
-/* Título partido en letras (para el desenfoque letra por letra). Los lectores de pantalla leen el texto entero. */
-
 function Relleno() {
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-zinc-950 bg-[radial-gradient(circle,#3f3f46_1px,transparent_1.5px)] bg-size-[18px_18px]">
@@ -140,28 +138,28 @@ function Texto({ project, i }: { project: Project; i: number }) {
       data-panel={i}
       className={`panel flex flex-col [grid-area:pila] ${i === 0 ? "" : "invisible opacity-0"}`}
     >
-      <p className="extra font-mono text-xs tracking-wider text-zinc-500 uppercase">
+      <p className="extra font-mono text-xs tracking-wider text-zinc-400 uppercase">
         {numero(i)} — {project.role}
       </p>
-      <h3 className="mt-4 text-5xl leading-[0.95] font-display md:text-6xl">
+      <h3 className="mt-4 text-5xl leading-[0.95] font-display bajo:mt-2 bajo:text-4xl md:text-6xl">
         <Letras texto={project.title} />
       </h3>
-      <p className="extra mt-5 max-w-md leading-relaxed text-zinc-300">{project.description}</p>
+      <p className="extra mt-5 max-w-md leading-relaxed text-zinc-300 bajo:mt-3 bajo:leading-normal">{project.description}</p>
       {project.result && (
         <p className="extra mt-3 max-w-md font-semibold text-acento">{project.result}</p>
       )}
-      <ul className="extra mt-5 flex flex-wrap gap-2" aria-label="Tecnologías">
+      <ul className="extra mt-5 flex flex-wrap gap-2 bajo:mt-3 bajo:gap-1.5" aria-label="Tecnologías">
         {project.tech.map((t) => (
           <li
             key={t}
-            className="rounded-full border border-zinc-700 px-3 py-1 font-mono text-xs text-zinc-300"
+            className="rounded-full border border-zinc-700 px-3 py-1 font-mono text-xs text-zinc-300 bajo:px-2 bajo:py-0.5"
           >
             {t}
           </li>
         ))}
       </ul>
-      <div className="extra mt-6 text-sm">
-        {project.link ? (
+      {project.link && (
+        <div className="extra mt-6 bajo:mt-3">
           <a
             href={project.link.href}
             target="_blank"
@@ -170,8 +168,8 @@ function Texto({ project, i }: { project: Project; i: number }) {
           >
             {project.link.label} →
           </a>
-        ) : null}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -194,6 +192,24 @@ export default function Projects() {
   const [pasos, setPasos] = useState<number[]>(() => PROJECTS.map(() => 0));
   const lenis = useLenis();
   const reduced = useReducedMotion();
+  const [cerca, setCerca] = useState(false);
+
+  // Las capturas se bajan recién cuando falta poco para llegar (pantalla y media), todas juntas: así no compiten
+  // con el inicio y ya están cuando se pasan.
+  useEffect(() => {
+    const el = seccion.current;
+    if (!el) return;
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        if (!entrada.isIntersecting) return;
+        setCerca(true);
+        observador.disconnect();
+      },
+      { rootMargin: "150% 0px" },
+    );
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
 
   // Fija la sección y traduce el avance del scroll en proyecto activo, pasos de captura y barras.
   useGSAP(
@@ -276,7 +292,7 @@ export default function Projects() {
         llegada.current = true;
       };
     },
-    { scope: seccion, dependencies: [reduced] },
+    { scope: seccion, dependencies: [reduced], revertOnUpdate: true },
   );
 
   /*
@@ -320,7 +336,7 @@ export default function Projects() {
       });
       return () => st.kill();
     },
-    { scope: seccion, dependencies: [reduced] },
+    { scope: seccion, dependencies: [reduced], revertOnUpdate: true },
   );
 
   // Transición entre proyectos.
@@ -381,7 +397,7 @@ export default function Projects() {
     const st = trigger.current;
     if (!st) return;
     const destino = st.start + paradaDe(INICIO[i]) * (st.end - st.start);
-    if (lenis) lenis.scrollTo(destino, { duration: 1.2 });
+    if (lenis) lenis.scrollTo(destino, reduced ? { immediate: true } : { duration: 1.2 });
     else window.scrollTo({ top: destino });
   }
 
@@ -418,20 +434,20 @@ export default function Projects() {
       const segundos = proyectoDe(siguiente) !== proyectoDe(actual) ? SEGUNDOS_CAMBIO : SEGUNDOS_PASO;
       libreDesde = ahora + segundos * 1000;
       const y = st.start + paradaDe(siguiente) * largo;
-      if (lenis) lenis.scrollTo(y, { duration: segundos, force: true });
+      if (lenis) lenis.scrollTo(y, reduced ? { immediate: true, force: true } : { duration: segundos, force: true });
       else window.scrollTo({ top: y });
     }
     // En captura y antes que Lenis, que escucha la rueda en window.
     document.addEventListener("wheel", alRueda, { capture: true, passive: false });
     return () => document.removeEventListener("wheel", alRueda, { capture: true });
-  }, [lenis]);
+  }, [lenis, reduced]);
 
   return (
     <section
       ref={seccion}
       id="projects"
       aria-label="Proyectos"
-      className="relative flex h-svh flex-col overflow-hidden px-6 pt-20 pb-6 md:px-12 md:pt-24 md:pb-10 lg:px-20"
+      className="relative flex h-svh flex-col overflow-hidden px-6 pt-20 pb-6 bajo:pt-14 bajo:pb-3 md:px-12 md:pt-24 md:pb-10 lg:px-20"
     >
       <div className={`flex items-baseline justify-between ${ETIQUETA}`}>
         <h2>Proyectos</h2>
@@ -440,7 +456,7 @@ export default function Projects() {
         </p>
       </div>
 
-      <div className="mt-6 grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-6 md:mt-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-1 md:items-center md:gap-14">
+      <div className="mt-6 grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-6 bajo:mt-4 bajo:gap-4 md:mt-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-1 md:items-center md:gap-14">
         {/*
           Imagen (arriba en celular, a la derecha en escritorio), en 2:1, la proporción de casi todas las capturas (1,8 a 2,0); las demás se recortan abajo.
           En celular ocupa el ancho, salvo que no entre en el alto que queda: ahí se achica entera.
@@ -457,7 +473,15 @@ export default function Projects() {
             >
               <div className="absolute inset-0">
                 {project.images && project.images.length > 1 ? (
-                  <Recorrido imagenes={project.images} titulo={project.title} paso={pasos[i]} activo={activo === i} ajuste={project.ajuste} />
+                  <Recorrido
+                    imagenes={project.images}
+                    alts={project.alts}
+                    titulo={project.title}
+                    paso={pasos[i]}
+                    activo={activo === i}
+                    cargar={cerca}
+                    ajuste={project.ajuste}
+                  />
                 ) : project.image ? (
                   <Image
                     src={project.image}
@@ -485,7 +509,7 @@ export default function Projects() {
       {/* Pestañas con barra de progreso */}
       <div
         ref={pestanas}
-        className="mt-6 grid gap-4 md:mt-10"
+        className="mt-6 grid gap-4 bajo:mt-3 md:mt-10"
         style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))` }}
       >
         {PROJECTS.map((project, i) => (
@@ -493,7 +517,6 @@ export default function Projects() {
             key={project.title}
             type="button"
             onClick={() => irA(i)}
-            aria-label={`Ir al proyecto ${numero(i)}: ${project.title}`}
             aria-current={activo === i ? "true" : undefined}
             className="group py-2 text-left md:py-0"
           >
@@ -502,16 +525,20 @@ export default function Projects() {
                 ref={(el) => {
                   barras.current[i] = el;
                 }}
-                className="absolute inset-0 origin-left scale-x-0 bg-acento"
+                // Con transform y no con scale-x-0: en Tailwind 4 esa clase usa la propiedad scale, que se multiplica
+                // con el transform que pone el scroll y deja la barra siempre vacía.
+                style={{ transform: "scaleX(0)" }}
+                className="absolute inset-0 origin-left bg-acento"
               />
             </span>
             <span
               className={`mt-3 flex gap-3 font-mono text-xs tracking-wider uppercase transition-colors ${
-                activo === i ? "text-white" : "text-zinc-500 group-hover:text-zinc-300"
+                activo === i ? "text-white" : "text-zinc-400 group-hover:text-zinc-300"
               }`}
             >
               <span>{numero(i)}</span>
               <span className="hidden truncate md:inline">{project.title}</span>
+              <span className="sr-only md:hidden">{project.title}</span>
             </span>
           </button>
         ))}

@@ -90,7 +90,7 @@ export default function Proceso() {
         pasos.forEach((paso) => paso.style.removeProperty("opacity"));
       };
     },
-    { scope: seccion, dependencies: [reduced] },
+    { scope: seccion, dependencies: [reduced], revertOnUpdate: true },
   );
 
   return (
@@ -114,11 +114,11 @@ export default function Proceso() {
                 aria-hidden="true"
                 className={`absolute top-0 left-0 block size-7 rounded-full border border-zinc-500 bg-black md:relative md:size-8 ${SIN_PARTICULAS}`}
               />
-              <p className="font-mono text-xs tracking-wider text-zinc-500 md:mt-8">
+              <p className="font-mono text-xs tracking-wider text-zinc-400 md:mt-8">
                 {String(i + 1).padStart(2, "0")}
               </p>
               <h3 className="mt-2 text-3xl leading-none font-display md:text-4xl">{paso.titulo}</h3>
-              <p className="mt-4 max-w-sm leading-relaxed text-zinc-300 md:text-[0.95rem]">{paso.texto}</p>
+              <p className="mt-4 max-w-sm leading-relaxed text-zinc-300">{paso.texto}</p>
             </li>
           ))}
         </ol>

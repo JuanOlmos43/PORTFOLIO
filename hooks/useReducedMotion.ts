@@ -10,7 +10,9 @@ function subscribe(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 
-/* true si la persona pidió "reducir movimiento" en su sistema. En el servidor, false. */
+/* true si la persona pidió "reducir movimiento" en su sistema. En el servidor y al hidratar, false:
+   recién después toma el valor real. Por eso los useGSAP que dependen de esto llevan revertOnUpdate: true (si no,
+   los efectos del primer render quedan puestos aunque se haya pedido "reducir movimiento"). */
 export function useReducedMotion() {
   return useSyncExternalStore(
     subscribe,
