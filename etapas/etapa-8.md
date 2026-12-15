@@ -25,3 +25,28 @@ Requiere la etapa 7 cerrada. Leer antes: `PLAN.md`, `AGENTS.md` y `etapas/etapa-
 
 Igual que antes: mostrar antes de aplicar, ser crítico, commits chicos y `lint`, `tsc` y `build` sin errores.
 Al cerrar, escribir `etapas/etapa-9.md`.
+
+
+## Estado (15/12, sin cerrar)
+
+Hecho:
+
+- **Peso:** de 1.275 KB a 91 KB de imágenes al cargar. Las partículas leen una versión de 384 px de cada captura, y
+  la cara ya no espera a las 14. Las capturas visibles se bajan a pantalla y media de Proyectos. Three.js va aparte
+  y con "reducir movimiento" no se baja.
+- **Lighthouse** (build local): rendimiento 95 en celular (antes 89) y 100 en escritorio; accesibilidad 96. Lo único
+  que resta en accesibilidad es el texto apagado de Sobre mí, que se ilumina al bajar: es a propósito.
+- **Celular:** la cara termina donde empieza el texto, en cualquier alto (`data-texto-inicio`). En pantallas bajas
+  Proyectos se compacta (variante `bajo` en `globals.css`): antes la imagen quedaba en 124 px de ancho a 375×667.
+- **Barras de Proyectos:** no se llenaban (`scale-x-0` de Tailwind 4 anulaba el `transform`). Corregido.
+- **"Reducir movimiento":** Sobre mí y Cómo trabajo quedaban apagados. Los `useGSAP` que dependen de `reduced` llevan
+  `revertOnUpdate: true`.
+- **Accesibilidad:** foco naranja, `alt` en las 14 capturas, la barra vuelve si el foco entra en ella, el formulario lleva
+  el foco al primer error. Textos en blanco, `zinc-300` y `zinc-400`; texto corrido en 16 y 20 px.
+
+Falta, decide Juan:
+
+- **Capturas con datos a cubrir** antes de subir la rama (Confidencialidad en `AGENTS.md`): óptica 2 y 3, y recibos 2.
+  Como ya están en commits locales, hay que limpiar también la historia: el repo es público.
+- Textos de `data/`, nombre de la barra en serif y largo de Proyectos en celular.
+- Probar la rueda con mouse y trackpad reales, y el sitio en un teléfono real.
