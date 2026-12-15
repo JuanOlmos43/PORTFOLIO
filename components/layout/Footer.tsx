@@ -13,7 +13,7 @@ const LINKS = [
 */
 export function Footer() {
   return (
-    <footer className="relative flex flex-col gap-4 border-t border-zinc-800 bg-linear-to-t from-black via-black/85 to-black/40 px-6 py-8 font-mono text-xs tracking-wider text-zinc-500 md:flex-row md:items-center md:justify-between md:px-12 lg:px-20">
+    <footer className="relative flex flex-col gap-4 border-t border-zinc-800 bg-linear-to-t from-black via-black/85 to-black/40 px-6 py-8 font-mono text-xs tracking-wider text-zinc-400 md:flex-row md:items-center md:justify-between md:px-12 lg:px-20">
       <div className="flex flex-col gap-1 md:flex-row md:gap-6">
         <p>
           © {new Date().getFullYear()} {PERSONAL.name}
@@ -27,7 +27,7 @@ export function Footer() {
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-zinc-300 transition-colors hover:text-white"
+            className="-my-2 py-2 text-zinc-300 transition-colors hover:text-white"
           >
             {link.label}
           </a>
