@@ -66,6 +66,7 @@ const PUNTOS_MIN = 6500;
 const PUNTOS_MAX = 18000;
 
 // Retrato
+const MARGEN_CARA_CELULAR = 28; // px libres arriba de la foto en celular (la barra va encima)
 const ESCALA_RETRATO = 0.8; // tamaño de la foto en escritorio (1 = toda la altura); el pecho llega al borde de abajo
 const EXTENSION_PECHO = 0.25; // pecho agregado debajo de la foto, en proporción a su alto
 const MARGEN_HOMBROS = 0.18; // cuánto pueden salir los hombros y brazos de cada costado de la foto
@@ -592,6 +593,8 @@ export interface RetratoParticulas {
   setImagen(valor: number): void;
   /* Deshace la imagen actual y arma la captura i (lugar en CAPTURAS). */
   cambiarProyecto(i: number): void;
+  /* Suma la captura i cuando termina de bajar (hasta entonces, sus puntos no se ven). */
+  cargarCaptura(i: number, img: HTMLImageElement, ajuste: AjusteImagen): void;
   /* Cambia en silencio la captura que arman las partículas (sin animación): para cuando están disueltas. */
   fijarImagen(i: number): void;
   setActivo(activo: boolean): void;
@@ -601,10 +604,12 @@ export interface RetratoParticulas {
 export function crearRetratoParticulas(
   contenedor: HTMLElement,
   imagen: HTMLImageElement,
-  /* Capturas de los proyectos, todas, en el orden de CAPTURAS (null si no cargó), y el recuadro donde se muestran. Opcionales. */
-  proyecto?: { imagenes: ({ img: HTMLImageElement; ajuste: AjusteImagen } | null)[]; recuadro: HTMLElement },
+  /* Cuántas capturas de proyectos hay (llegan después, con cargarCaptura) y el recuadro donde se muestran. Opcional. */
+  proyecto?: { cantidad: number; recuadro: HTMLElement },
   /* Los cuatro nudos del hilo de "Cómo trabajo" (elementos de la página). Opcionales. */
   nudos: HTMLElement[] = [],
+  /* Texto del inicio: en celular, la cara termina donde empieza. Opcional. */
+  textoInicio: HTMLElement | null = null,
 ): RetratoParticulas {
   // Si no hay WebGL, esto tira una excepción: el componente muestra la foto.
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
@@ -678,15 +683,10 @@ export function crearRetratoParticulas(
   geometry.setAttribute("aEnGrilla", new THREE.BufferAttribute(enGrilla, 1));
   geometry.setAttribute("aHilo", new THREE.BufferAttribute(hilo, 3));
 
-  // Imágenes de los proyectos, con la proporción que tiene el recuadro al cargar. Cada una reparte los
-  // puntos en otro orden: al cambiar, cada punto viaja a otro lugar.
+  // Imágenes de los proyectos: empiezan vacías y se completan a medida que bajan (cargarCaptura), para que la
+  // cara no las espere.
   const vacia = { posiciones: new Float32Array(cantidad * 2), brillo: new Float32Array(cantidad).fill(-1) };
-  const imagenes = (proyecto?.imagenes ?? []).map((captura) => {
-    if (!captura || !proyecto) return vacia;
-    const r = proyecto.recuadro.getBoundingClientRect();
-    const aspecto = r.width > 0 && r.height > 0 ? r.width / r.height : 2;
-    return muestrearImagen(captura.img, cantidad, aspecto, captura.ajuste, azar);
-  });
+  const imagenes = Array.from({ length: proyecto?.cantidad ?? 0 }, () => vacia);
   const crearAtributo = (datos: Float32Array, tam: number) => {
     const a = new THREE.BufferAttribute(new Float32Array(datos), tam);
     a.setUsage(THREE.DynamicDrawUsage);
@@ -776,11 +776,12 @@ export function crearRetratoParticulas(
       uniforms.uFaceCenter.value.set(w * 0.2, -h / 2 + lado * (0.5 + EXTENSION_PECHO));
       radioMouse = RADIO_MOUSE;
     } else {
-      // Foto + pecho agregado ocupan el mismo alto que antes: el pecho no llega al texto.
-      const espacio = Math.min(w * 1.15, h * 0.62);
+      // Foto + pecho agregado terminan donde empieza el texto, sea cual sea el alto de la pantalla.
+      const finCara = textoInicio ? textoInicio.offsetTop : h * 0.55;
+      const espacio = Math.min(w * 1.15, h * 0.62, finCara - MARGEN_CARA_CELULAR);
       const lado = espacio / (1 + EXTENSION_PECHO);
       uniforms.uFaceSize.value = lado;
-      uniforms.uFaceCenter.value.set(0, h * 0.18 + espacio / 2 - lado / 2);
+      uniforms.uFaceCenter.value.set(0, h / 2 - (finCara - espacio) - lado / 2);
       radioMouse = RADIO_MOUSE_CELULAR;
     }
     const centro = uniforms.uFaceCenter.value;
@@ -793,6 +794,7 @@ export function crearRetratoParticulas(
   ajustarTamano();
   const observadorTamano = new ResizeObserver(ajustarTamano);
   observadorTamano.observe(contenedor);
+  if (textoInicio) observadorTamano.observe(textoInicio); // si cambia de alto (tipografía, ancho), la cara se reubica
 
   // Mouse: posición actual y velocidad (suavizada). Al salir, la fuerza se apaga en el último lugar.
   let mouse: { x: number; y: number } | null = null;
@@ -1021,6 +1023,16 @@ export function crearRetratoParticulas(
       proyectoB = i;
       uniforms.uCambio.value = 0;
       inicioCambio = tiempo;
+    },
+    cargarCaptura(i, img, ajuste) {
+      if (!proyecto || i < 0 || i >= imagenes.length) return;
+      // Con la proporción que tiene el recuadro en ese momento. Cada captura reparte los puntos en otro orden:
+      // al cambiar, cada punto viaja a otro lugar.
+      const r = proyecto.recuadro.getBoundingClientRect();
+      const aspecto = r.width > 0 && r.height > 0 ? r.width / r.height : 2;
+      imagenes[i] = muestrearImagen(img, cantidad, aspecto, ajuste, mulberry32(100 + i));
+      if (i === proyectoA) cargar(imagenA, brilloA, i);
+      if (i === proyectoB) cargar(imagenB, brilloB, i);
     },
     fijarImagen(i) {
       if (!proyecto || i < 0 || i >= imagenes.length) return;

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { getImageProps } from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { crearRetratoParticulas } from "@/lib/particulas";
+import type { RetratoParticulas } from "@/lib/particulas";
 import { CAPTURAS } from "@/data/projects";
 import {
   ALTURA_TRAZO_CELULAR,
@@ -19,6 +20,9 @@ import {
 gsap.registerPlugin(ScrollTrigger);
 
 const RETRATO = "/retrato.webp";
+
+/* Versión chica de una captura (384 px): las partículas leen unos 200 puntos de ancho, no hace falta la original. */
+const versionChica = (src: string) => getImageProps({ src, alt: "", width: 192, height: 96 }).props.src;
 
 function cargarImagen(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
@@ -57,28 +61,35 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
     let cancelado = false;
     let limpiar = () => {};
 
-    // Todas las capturas de todos los proyectos (en el orden de CAPTURAS): se arma la que se está viendo.
-    const capturas = CAPTURAS.map((c) =>
-      cargarImagen(c.src)
-        .then((img) => ({ img, ajuste: c.ajuste }))
-        .catch(() => null),
-    );
-    Promise.all([cargarImagen(RETRATO), Promise.all(capturas)])
-      .then(([imagen, imagenesProyectos]) => {
+    // Three.js se baja aparte: no demora la página, y con "reducir movimiento" no se baja nunca.
+    Promise.all([cargarImagen(RETRATO), import("@/lib/particulas")])
+      .then(([imagen, { crearRetratoParticulas }]) => {
         if (cancelado) return;
         const recuadro = document.querySelector<HTMLElement>("[data-destino-particulas]");
         const nudos = Array.from(document.querySelectorAll<HTMLElement>("[data-nudo]"));
-        let retrato: ReturnType<typeof crearRetratoParticulas>;
+        let retrato: RetratoParticulas;
         try {
           retrato = crearRetratoParticulas(
             lienzoEl,
             imagen,
-            recuadro ? { imagenes: imagenesProyectos, recuadro } : undefined,
+            recuadro ? { cantidad: CAPTURAS.length, recuadro } : undefined,
             nudos,
+            document.querySelector<HTMLElement>("[data-texto-inicio]"),
           );
         } catch {
           setSinWebGL(true);
           return;
+        }
+
+        // Las capturas (en el orden de CAPTURAS) llegan después de la cara, de a una.
+        if (recuadro) {
+          CAPTURAS.forEach((c, i) => {
+            cargarImagen(versionChica(c.src))
+              .then((img) => {
+                if (!cancelado) retrato.cargarCaptura(i, img, c.ajuste);
+              })
+              .catch(() => {}); // sin esa captura, las partículas no la dibujan; la imagen real se ve igual
+          });
         }
 
         // El morph avanza mientras el inicio sale de pantalla.
