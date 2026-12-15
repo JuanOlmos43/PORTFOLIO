@@ -9,10 +9,15 @@ export interface Project {
   /* Sin imagen se muestra un relleno neutro (todavía no hay capturas con datos inventados). */
   image?: string;
   images?: string[];
+  /* Cómo entran las capturas en el recuadro 2:1: "cover" lo llena (recorta lo que sobra abajo), "contain" las deja
+     enteras con barras negras a los costados. Por defecto, "cover". */
+  ajuste?: "cover" | "contain";
   link?: { label: string; href: string };
   /* Texto en lugar del link cuando todavía no existe la página. */
-  linkPending?: string;
 }
+
+const capturas = (carpeta: string, cantidad: number) =>
+  Array.from({ length: cantidad }, (_, i) => `/projects/${carpeta}/${i + 1}.webp`);
 
 export const PROJECTS: Project[] = [
   {
@@ -23,9 +28,8 @@ export const PROJECTS: Project[] = [
       "Relevé cómo trabaja una óptica y desarrollé por etapas el sistema con el que maneja su stock, sus proveedores y los lentes de contacto.",
     result: "Primer control de stock que tuvo la óptica",
     tech: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
-    // Maqueta provisoria (sin datos): las capturas con datos inventados se hacen en la etapa 7.
-    image: "/projects/inventario-maqueta.svg",
-    linkPending: "Caso de estudio · próximamente",
+    image: "/projects/optica/1.webp",
+    images: capturas("optica", 5),
   },
   {
     title: "Gestión inmobiliaria",
@@ -34,16 +38,8 @@ export const PROJECTS: Project[] = [
       "Para gestionar propiedades y contratos: relevamos los requerimientos, definimos cinco roles con su panel y modelamos la base de datos.",
     result: "Proyecto final, aprobado con 9",
     tech: ["Next.js", "NestJS", "PostgreSQL", "Prisma"],
-    image: "/projects/inmohogar-1.webp",
-    images: [
-      "/projects/inmohogar-1.webp",
-      "/projects/inmohogar-2.webp",
-      "/projects/inmohogar-3.webp",
-      "/projects/inmohogar-4.webp",
-      "/projects/inmohogar-5.webp",
-      "/projects/inmohogar-6.webp",
-      "/projects/inmohogar-7.webp",
-    ],
+    image: "/projects/inmobiliaria/1.webp",
+    images: capturas("inmobiliaria", 7),
     link: { label: "Ver código", href: "https://github.com/JuanOlmos43/Inmobiliaria" },
   },
   {
@@ -53,7 +49,21 @@ export const PROJECTS: Project[] = [
       "Aplicación de escritorio para una inmobiliaria: genera recibos personalizados en PDF. Definí los requerimientos junto con el cliente.",
     result: "Los recibos dejaron de hacerse a mano",
     tech: ["C#"],
-    image: "/projects/app-recibo.webp",
-    images: ["/projects/app-recibo.webp", "/projects/recibo.webp"],
+    image: "/projects/recibos/1.webp",
+    images: capturas("recibos", 2),
+    // Son documentos (recibos): recortarlos corta texto, así que se ven enteros aunque queden barras a los costados.
+    ajuste: "contain",
   },
 ];
+
+/*
+  Todas las capturas en una sola lista, en el orden en que se recorren. Las partículas (lib/particulas.ts) arman
+  la captura que se está viendo, así que la identifican por su lugar en esta lista.
+*/
+export const CAPTURAS = PROJECTS.flatMap((p, proyecto) =>
+  (p.images ?? (p.image ? [p.image] : [])).map((src, paso) => ({ src, proyecto, paso, ajuste: p.ajuste ?? "cover" })),
+);
+
+/* Lugar de la captura `paso` del proyecto `proyecto` en CAPTURAS (-1 si no existe). */
+export const indiceCaptura = (proyecto: number, paso: number) =>
+  CAPTURAS.findIndex((c) => c.proyecto === proyecto && c.paso === paso);

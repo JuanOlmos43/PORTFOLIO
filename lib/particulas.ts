@@ -500,11 +500,20 @@ function muestrearPuntillismo(imagen: HTMLImageElement, cantidad: number, azar: 
 
 /*
   Imagen del proyecto: una trama regular de cols × filas puntos sobre el recuadro (como la trama de
-  puntos con que aparece la imagen real), cada uno con el brillo de la imagen en ese lugar. La imagen se
-  recorta como "cover" anclada arriba a la izquierda, igual que en la página. Los puntos que sobran no
-  se usan (brillo -1).
+  puntos con que aparece la imagen real), cada uno con el brillo de la imagen en ese lugar. El encuadre es el
+  de la página: "cover" llena el recuadro y recorta lo que sobra abajo (centrada, anclada arriba); "contain" la
+  deja entera y los puntos de las barras que quedan a los costados no se usan (brillo -1). Los puntos que
+  sobran de la trama tampoco.
 */
-function muestrearImagen(imagen: HTMLImageElement, cantidad: number, aspecto: number, azar: () => number) {
+export type AjusteImagen = "cover" | "contain";
+
+function muestrearImagen(
+  imagen: HTMLImageElement,
+  cantidad: number,
+  aspecto: number,
+  ajuste: AjusteImagen,
+  azar: () => number,
+) {
   const cols = Math.max(4, Math.round(Math.sqrt(cantidad * aspecto)));
   const filas = Math.max(4, Math.floor(cantidad / cols));
   const canvas = document.createElement("canvas");
@@ -514,11 +523,30 @@ function muestrearImagen(imagen: HTMLImageElement, cantidad: number, aspecto: nu
   if (!ctx) throw new Error("Sin canvas 2D");
   const iw = imagen.naturalWidth || imagen.width;
   const ih = imagen.naturalHeight || imagen.height;
-  const sw = iw / ih > aspecto ? ih * aspecto : iw;
-  const sh = iw / ih > aspecto ? ih : iw / aspecto;
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, cols, filas);
-  ctx.drawImage(imagen, 0, 0, sw, sh, 0, 0, cols, filas);
+  // Rectángulo de la trama que ocupa la imagen (todo, salvo con "contain" si no tiene la proporción del recuadro).
+  let desde = 0;
+  let hasta = cols;
+  let arriba = 0;
+  let abajo = filas;
+  if (ajuste === "contain") {
+    const r = iw / ih;
+    if (r < aspecto) {
+      hasta = desde + Math.round(cols * (r / aspecto));
+      desde = Math.round((cols - (hasta - desde)) / 2);
+      hasta = desde + Math.round(cols * (r / aspecto));
+    } else {
+      abajo = Math.round(filas * (aspecto / r));
+      arriba = Math.round((filas - abajo) / 2);
+      abajo += arriba;
+    }
+    ctx.drawImage(imagen, 0, 0, iw, ih, desde, arriba, hasta - desde, abajo - arriba);
+  } else {
+    const sw = iw / ih > aspecto ? ih * aspecto : iw;
+    const sh = iw / ih > aspecto ? ih : iw / aspecto;
+    ctx.drawImage(imagen, (iw - sw) / 2, 0, sw, sh, 0, 0, cols, filas);
+  }
   const { data } = ctx.getImageData(0, 0, cols, filas);
 
   const lugares = cols * filas;
@@ -537,6 +565,10 @@ function muestrearImagen(imagen: HTMLImageElement, cantidad: number, aspecto: nu
     }
     const x = lugar % cols;
     const y = Math.floor(lugar / cols);
+    if (x < desde || x >= hasta || y < arriba || y >= abajo) {
+      brillo[i] = -1;
+      continue;
+    }
     posiciones[i * 2] = (x + 0.5) / cols - 0.5;
     posiciones[i * 2 + 1] = 0.5 - (y + 0.5) / filas;
     const k = lugar * 4;
@@ -558,8 +590,10 @@ export interface RetratoParticulas {
   setPolvo(valor: number): void;
   /* 0 = ola, 1 = imagen del proyecto armada (y después disuelta). */
   setImagen(valor: number): void;
-  /* Deshace la imagen actual y arma la del proyecto i. */
+  /* Deshace la imagen actual y arma la captura i (lugar en CAPTURAS). */
   cambiarProyecto(i: number): void;
+  /* Cambia en silencio la captura que arman las partículas (sin animación): para cuando están disueltas. */
+  fijarImagen(i: number): void;
   setActivo(activo: boolean): void;
   dispose(): void;
 }
@@ -567,8 +601,8 @@ export interface RetratoParticulas {
 export function crearRetratoParticulas(
   contenedor: HTMLElement,
   imagen: HTMLImageElement,
-  /* Imágenes de los proyectos (null si no tiene) y el recuadro donde se muestran. Opcionales. */
-  proyecto?: { imagenes: (HTMLImageElement | null)[]; recuadro: HTMLElement },
+  /* Capturas de los proyectos, todas, en el orden de CAPTURAS (null si no cargó), y el recuadro donde se muestran. Opcionales. */
+  proyecto?: { imagenes: ({ img: HTMLImageElement; ajuste: AjusteImagen } | null)[]; recuadro: HTMLElement },
   /* Los cuatro nudos del hilo de "Cómo trabajo" (elementos de la página). Opcionales. */
   nudos: HTMLElement[] = [],
 ): RetratoParticulas {
@@ -647,11 +681,11 @@ export function crearRetratoParticulas(
   // Imágenes de los proyectos, con la proporción que tiene el recuadro al cargar. Cada una reparte los
   // puntos en otro orden: al cambiar, cada punto viaja a otro lugar.
   const vacia = { posiciones: new Float32Array(cantidad * 2), brillo: new Float32Array(cantidad).fill(-1) };
-  const imagenes = (proyecto?.imagenes ?? []).map((img) => {
-    if (!img || !proyecto) return vacia;
+  const imagenes = (proyecto?.imagenes ?? []).map((captura) => {
+    if (!captura || !proyecto) return vacia;
     const r = proyecto.recuadro.getBoundingClientRect();
-    const aspecto = r.width > 0 && r.height > 0 ? r.width / r.height : 1.6;
-    return muestrearImagen(img, cantidad, aspecto, azar);
+    const aspecto = r.width > 0 && r.height > 0 ? r.width / r.height : 2;
+    return muestrearImagen(captura.img, cantidad, aspecto, captura.ajuste, azar);
   });
   const crearAtributo = (datos: Float32Array, tam: number) => {
     const a = new THREE.BufferAttribute(new Float32Array(datos), tam);
@@ -987,6 +1021,19 @@ export function crearRetratoParticulas(
       proyectoB = i;
       uniforms.uCambio.value = 0;
       inicioCambio = tiempo;
+    },
+    fijarImagen(i) {
+      if (!proyecto || i < 0 || i >= imagenes.length) return;
+      if (inicioCambio >= 0) {
+        // En pleno cambio: solo se corrige a dónde va.
+        if (i === proyectoB) return;
+        cargar(imagenB, brilloB, i);
+        proyectoB = i;
+        return;
+      }
+      if (i === proyectoA) return;
+      cargar(imagenA, brilloA, i);
+      proyectoA = proyectoB = i;
     },
     setActivo(valor) {
       if (valor === activo) return;

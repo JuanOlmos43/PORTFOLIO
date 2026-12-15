@@ -1,22 +1,45 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useLenis } from "lenis/react";
-import { PROJECTS, type Project } from "@/data/projects";
+import { CAPTURAS, PROJECTS, indiceCaptura, type Project } from "@/data/projects";
 import { Letras } from "@/components/ui/Letras";
-import { armarLetras } from "@/lib/letras";
+import { armarLetras, desarmarLetras } from "@/lib/letras";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ETIQUETA } from "@/lib/estilos";
-import { ATRIBUTO_PARTICULAS, EVENTO_PROYECTO, PAUSA_CAMBIO_PROYECTO } from "@/lib/coreografia";
+import { ATRIBUTO_PARTICULAS, EVENTO_CAPTURA, EVENTO_PROYECTO, PAUSA_CAMBIO_PROYECTO } from "@/lib/coreografia";
+import { Recorrido } from "@/components/sections/Recorrido";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const N = PROJECTS.length;
 const PASO_TRAMA = 6; // px entre los puntos de la trama con que aparece cada imagen (escala de partícula)
+/*
+  Reparto del scroll de la sección fija: una parada por captura (de todos los proyectos, en el orden de
+  CAPTURAS), todas a la misma distancia. La captura que se ve es la parada que se pasó último; la rueda salta
+  de una parada a la siguiente (ver más abajo). Al final queda un tramito sin captura nueva para soltar la sección.
+*/
+const T = CAPTURAS.length;
+const CANTIDAD = PROJECTS.map((p) => Math.max(1, p.images?.length ?? 1)); // capturas de cada proyecto
+const INICIO = CANTIDAD.map((_, k) => CANTIDAD.slice(0, k).reduce((a, n) => a + n, 0)); // lugar de su primera captura
+const ULTIMA = T - 1; // última captura (y última parada)
+const PANTALLAS_POR_PASO = 0.6; // de scroll entre una parada y la siguiente
+const TRAMO = 0.97; // parte de la sección que ocupan las paradas; el resto es el tramito final
+const PANTALLAS_TOTALES = (ULTIMA * PANTALLAS_POR_PASO) / TRAMO;
+const SEGUNDOS_PASO = 0.6; // lo que tarda el salto entre capturas
+const SEGUNDOS_CAMBIO = 1.3; // lo que tarda si el salto cambia de proyecto (partículas incluidas)
+const ESPERA_GESTO = 90; // ms sin ruedita para considerar que empezó otro gesto (trackpad con inercia)
+
+/* Avance (0…1) de la sección → posición en pasos (0 = primera captura). */
+const enPasos = (progreso: number) => (progreso * ULTIMA) / TRAMO;
+/* Parada que se pasó último (un poco de margen para que aterrizar en la parada cuente como llegar). */
+const paradaEn = (progreso: number) => gsap.utils.clamp(0, ULTIMA, Math.floor(enPasos(progreso) + 0.1));
+/* Avance donde está la parada i. */
+const paradaDe = (i: number) => (i * TRAMO) / ULTIMA;
 
 /* Saca la máscara de la trama (cuando termina o la corta otra transición). */
 function limpiarMascara(el: HTMLElement) {
@@ -79,14 +102,24 @@ function ocultarConTrama(el: HTMLElement) {
 const numero = (i: number) => String(i + 1).padStart(2, "0");
 
 /* Entrada del texto de un proyecto: el nombre con desenfoque letra por letra, el resto sube suave. */
-function entrarTexto(panel: Element) {
+function entrarTexto(panel: Element, retraso = 0) {
   const letras = panel.querySelectorAll(".letra");
-  armarLetras(letras, letras.length);
+  gsap.killTweensOf([...letras, ...panel.querySelectorAll(".extra")]);
+  armarLetras(letras, letras.length, retraso);
   gsap.fromTo(
     panel.querySelectorAll(".extra"),
     { opacity: 0, y: 14 },
-    { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, delay: 0.15, ease: "power2.out" },
+    { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, delay: 0.15 + retraso, ease: "power2.out" },
   );
+}
+
+/* Al revés: el título se desarma letra por letra y el resto del texto se desvanece (para cuando el proyecto sale). */
+function salirTexto(panel: Element) {
+  const letras = panel.querySelectorAll(".letra");
+  const extras = panel.querySelectorAll(".extra");
+  gsap.killTweensOf([...letras, ...extras]);
+  desarmarLetras(letras, letras.length);
+  gsap.to(extras, { opacity: 0, y: -10, duration: 0.4, stagger: 0.04, ease: "power2.in" });
 }
 
 /* Título partido en letras (para el desenfoque letra por letra). Los lectores de pantalla leen el texto entero. */
@@ -137,8 +170,6 @@ function Texto({ project, i }: { project: Project; i: number }) {
           >
             {project.link.label} →
           </a>
-        ) : project.linkPending ? (
-          <span className="text-zinc-500">{project.linkPending}</span>
         ) : null}
       </div>
     </div>
@@ -155,27 +186,40 @@ export default function Projects() {
   const trigger = useRef<ScrollTrigger | null>(null);
   const activoRef = useRef(0);
   const anterior = useRef(0);
+  const pasosRef = useRef<number[]>(PROJECTS.map(() => 0));
+  const pestanas = useRef<HTMLDivElement>(null);
   const tramaActiva = useRef<gsap.core.Timeline | null>(null); // trama en curso (se corta si cambia otra vez)
   const llegada = useRef(true); // la primera imagen ya está visible (sin partículas, desde el principio)
   const [activo, setActivo] = useState(0);
+  const [pasos, setPasos] = useState<number[]>(() => PROJECTS.map(() => 0));
   const lenis = useLenis();
   const reduced = useReducedMotion();
 
-  // Fija la sección y traduce el avance del scroll en proyecto activo + barras.
+  // Fija la sección y traduce el avance del scroll en proyecto activo, pasos de captura y barras.
   useGSAP(
     () => {
       trigger.current = ScrollTrigger.create({
         trigger: seccion.current,
         pin: true,
         start: "top top",
-        end: () => `+=${window.innerHeight * N}`,
+        end: () => `+=${window.innerHeight * PANTALLAS_TOTALES}`,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
-          const x = self.progress * N;
-          barras.current.forEach((barra, i) => {
-            if (barra) barra.style.transform = `scaleX(${gsap.utils.clamp(0, 1, x - i)})`;
+          const x = enPasos(self.progress);
+          const idx = paradaEn(self.progress);
+          let cambioPaso = false;
+          CANTIDAD.forEach((n, k) => {
+            const barra = barras.current[k];
+            if (barra) barra.style.transform = `scaleX(${n > 1 ? gsap.utils.clamp(0, 1, (x - INICIO[k]) / (n - 1)) : x >= INICIO[k] ? 1 : 0})`;
+            const paso = gsap.utils.clamp(0, n - 1, idx - INICIO[k]);
+            if (paso !== pasosRef.current[k]) {
+              pasosRef.current[k] = paso;
+              cambioPaso = true;
+            }
           });
-          const i = Math.min(N - 1, Math.floor(x));
+          if (cambioPaso) setPasos([...pasosRef.current]);
+
+          const i = CAPTURAS[idx].proyecto;
           if (i !== activoRef.current) {
             activoRef.current = i;
             setActivo(i);
@@ -237,8 +281,9 @@ export default function Projects() {
 
   /*
     Salida: cuando termina Proyectos y sube Formación, la imagen real del último proyecto se deshace en
-    puntos y las partículas (que reaparecen sobre ella) se sueltan como polvo (ver ZonaParticulas). Si se
-    vuelve a subir, la imagen se rearma. Sin partículas, la imagen queda como está.
+    puntos y las partículas (que reaparecen sobre ella) se sueltan como polvo (ver ZonaParticulas). A la par, el
+    texto del proyecto se desarma (título letra por letra, el resto se desvanece) y la barra de pestañas se va.
+    Si se vuelve a subir, todo se rearma. Sin partículas, la imagen queda como está.
   */
   useGSAP(
     () => {
@@ -246,10 +291,14 @@ export default function Projects() {
       if (reduced || !siguiente) return;
       const imagenActiva = () => seccion.current?.querySelector<HTMLElement>(`[data-imagen="${activoRef.current}"]`);
       const conParticulas = () => document.documentElement.hasAttribute(ATRIBUTO_PARTICULAS);
+      const panelActivo = () => seccion.current?.querySelector<HTMLElement>(`[data-panel="${activoRef.current}"]`);
       const st = ScrollTrigger.create({
         trigger: siguiente,
         start: "top bottom",
         onEnter: () => {
+          const panel = panelActivo();
+          if (panel) salirTexto(panel);
+          if (pestanas.current) gsap.to(pestanas.current, { autoAlpha: 0, duration: 0.4, overwrite: true });
           const img = imagenActiva();
           if (!img || !conParticulas()) return;
           tramaActiva.current?.kill();
@@ -257,6 +306,10 @@ export default function Projects() {
           tramaActiva.current = ocultarConTrama(img);
         },
         onLeaveBack: () => {
+          // Vuelve el texto, esperando a que las partículas junten la imagen (como al llegar).
+          const panel = panelActivo();
+          if (panel) entrarTexto(panel, conParticulas() ? 0.5 : 0);
+          if (pestanas.current) gsap.to(pestanas.current, { autoAlpha: 1, duration: 0.4, overwrite: true });
           const img = imagenActiva();
           if (!img || !conParticulas()) return;
           tramaActiva.current?.kill();
@@ -277,8 +330,8 @@ export default function Projects() {
       const a = activo;
       if (de === a) return;
       anterior.current = a;
-      // Avisa a las partículas (ZonaParticulas) para que deshagan la imagen y armen la siguiente.
-      window.dispatchEvent(new CustomEvent(EVENTO_PROYECTO, { detail: a }));
+      // Avisa a las partículas (ZonaParticulas) para que deshagan la imagen y armen la captura que se va a ver.
+      window.dispatchEvent(new CustomEvent(EVENTO_PROYECTO, { detail: indiceCaptura(a, pasosRef.current[a] ?? 0) }));
 
       const q = gsap.utils.selector(seccion);
       const panelIn = q(`[data-panel="${a}"]`);
@@ -327,10 +380,51 @@ export default function Projects() {
   function irA(i: number) {
     const st = trigger.current;
     if (!st) return;
-    const destino = st.start + ((i + 0.02) / N) * (st.end - st.start);
+    const destino = st.start + paradaDe(INICIO[i]) * (st.end - st.start);
     if (lenis) lenis.scrollTo(destino, { duration: 1.2 });
     else window.scrollTo({ top: destino });
   }
+
+  // Dentro del mismo proyecto las partículas están disueltas: solo anotan qué captura armarían al volver a verse.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(EVENTO_CAPTURA, { detail: indiceCaptura(activo, pasos[activo] ?? 0) }));
+  }, [activo, pasos]);
+
+  /*
+    Rueda: mientras la sección está fija, cada vuelta salta exactamente a la captura siguiente (o a la
+    anterior), sin importar cuánto gire. Durante el salto se ignora la rueda, y también la inercia de un
+    trackpad hasta que empieza otro gesto. En los bordes (antes de la primera o después de la última) no
+    interviene: la página sigue sola. El teclado, la barra de scroll y el táctil siguen igual.
+  */
+  useEffect(() => {
+    let libreDesde = 0;
+    let ultimo = { t: 0, d: 0 };
+    function alRueda(e: WheelEvent) {
+      const st = trigger.current;
+      if (!st || !st.isActive || e.ctrlKey || e.deltaY === 0) return;
+      const largo = st.end - st.start;
+      const actual = paradaEn((window.scrollY - st.start) / largo);
+      const siguiente = actual + Math.sign(e.deltaY);
+      if (siguiente < 0 || siguiente > ULTIMA) return; // en el borde: la página sigue sola
+
+      e.preventDefault();
+      e.stopPropagation();
+      const ahora = performance.now();
+      const gesto = ahora - ultimo.t > ESPERA_GESTO || Math.abs(e.deltaY) > ultimo.d * 1.5;
+      ultimo = { t: ahora, d: Math.abs(e.deltaY) };
+      if (ahora < libreDesde || !gesto) return;
+
+      const proyectoDe = (i: number) => CAPTURAS[Math.min(i, T - 1)].proyecto;
+      const segundos = proyectoDe(siguiente) !== proyectoDe(actual) ? SEGUNDOS_CAMBIO : SEGUNDOS_PASO;
+      libreDesde = ahora + segundos * 1000;
+      const y = st.start + paradaDe(siguiente) * largo;
+      if (lenis) lenis.scrollTo(y, { duration: segundos, force: true });
+      else window.scrollTo({ top: y });
+    }
+    // En captura y antes que Lenis, que escucha la rueda en window.
+    document.addEventListener("wheel", alRueda, { capture: true, passive: false });
+    return () => document.removeEventListener("wheel", alRueda, { capture: true });
+  }, [lenis]);
 
   return (
     <section
@@ -348,12 +442,12 @@ export default function Projects() {
 
       <div className="mt-6 grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-6 md:mt-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-1 md:items-center md:gap-14">
         {/*
-          Imagen (arriba en celular, a la derecha en escritorio), siempre en 16:10 para no recortar las capturas.
+          Imagen (arriba en celular, a la derecha en escritorio), en 2:1, la proporción de casi todas las capturas (1,8 a 2,0); las demás se recortan abajo.
           En celular ocupa el ancho, salvo que no entre en el alto que queda: ahí se achica entera.
         */}
         <div
           data-destino-particulas
-          className="relative aspect-16/10 h-[min(100%,calc((100vw-3rem)/1.6))] min-h-0 justify-self-center md:order-2 md:h-auto md:w-full md:justify-self-stretch"
+          className="relative aspect-2/1 h-[min(100%,calc((100vw-3rem)/2))] min-h-0 justify-self-center md:order-2 md:h-auto md:w-full md:justify-self-stretch"
         >
           {PROJECTS.map((project, i) => (
             <div
@@ -362,7 +456,9 @@ export default function Projects() {
               className={`imagen absolute inset-0 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 ${i === 0 ? "" : "invisible"}`}
             >
               <div className="absolute inset-0">
-                {project.image ? (
+                {project.images && project.images.length > 1 ? (
+                  <Recorrido imagenes={project.images} titulo={project.title} paso={pasos[i]} activo={activo === i} ajuste={project.ajuste} />
+                ) : project.image ? (
                   <Image
                     src={project.image}
                     alt={`Captura de ${project.title}`}
@@ -387,7 +483,11 @@ export default function Projects() {
       </div>
 
       {/* Pestañas con barra de progreso */}
-      <div className="mt-6 grid gap-4 md:mt-10" style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))` }}>
+      <div
+        ref={pestanas}
+        className="mt-6 grid gap-4 md:mt-10"
+        style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))` }}
+      >
         {PROJECTS.map((project, i) => (
           <button
             key={project.title}

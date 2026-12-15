@@ -7,6 +7,7 @@ import gsap from "gsap";
 export const DURACION_LETRA = 0.7;
 const ESCALON = 0.04; // segundos entre una letra y la siguiente
 const MINIMO = 0.3; // tiempo mínimo entre la primera letra y la última
+const MAXIMO = 1.2; // y máximo: los textos largos (como la frase del cierre) no tardan una eternidad
 
 export function armarLetras(letras: gsap.TweenTarget, cantidad: number, delay = 0) {
   return gsap.fromTo(
@@ -18,9 +19,25 @@ export function armarLetras(letras: gsap.TweenTarget, cantidad: number, delay = 
       yPercent: 0,
       duration: DURACION_LETRA,
       delay,
-      stagger: Math.max(ESCALON, MINIMO / Math.max(cantidad - 1, 1)),
+      stagger: Math.min(Math.max(ESCALON, MINIMO / Math.max(cantidad - 1, 1)), MAXIMO / Math.max(cantidad - 1, 1)),
       ease: "power3.out",
       clearProps: "filter",
     },
   );
+}
+
+/*
+  Lo contrario de armarLetras: las letras se desenfocan y se van una por una (hacia arriba). Para cuando un
+  título sale, con el mismo ritmo con que entró. Cortar antes con gsap.killTweensOf si había otra animación.
+*/
+export function desarmarLetras(letras: gsap.TweenTarget, cantidad: number, delay = 0) {
+  return gsap.to(letras, {
+    opacity: 0,
+    filter: "blur(8px)",
+    yPercent: -35,
+    duration: DURACION_LETRA * 0.7,
+    delay,
+    stagger: Math.min(Math.max(ESCALON * 0.6, (MINIMO * 0.7) / Math.max(cantidad - 1, 1)), (MAXIMO * 0.6) / Math.max(cantidad - 1, 1)),
+    ease: "power2.in",
+  });
 }
