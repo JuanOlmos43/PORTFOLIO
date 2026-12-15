@@ -203,7 +203,8 @@ pedir permiso antes). Descartado: escaneo 3D real (mucho trabajo y peso para uno
       Formación y Stack lado a lado, Contacto y pie en una pantalla. → `etapas/etapa-6.md`
 - [x] **7. Capturas en Proyectos:** varias capturas por proyecto con la rueda (sin página de caso de estudio,
       que se descartó), partículas que arman la captura visible, salida coordinada del texto. → `etapas/etapa-7.md`
-- [ ] **8. Celular, accesibilidad y rendimiento.**
+- [x] **8. Celular, accesibilidad y rendimiento:** retrato y Proyectos adaptados a celular, carga más liviana,
+      "reducir movimiento", foco, contraste y revisión final de textos. → `etapas/etapa-8.md`
 - [ ] **9. Metadatos y og:image, dominio y publicación.**
 
 ## Pendientes conocidos del sitio actual (se resuelven en las etapas)

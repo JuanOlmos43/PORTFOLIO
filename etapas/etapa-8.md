@@ -1,4 +1,4 @@
-# Etapa 8 — Celular, accesibilidad y rendimiento
+# Etapa 8 — Celular, accesibilidad y rendimiento (cerrada)
 
 Requiere la etapa 7 cerrada. Leer antes: `PLAN.md`, `AGENTS.md` y `etapas/etapa-7.md`.
 
@@ -27,7 +27,7 @@ Igual que antes: mostrar antes de aplicar, ser crítico, commits chicos y `lint`
 Al cerrar, escribir `etapas/etapa-9.md`.
 
 
-## Estado (15/12, sin cerrar)
+## Qué quedó
 
 Hecho:
 
@@ -45,8 +45,10 @@ Hecho:
   el foco al primer error. Textos en blanco, `zinc-300` y `zinc-400`; texto corrido en 16 y 20 px.
 - **Aprobado por Juan y aplicado:** textos de `data/`, nombre de la barra en serif y Proyectos más corto en celular
   (de unas 8 pantallas a menos de 5).
+- **Inicio en celular:** el degradé que oscurece detrás del texto se desvanece también hacia abajo (sigue 8rem dentro
+  de Sobre mí). Antes cortaba las partículas en una línea al bajar.
 
-Falta, decide Juan:
+Pasa a la etapa 9:
 
 - **Capturas con datos a cubrir** antes de subir la rama (Confidencialidad en `AGENTS.md`): óptica 2 y 3, y recibos 2.
   Como ya están en commits locales, hay que limpiar también la historia: el repo es público.
