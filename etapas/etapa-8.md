@@ -50,6 +50,4 @@ Hecho:
 
 Pasa a la etapa 9:
 
-- **Capturas con datos a cubrir** antes de subir la rama (Confidencialidad en `AGENTS.md`): óptica 2 y 3, y recibos 2.
-  Como ya están en commits locales, hay que limpiar también la historia: el repo es público.
 - Probar la rueda con mouse y trackpad reales, y el sitio en un teléfono real.

@@ -2,15 +2,9 @@
 
 Requiere la etapa 8 cerrada. Leer antes: `PLAN.md`, `AGENTS.md` y `etapas/etapa-8.md`.
 
-## Antes de subir nada (bloquea el push)
+## Capturas
 
-El repo es público y `feat/rediseno` todavía no se subió.
-
-1. **Capturas con datos a cubrir o rehacer** (las arregla Juan): las cinco de la óptica (sobre todo 2 y 3) y la 2 de
-   recibos. Revisarlas a tamaño completo, también los fondos borrosos. Ver Confidencialidad en `AGENTS.md`.
-2. **Historial:** las versiones actuales ya están en commits locales. Reemplazar los archivos no alcanza: hay que sacarlas
-   de la historia antes del push. Reescribe commits: confirmar con Juan y hacer una copia de la rama antes.
-3. En `master` (ya público) hay un `recibo.webp`: revisar si tiene los mismos datos.
+Juan las revisó (15/12) y quedan como están. No hace falta reescribir el historial.
 
 ## Qué se hace
 
@@ -36,10 +30,15 @@ cuando Juan lo pida.
 Hecho, en local:
 
 - Canonical, `og:url`, robots y sitemap. La dirección sale de `lib/sitio.ts`, que usa el dominio de producción de Vercel.
+- `og:image` (`app/opengraph-image.png`, 1200×630): el inicio real con la cara en partículas, sin botones ni barra.
+- Favicon: la "J" en la serif del inicio con un punto naranja (`app/favicon.ico` y `app/apple-icon.png`). Se descartaron
+  "JO" (muy finita en chico) y la cara (a 16 px no se distingue).
 - `public/profile.webp` borrado (no se usaba) y README al día.
-- Historial: las capturas de la óptica y de recibos entraron en un solo commit (`c67f934`), así que alcanza con reescribir
-  desde ahí.
-- `recibo.webp` de `master`: teléfono, dirección y CUIT están tapados, también en las versiones viejas. Se ven la marca
-  y la localidad de la inmobiliaria.
 
-Falta: aprobar la `og:image`, capturas, historial, CV, dominio, prueba en equipos reales y publicación.
+Falta, en este orden:
+
+1. **Título de la página:** elegir uno más corto.
+2. **Dominio:** sin pagar. Un nombre más claro en `vercel.app` (Settings → Domains), con el viejo redirigido al nuevo.
+3. **CV:** lo sube Juan al final, con el link nuevo del portfolio, el LinkedIn actual y las erratas corregidas.
+4. **Prueba real** en un teléfono, con mouse y trackpad, y un mensaje por el formulario.
+5. **Publicación**, cuando Juan lo pida.

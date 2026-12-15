@@ -165,7 +165,7 @@ Hecho en la etapa 7 (en lugar de videos, que no hay cómo generar): cada proyect
 Entre proyectos sigue la transición de partículas, y el texto del proyecto sale a la par de la imagen al terminar la sección.
 Contacto: el texto y LinkedIn suben desde abajo como los textos secundarios.
 
-Decidido, para después (etapa 8 o una etapa corta propia): **cara en 2,5D**. Cada
+Decidido, para la etapa 10: **cara en 2,5D**. Cada
 partícula del retrato toma su profundidad de un mapa de profundidad sacado de la foto (imagen en grises:
 claro = cerca), y la cara gira unos 10–15° siguiendo al mouse; en la intro los puntos se arman con volumen.
 No más giro que eso (detrás no hay nada). Falta decidir cómo se saca el mapa: herramienta web (la foto
@@ -205,9 +205,9 @@ pedir permiso antes). Descartado: escaneo 3D real (mucho trabajo y peso para uno
       que se descartó), partículas que arman la captura visible, salida coordinada del texto. → `etapas/etapa-7.md`
 - [x] **8. Celular, accesibilidad y rendimiento:** retrato y Proyectos adaptados a celular, carga más liviana,
       "reducir movimiento", foco, contraste y revisión final de textos. → `etapas/etapa-8.md`
-- [ ] **9. Metadatos y og:image, dominio y publicación.**
+- [ ] **9. Metadatos y og:image, dominio y publicación.** → `etapas/etapa-9.md`
+- [ ] **10. Cara en 2,5D:** el retrato con profundidad, que gira un poco con el mouse. Después de publicar. → `etapas/etapa-10.md`
 
 ## Pendientes conocidos del sitio actual (se resuelven en las etapas)
 
-- Sin `og:image`, `og:url`, canonical, robots ni sitemap: LinkedIn no muestra la vista previa.
-- Dominio `portfolio-seven-swart-42.vercel.app`: cambiarlo antes de compartir en LinkedIn.
+- Dominio `portfolio-seven-swart-42.vercel.app`: cambiarlo antes de compartir en LinkedIn (etapa 9).
