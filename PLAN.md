@@ -50,9 +50,8 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
    (caso de estudio), gestión inmobiliaria, generador de recibos.
 5. **Formación** (corta) y **Stack** (franja compacta de texto; además, los chips de cada proyecto).
 6. **Contacto:** LinkedIn y el formulario actual. Sin WhatsApp ni mail visible. Después, el **pie**.
-7. **Página del caso de estudio** (`/proyectos/gestion-de-optica`): problema → relevamiento →
-   requerimientos → modelo de datos → decisiones → etapas con specs y criterios de aceptación → resultado.
-   Ahí va el carrusel 3D de pantallas (con datos inventados).
+7. ~~Página del caso de estudio~~ **Descartada** (se decidió en la etapa 7): la óptica es un sistema privado, no se
+   muestra más que las capturas con datos inventados dentro de Proyectos, y la tarjeta no lleva link ni aviso.
 
 Descartado: loader de logo (las partículas cumplen ese papel), WhatsApp, mail visible, el proyecto Gestor
 de gastos.
@@ -87,7 +86,7 @@ Los valores exactos están al principio de `lib/particulas.ts`.
   de proyecto, la imagen se deshace en puntos, las partículas pasan por una nube y arman la siguiente
   (1,1 s, en `lib/coreografia.ts`). Se descartaron el barrido y la tinta en WebGL (un segundo efecto
   firma competiría con las partículas). Una imagen por proyecto; la gestión de óptica usa una
-  maqueta sin datos hasta la etapa 7. El título de cada proyecto aparece con desenfoque letra por letra.
+  maqueta sin datos hasta la etapa 7 (después, cinco capturas con datos inventados). El título de cada proyecto aparece con desenfoque letra por letra.
 - **Acento:** naranja `#ff5a1f` (variable `--acento` en `app/globals.css`, clase `*-acento`). Solo en
   pocos lugares: botón principal, número y barra de avance de Proyectos, línea de resultado, foco y
   botón de Contacto, y el resaltado de texto. No en la barra superior (su modo de mezcla invierte el
@@ -147,8 +146,10 @@ Decidido en la etapa 6 (resto de las secciones):
   apunta a un marcador antes de la sección fija (`#proyectos`), así siempre llega al primero.
 - **Etiquetas de sección:** en gris `zinc-400`, todas desde `ETIQUETA` (`lib/estilos.ts`). Se probaron más
   claras y compiten con el contenido.
-- **Proyectos:** títulos a 60 px en escritorio (los tres entran en una línea). Imagen en 16:10 también en
-  celular. Barra de avance de 3 px, con el fondo gris visible y el relleno naranja; pestañas de 47 px de
+- **Proyectos:** títulos a 60 px en escritorio (los tres entran en una línea). Imagen en 2:1 también en
+  celular: las capturas llenan el recuadro sin franjas (recortan abajo); los recibos se ven enteros, con barras a los costados (`ajuste: "contain"`).
+  Cada proyecto tiene varias capturas que cambian con la rueda: una vuelta = una captura (paradas parejas en `Projects.tsx`). Las partículas
+  arman siempre la captura que se está viendo, también al volver atrás o subir desde Contacto. Barra de avance de 3 px, con el fondo gris visible y el relleno naranja; pestañas de 47 px de
   alto en celular.
 - **Revisión de diseño** (al cerrar la etapa 6, una propia y otra de otra IA sin contexto): de ahí salieron
   los arreglos y decisiones de arriba. Se probó subir la frase de Sobre mí para que la ola no la roce y
@@ -156,13 +157,12 @@ Decidido en la etapa 6 (resto de las secciones):
 - **Dependencias:** se sacaron Framer Motion, `lucide-react` y `react-icons`. Toda la animación es GSAP
   (con Lenis y Three.js).
 
-Pendiente (sin material todavía): un video corto por proyecto (tipo GIF: 5–8 s, mudo, en bucle,
-recorriendo las pantallas principales): las partículas arman su primer cuadro y el video arranca cuando
-aparece; en celular, imagen fija. Idea a probar: en escritorio, mover el mouse sobre el video lo adelanta
-o atrasa (en celular no hay hover). El de la óptica se graba con datos inventados (etapa 7). Entre
-proyectos sigue la transición actual.
+Hecho en la etapa 7 (en lugar de videos, que no hay cómo generar): cada proyecto tiene varias capturas
+(`CAPTURAS` en `data/projects.ts`) que cambian de a una con la rueda (`components/sections/Recorrido.tsx`).
+Entre proyectos sigue la transición de partículas, y el texto del proyecto sale a la par de la imagen al terminar la sección.
+Contacto: el texto y LinkedIn suben desde abajo como los textos secundarios.
 
-Decidido, para después del caso de estudio (etapa 8 o una etapa corta propia): **cara en 2,5D**. Cada
+Decidido, para después (etapa 8 o una etapa corta propia): **cara en 2,5D**. Cada
 partícula del retrato toma su profundidad de un mapa de profundidad sacado de la foto (imagen en grises:
 claro = cerca), y la cara gira unos 10–15° siguiendo al mouse; en la intro los puntos se arman con volumen.
 No más giro que eso (detrás no hay nada). Falta decidir cómo se saca el mapa: herramienta web (la foto
@@ -176,7 +176,7 @@ pedir permiso antes). Descartado: escaneo 3D real (mucho trabajo y peso para uno
 - **Foto:** ruta en `inspiracion/privado.md` (2048×2048, fondo gris liso).
 - **Gestión de óptica** (antes "sistema de inventario"; incluye inventario, marcas, proveedores, contactología,
   fotos y copias, y sigue creciendo): antes no había control de stock, estaba todo en papel o en la memoria.
-  Número publicable para el caso de estudio: la carga del inventario bajó de 750–900 ms a 110–150 ms al mudar
+  Número publicable (si se usa en algún texto): la carga del inventario bajó de 750–900 ms a 110–150 ms al mudar
   el hosting. Antes de publicar cualquier número (tests incluidos), confirmarlo con Juan.
 - **Inmobiliaria:** proyecto final de UADER, en equipo, aprobado con 9. **Recibos:** freelance (2024), para
   una inmobiliaria; reemplazó los recibos hechos a mano.
@@ -198,7 +198,8 @@ pedir permiso antes). Descartado: escaneo 3D real (mucho trabajo y peso para uno
       de partículas, Formación y Stack en filas, Contacto con la ola de vuelta y el pie. Segunda vuelta:
       polvo después de Proyectos, mouse en todas las partículas, letras que se arman en botones y menú,
       Formación y Stack lado a lado, Contacto y pie en una pantalla. → `etapas/etapa-6.md`
-- [ ] **7. Caso de estudio:** la página de la gestión de óptica, con capturas de datos inventados.
+- [x] **7. Capturas en Proyectos:** varias capturas por proyecto con la rueda (sin página de caso de estudio,
+      que se descartó), partículas que arman la captura visible, salida coordinada del texto. → `etapas/etapa-7.md`
 - [ ] **8. Celular, accesibilidad y rendimiento.**
 - [ ] **9. Metadatos y og:image, dominio y publicación.**
 
