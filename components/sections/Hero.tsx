@@ -15,11 +15,12 @@ export default function Hero() {
       className="relative flex min-h-svh flex-col justify-end px-6 pb-14 md:justify-center md:px-12 md:pb-0 lg:px-20"
     >
       {/*
-        En celular la cara queda arriba y el texto abajo: un degradé ayuda a leerlo. Se desvanece por los dos lados:
+        En celular la cara queda arriba y el texto abajo: un velo ayuda a leerlo. Se desvanece por los dos lados:
         sigue 8rem más abajo del inicio (hasta donde empieza el texto de Sobre mí), para que al bajar las partículas
-        pasen por detrás sin un corte. Es negro pleno recién a la altura de los botones (11,5rem).
+        pasen por detrás sin un corte. Es parejo y nunca negro pleno: si no, a la altura de los botones
+        queda una franja sin partículas.
       */}
-      <div className="pointer-events-none absolute inset-x-0 -bottom-32 h-[calc(66%+8rem)] bg-[linear-gradient(to_top,transparent,rgb(0_0_0/0.12)_2.5rem,rgb(0_0_0/0.4)_5.5rem,rgb(0_0_0/0.75)_8.5rem,#000_11.5rem,rgb(0_0_0/0.8)_60%,transparent)] md:hidden" />
+      <div className="pointer-events-none absolute inset-x-0 -bottom-32 h-[calc(66%+8rem)] bg-[linear-gradient(to_top,transparent,rgb(0_0_0/0.1)_3rem,rgb(0_0_0/0.35)_7.5rem,rgb(0_0_0/0.55)_12rem,rgb(0_0_0/0.6)_60%,rgb(0_0_0/0.4)_80%,transparent)] md:hidden" />
 
       {/* data-texto-inicio: en celular, la cara de partículas termina donde empieza este bloque. */}
       <div data-texto-inicio className="relative max-w-2xl">
