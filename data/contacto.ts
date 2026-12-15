@@ -9,12 +9,12 @@ export const CONTACTO = {
     mensaje: { etiqueta: "Mensaje", placeholder: "Contame en qué te puedo ayudar." },
   },
   errores: {
-    nombre: "El nombre es requerido.",
-    email: "El email es requerido.",
-    emailInvalido: "Ingresá un email válido.",
-    mensaje: "El mensaje es requerido.",
-    mensajeCorto: "El mensaje debe tener al menos 10 caracteres.",
-    envio: "Hubo un error. Intentá de nuevo.",
+    nombre: "Falta tu nombre.",
+    email: "Falta tu email.",
+    emailInvalido: "Ese email no parece válido.",
+    mensaje: "Falta el mensaje.",
+    mensajeCorto: "Contame un poco más (mínimo 10 caracteres).",
+    envio: "No se pudo enviar. Probá de nuevo o escribime por LinkedIn.",
   },
   boton: { enviar: "Enviar mensaje", enviando: "Enviando…", enviado: "Mensaje enviado" },
 } as const;

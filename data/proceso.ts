@@ -15,7 +15,7 @@ export const PROCESO = [
   },
   {
     titulo: "Desarrollo por etapas",
-    texto: "Desarrollo una etapa por vez, con agentes de IA, y reviso cada cambio antes de seguir.",
+    texto: "Programo una etapa por vez, con agentes de IA, y reviso cada cambio antes de seguir.",
   },
   {
     titulo: "Validación",

@@ -43,7 +43,7 @@ export const PROJECTS: Project[] = [
     title: "Gestión inmobiliaria",
     role: "Análisis y desarrollo en equipo",
     description:
-      "Para gestionar propiedades y contratos: relevamos los requerimientos, definimos cinco roles con su panel y modelamos la base de datos.",
+      "Sistema para gestionar propiedades y contratos. En equipo relevamos los requerimientos, definimos cinco roles, cada uno con su panel, y modelamos la base de datos.",
     result: "Proyecto final, aprobado con 9",
     tech: ["Next.js", "NestJS", "PostgreSQL", "Prisma"],
     image: "/projects/inmobiliaria/1.webp",
@@ -63,7 +63,7 @@ export const PROJECTS: Project[] = [
     title: "Generador de recibos",
     role: "Freelance · análisis y desarrollo",
     description:
-      "Aplicación de escritorio para una inmobiliaria: genera recibos personalizados en PDF. Definí los requerimientos junto con el cliente.",
+      "Aplicación de escritorio para una inmobiliaria: se cargan el alquiler y los servicios del mes y genera el recibo en PDF. Definí los requerimientos junto con el cliente.",
     result: "Los recibos dejaron de hacerse a mano",
     tech: ["C#"],
     image: "/projects/recibos/1.webp",
