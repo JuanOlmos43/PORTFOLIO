@@ -28,3 +28,13 @@ cerca) y la cara gira unos 10–15° siguiendo al mouse. No más que eso: detrá
 - Que se parezca a Juan de frente y en los giros máximos, sin huecos ni puntos sueltos en los bordes.
 - Rendimiento igual al de la etapa 8 (Lighthouse: 95 en celular y 100 en escritorio) y carga sin demora visible.
 - Si no mejora claramente lo actual, no se aplica.
+
+## Resultado (16/12): descartada
+
+Se probó y no convenció a Juan. No quedó código en el repo; el sitio sigue con el retrato plano. Lo que se probó:
+
+- **Mapa de profundidad** sacado de la foto con un modelo en la compu de Juan: giraba la cabeza hasta 12°.
+- **Capas separadas** (pelo, cara, cuello, remera): se abrían al girar. Separar también los rasgos parecía una máscara rota.
+- **Puntos en planos al azar:** la cara solo se formaba vista de frente.
+- **Relieve según la luz** (lo claro, adelante), solo y sumado al mapa de profundidad, con giro de 14°.
+- **Captura de un proyecto desarmada en capas** (CSS 3D), fuera de la cara.

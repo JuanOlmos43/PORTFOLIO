@@ -165,12 +165,9 @@ Hecho en la etapa 7 (en lugar de videos, que no hay cómo generar): cada proyect
 Entre proyectos sigue la transición de partículas, y el texto del proyecto sale a la par de la imagen al terminar la sección.
 Contacto: el texto y LinkedIn suben desde abajo como los textos secundarios.
 
-Decidido, para la etapa 10: **cara en 2,5D**. Cada
-partícula del retrato toma su profundidad de un mapa de profundidad sacado de la foto (imagen en grises:
-claro = cerca), y la cara gira unos 10–15° siguiendo al mouse; en la intro los puntos se arman con volumen.
-No más giro que eso (detrás no hay nada). Falta decidir cómo se saca el mapa: herramienta web (la foto
-queda en un servicio de terceros) o el modelo corriendo en la compu de Juan (descarga de cientos de MB,
-pedir permiso antes). Descartado: escaneo 3D real (mucho trabajo y peso para unos segundos de pantalla).
+**Descartado en la etapa 10: dar volumen a la cara.** Se probó que girara con el mouse (con un mapa de profundidad, en
+capas separadas y con relieve según la luz de la foto) y no convenció a Juan. Queda el retrato plano. Detalle en
+`etapas/etapa-10.md`.
 
 ## Datos
 
@@ -206,4 +203,4 @@ pedir permiso antes). Descartado: escaneo 3D real (mucho trabajo y peso para uno
 - [x] **8. Celular, accesibilidad y rendimiento:** retrato y Proyectos adaptados a celular, carga más liviana,
       "reducir movimiento", foco, contraste y revisión final de textos. → `etapas/etapa-8.md`
 - [ ] **9. Metadatos y og:image, dominio y publicación.** → `etapas/etapa-9.md`
-- [ ] **10. Cara en 2,5D:** el retrato con profundidad, que gira un poco con el mouse. Después de publicar. → `etapas/etapa-10.md`
+- [x] ~~**10. Cara en 2,5D**~~ **Descartada** (16/12): se probó y no convenció. → `etapas/etapa-10.md`
