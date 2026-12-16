@@ -35,10 +35,10 @@ Hecho, en local:
   "JO" (muy finita en chico) y la cara (a 16 px no se distingue).
 - Título: "Juan Olmos | Analista de Sistemas".
 - `public/profile.webp` borrado (no se usaba) y README al día.
+- Dominio: `juan-olmos-portfolio.vercel.app`; el viejo redirige ahí.
+- CV actualizado, con los links nuevos.
 
-Falta, en este orden:
+Falta:
 
-1. **Dominio:** sin pagar. Un nombre más claro en `vercel.app` (Settings → Domains), con el viejo redirigido al nuevo.
-2. **CV:** lo sube Juan al final, con el link nuevo del portfolio, el LinkedIn actual y las erratas corregidas.
-3. **Prueba real** en un teléfono, con mouse y trackpad, y un mensaje por el formulario.
-4. **Publicación**, cuando Juan lo pida.
+1. **Prueba real** en un teléfono, con mouse y trackpad, y un mensaje por el formulario.
+2. **Publicación**, cuando Juan lo pida.

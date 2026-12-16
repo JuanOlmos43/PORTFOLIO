@@ -207,7 +207,3 @@ pedir permiso antes). Descartado: escaneo 3D real (mucho trabajo y peso para uno
       "reducir movimiento", foco, contraste y revisión final de textos. → `etapas/etapa-8.md`
 - [ ] **9. Metadatos y og:image, dominio y publicación.** → `etapas/etapa-9.md`
 - [ ] **10. Cara en 2,5D:** el retrato con profundidad, que gira un poco con el mouse. Después de publicar. → `etapas/etapa-10.md`
-
-## Pendientes conocidos del sitio actual (se resuelven en las etapas)
-
-- Dominio `portfolio-seven-swart-42.vercel.app`: cambiarlo antes de compartir en LinkedIn (etapa 9).
