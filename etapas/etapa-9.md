@@ -27,7 +27,7 @@ cuando Juan lo pida.
 
 ## Estado (15/12)
 
-Hecho, en local:
+Hecho:
 
 - Canonical, `og:url`, robots y sitemap. La dirección sale de `lib/sitio.ts`, que usa el dominio de producción de Vercel.
 - `og:image` (`app/opengraph-image.png`, 1200×630): el inicio real con la cara en partículas, sin botones ni barra.
@@ -37,8 +37,7 @@ Hecho, en local:
 - `public/profile.webp` borrado (no se usaba) y README al día.
 - Dominio: `juan-olmos-portfolio.vercel.app`; el viejo redirige ahí.
 - CV actualizado, con los links nuevos.
+- **Publicado el 15/12** en `master`. En vivo: sin errores en consola; Lighthouse 92 de rendimiento en celular y 100 en
+  escritorio, accesibilidad 96, buenas prácticas 100, SEO 100.
 
-Falta:
-
-1. **Prueba real** en un teléfono, con mouse y trackpad, y un mensaje por el formulario.
-2. **Publicación**, cuando Juan lo pida.
+Falta la **prueba real** en un teléfono, con mouse y trackpad, un mensaje por el formulario y la vista previa en LinkedIn.
