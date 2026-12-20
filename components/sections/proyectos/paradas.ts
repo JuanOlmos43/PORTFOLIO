@@ -1,4 +1,5 @@
 import gsap from "gsap";
+import type { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PARADAS } from "@/data/projects";
 
 /*
@@ -15,5 +16,5 @@ export const SEGUNDOS_CAMBIO = 1.3; // lo que tarda el salto entre paradas (part
 const enPasos = (progreso: number) => (progreso * ULTIMA) / TRAMO;
 /* Parada más cercana: cambia a mitad de camino, igual bajando que subiendo. */
 export const paradaEn = (progreso: number) => gsap.utils.clamp(0, ULTIMA, Math.round(enPasos(progreso)));
-/* Avance donde está la parada i. */
-export const paradaDe = (i: number) => (i * TRAMO) / ULTIMA;
+/* Dónde está la parada k en la página, en px de scroll. */
+export const lugarDe = (st: ScrollTrigger, k: number) => st.start + ((k * TRAMO) / ULTIMA) * (st.end - st.start);

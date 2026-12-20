@@ -1,6 +1,6 @@
 /*
   Lo que comparten las partículas (components/hero/ZonaParticulas.tsx) y las secciones que las
-  mueven: Proyectos (components/sections/Projects.tsx) y Cómo trabajo (components/sections/Proceso.tsx).
+  mueven: Proyectos (components/sections/proyectos/useEscena.ts) y Cómo trabajo (components/sections/Proceso.tsx).
 */
 
 /* Evento en window que avisa que cambió el video que se ve (otro proyecto, o la otra versión del mismo). */

@@ -16,7 +16,7 @@ import {
   type DetalleProyecto,
 } from "@/lib/coreografia";
 import { entrarTexto, esconderTexto, moverTexto, salirTexto } from "@/components/sections/proyectos/animarTexto";
-import { SEGUNDOS_CAMBIO, paradaDe, paradaEn, proyectoDe } from "@/components/sections/proyectos/paradas";
+import { SEGUNDOS_CAMBIO, lugarDe, paradaEn, proyectoDe } from "@/components/sections/proyectos/paradas";
 import { limpiarMascara, ocultarConTrama, revelarConTrama } from "@/components/sections/proyectos/trama";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -95,7 +95,7 @@ export function useEscena({
       const st = triggerRef.current;
       const quieta = st && window.scrollY >= st.start - 1 && window.scrollY <= st.end + 1 && !tocandoRef.current;
       if (otra !== k && quieta && lenis && !lenis.isScrolling) {
-        lenis.scrollTo(st.start + paradaDe(otra) * (st.end - st.start), { duration: SEGUNDOS_CAMBIO, force: true });
+        lenis.scrollTo(lugarDe(st, otra), { duration: SEGUNDOS_CAMBIO, force: true });
         return;
       }
       tramaActiva.current?.kill();

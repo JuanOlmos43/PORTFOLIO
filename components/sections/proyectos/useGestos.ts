@@ -5,7 +5,7 @@ import type { ScrollTrigger } from "gsap/ScrollTrigger";
 import type Lenis from "lenis";
 import { cortarInercia, siEstaQuieta } from "@/lib/inercia";
 import { IMANES } from "@/lib/coreografia";
-import { SEGUNDOS_CAMBIO, ULTIMA, paradaDe, paradaEn } from "@/components/sections/proyectos/paradas";
+import { SEGUNDOS_CAMBIO, ULTIMA, lugarDe, paradaEn } from "@/components/sections/proyectos/paradas";
 
 const SEGUNDOS_ENTRADA = 0.6; // lo que tarda en acomodarse en la parada al entrar a la sección con la rueda
 const SEGUNDOS_CENTRADO = 0.7; // lo mismo con el dedo, más hasta medio segundo según lo que falte
@@ -92,7 +92,7 @@ export function useGestos({
     }
     function saltar(st: ScrollTrigger, k: number) {
       entradaRef.current = null;
-      const y = st.start + paradaDe(k) * (st.end - st.start);
+      const y = lugarDe(st, k);
       if (lenis) lenis.scrollTo(y, reduced ? { immediate: true, force: true } : { duration: SEGUNDOS_CAMBIO, force: true });
       else window.scrollTo({ top: y });
     }
@@ -106,7 +106,7 @@ export function useGestos({
       const borde = entradaRef.current;
       if (borde !== null && !tocandoRef.current && lenis.isScrolling !== "smooth") {
         // Se soltó el dedo y el envión ya pasó la parada del borde: se lo corta ahí.
-        const lugar = st.start + paradaDe(borde) * (st.end - st.start);
+        const lugar = lugarDe(st, borde);
         // Un poco adentro y no justo en el borde: el navegador a veces retrocede unos píxeles, y ahí la sección se soltaba y
         // todo volvía a entrar. Adentro está fija y no se ve; después la acomoda centrar().
         const adentro = window.innerHeight * ADENTRO;
@@ -121,7 +121,7 @@ export function useGestos({
       const parada = afuera.sentido < 0 ? ULTIMA : 0;
       libreDesde = ahora + ESPERA_ENTRADA;
       afuera.t = -Infinity;
-      lenis.scrollTo(st.start + paradaDe(parada) * (st.end - st.start), { duration: SEGUNDOS_ENTRADA, force: true });
+      lenis.scrollTo(lugarDe(st, parada), { duration: SEGUNDOS_ENTRADA, force: true });
     }
     /*
       Se soltó la rueda: si iba hacia la sección y le va a faltar poco, la lleva hasta la parada de ese borde.
@@ -133,7 +133,7 @@ export function useGestos({
       const falta = sentido > 0 ? st.start - lenis.targetScroll : lenis.targetScroll - st.end;
       if (falta < 0.5 || falta > window.innerHeight * CASI) return;
       libreDesde = performance.now() + ESPERA_ENTRADA;
-      const y = st.start + paradaDe(sentido > 0 ? 0 : ULTIMA) * (st.end - st.start);
+      const y = lugarDe(st, sentido > 0 ? 0 : ULTIMA);
       lenis.scrollTo(y, { duration: SEGUNDOS_ENTRADA, force: true });
     }
     /* Frena la inercia del dedo y deja la página en `y`. */
@@ -157,12 +157,11 @@ export function useGestos({
       mirarLejos();
       const st = triggerRef.current;
       if (!st || !lenis || tocandoRef.current || lenis.isScrolling === "smooth") return;
-      const lugar = (k: number) => st.start + paradaDe(k) * (st.end - st.start);
       const y = window.scrollY;
-      const destino = lugar(entradaRef.current ?? paradaEn((y - st.start) / (st.end - st.start)));
+      const destino = lugarDe(st, entradaRef.current ?? paradaEn((y - st.start) / (st.end - st.start)));
       const falta = Math.abs(y - destino);
       const margen = window.innerHeight * (document.documentElement.hasAttribute(ATRIBUTO_SALIENDO) ? APENAS : CASI_DEDO);
-      const lejos = (y < st.start || y > lugar(ULTIMA)) && falta > margen;
+      const lejos = (y < st.start || y > lugarDe(st, ULTIMA)) && falta > margen;
       if (lejos || falta < 1) return olvidarEntrada();
       // Sale y llega despacio: la página ya estaba quieta.
       const duration = SEGUNDOS_CENTRADO + Math.min(0.5, (1.5 * falta) / window.innerHeight);
@@ -240,7 +239,7 @@ export function useGestos({
       const y = window.scrollY;
       // Recién cuando arrastra la página: con un toque ("Hablemos", por ejemplo) no hay que frenar el viaje.
       if (!gesto.dentro) entradaRef.current ??= gesto.lado;
-      const afuera = dy < 0 ? y <= st.start + 1 : y >= st.start + paradaDe(ULTIMA) * (st.end - st.start) - 1;
+      const afuera = dy < 0 ? y <= st.start + 1 : y >= lugarDe(st, ULTIMA) - 1;
       document.documentElement.toggleAttribute(ATRIBUTO_SALIENDO, afuera);
     };
     function alDeslizar(e: TouchEvent) {

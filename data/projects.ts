@@ -3,7 +3,7 @@ export type Vista = "escritorio" | "celular";
 
 /*
   Anchos en que está cada video, en px reales de la pantalla. En escritorio, el recuadro se ajusta a uno de estos para
-  que el navegador no tenga que reescalar el video, que es lo que le saca nitidez al texto (ver Projects.tsx).
+  que el navegador no tenga que reescalar el video, que es lo que le saca nitidez al texto (ver useMedidaVideo.ts).
 */
 export const ANCHOS_VIDEO = [1120, 1536, 1920] as const;
 export type AnchoVideo = (typeof ANCHOS_VIDEO)[number];

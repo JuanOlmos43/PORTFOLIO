@@ -9,7 +9,7 @@ import { ETIQUETA } from "@/lib/estilos";
 import { Pestanas } from "@/components/sections/proyectos/Pestanas";
 import { TextoProyecto } from "@/components/sections/proyectos/TextoProyecto";
 import { VideoProyecto } from "@/components/sections/proyectos/VideoProyecto";
-import { TRAMO, ULTIMA, paradaDe, proyectoDe } from "@/components/sections/proyectos/paradas";
+import { TRAMO, ULTIMA, lugarDe, proyectoDe } from "@/components/sections/proyectos/paradas";
 import { useEscena } from "@/components/sections/proyectos/useEscena";
 import { useGestos } from "@/components/sections/proyectos/useGestos";
 import { useMedidaVideo } from "@/components/sections/proyectos/useMedidaVideo";
@@ -97,7 +97,7 @@ export default function Projects() {
   function irA(k: number) {
     const st = triggerRef.current;
     if (!st) return;
-    const destino = st.start + paradaDe(k) * (st.end - st.start);
+    const destino = lugarDe(st, k);
     if (lenis) lenis.scrollTo(destino, reduced ? { immediate: true } : { duration: 1.2 });
     else window.scrollTo({ top: destino });
   }
