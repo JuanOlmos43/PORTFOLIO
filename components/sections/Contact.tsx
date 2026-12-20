@@ -76,20 +76,24 @@ export default function Contact() {
       const extras = gsap.utils.toArray<HTMLElement>(".extra", bloque.current);
       gsap.set(letras, { opacity: 0 });
       gsap.set(extras, { opacity: 0, y: 14 });
+      // Se guardan para cortarlas con kill(): gsap.killTweensOf no corta las escalonadas.
+      let enCurso: gsap.core.Tween[] = [];
       ScrollTrigger.create({
         trigger: titulo.current,
         start: "top 80%",
         onEnter: () => {
-          gsap.killTweensOf(letras);
-          gsap.killTweensOf(extras);
-          armarLetras(letras, letras.length);
-          gsap.to(extras, { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, delay: 0.15, ease: "power2.out" });
+          enCurso.forEach((t) => t.kill());
+          enCurso = [
+            armarLetras(letras, letras.length),
+            gsap.to(extras, { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, delay: 0.15, ease: "power2.out" }),
+          ];
         },
         onLeaveBack: () => {
-          gsap.killTweensOf(letras);
-          desarmarLetras(letras, letras.length);
-          gsap.killTweensOf(extras);
-          gsap.to(extras, { opacity: 0, y: -10, duration: 0.4, ease: "power2.in" });
+          enCurso.forEach((t) => t.kill());
+          enCurso = [
+            desarmarLetras(letras, letras.length),
+            gsap.to(extras, { opacity: 0, y: -10, duration: 0.4, ease: "power2.in" }),
+          ];
         },
       });
     },

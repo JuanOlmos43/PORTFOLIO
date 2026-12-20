@@ -28,7 +28,8 @@ export function armarLetras(letras: gsap.TweenTarget, cantidad: number, delay = 
 
 /*
   Lo contrario de armarLetras: las letras se desenfocan y se van una por una (hacia arriba). Para cuando un
-  título sale, con el mismo ritmo con que entró. Cortar antes con gsap.killTweensOf si había otra animación.
+  título sale, con el mismo ritmo con que entró. Si había otra en curso,
+  cortarla antes con kill() sobre lo que devolvió: gsap.killTweensOf no corta las animaciones escalonadas.
 */
 export function desarmarLetras(letras: gsap.TweenTarget, cantidad: number, delay = 0) {
   return gsap.to(letras, {

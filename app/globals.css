@@ -71,6 +71,15 @@
 
 /* El scroll suave lo hace Lenis (components/layout/SmoothScroll.tsx). */
 
+/* Con el dedo el scroll es el del teléfono. Acá se le pide que frene en cada video de Proyectos (los puntos están en
+   Projects.tsx); en el resto de la página no hay puntos y sigue libre. Se apaga mientras Lenis mueve la página, porque
+   pelearían, y cuando el dedo se está yendo de la sección. */
+@media (pointer: coarse) {
+  html:not(.lenis-smooth, [data-saliendo]) {
+    scroll-snap-type: y proximity;
+  }
+}
+
 /* Cada letra espera según su número (--i, ver components/ui/Letras) y el retraso del bloque. */
 /* Misma receta que lib/letras.ts (0,7 s, 40 ms entre letras, curva power3.out de GSAP). */
 .letra-inicio {
