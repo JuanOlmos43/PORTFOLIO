@@ -10,7 +10,7 @@ import { Letras } from "@/components/ui/Letras";
 export default function Hero() {
   return (
     <section
-      id="hero"
+      id="hero" data-iman=""
       aria-label="Inicio"
       className="relative flex min-h-svh flex-col justify-end px-6 pb-14 md:justify-center md:px-12 md:pb-0 lg:px-20"
     >

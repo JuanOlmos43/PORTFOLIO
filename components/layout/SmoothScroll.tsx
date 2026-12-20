@@ -17,7 +17,7 @@ function ScrollTriggerSync() {
   return null;
 }
 
-/* Con el dedo el scroll es el del teléfono, pero un deslizamiento no sigue más de dos tercios de pantalla después de soltar. */
+/* Con el dedo el scroll es el del teléfono, con un tope al envión y un imán suave en cada sección. */
 function EnvionCorto({ apagado }: { apagado: boolean }) {
   useEnvionCorto(useLenis(), apagado);
   return null;

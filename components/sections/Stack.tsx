@@ -7,16 +7,16 @@ import { ETIQUETA } from "@/lib/estilos";
 */
 export default function Stack() {
   return (
-    <section id="stack" aria-labelledby="stack-titulo" className="px-6 max-md:min-h-svh max-md:pt-[12svh] md:px-0">
+    <section id="stack" aria-labelledby="stack-titulo" className="px-6 md:px-0">
       <h2 id="stack-titulo" className={ETIQUETA}>
         Stack
       </h2>
-      <dl className="mt-6">
+      <dl className="mt-6 max-md:mt-5 bajo:mt-3">
         {STACK.map((fila) => (
-          <div key={fila.grupo} className="grid gap-1 border-t border-zinc-800 py-4">
+          <div key={fila.grupo} className="grid gap-1 border-t border-zinc-800 py-4 max-md:py-3.5 bajo:py-2">
             <dt className="order-2 font-mono text-xs tracking-wider text-zinc-300 uppercase">{fila.grupo}</dt>
             <dd className="order-1">
-              <ul className="flex flex-wrap text-2xl leading-tight font-display text-white">
+              <ul className="flex flex-wrap text-2xl leading-tight font-display text-white bajo:text-xl">
                 {fila.items.map((item, i) => (
                   <li key={item} className="whitespace-nowrap">
                     {item}

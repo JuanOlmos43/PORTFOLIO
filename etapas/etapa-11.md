@@ -15,7 +15,7 @@ tanto que el texto no se leía, y había que girar la rueda 13 veces para pasar 
 - El video arranca solo y sin sonido al llegar, se repite y se puede pausar. Al repetirse se deshace y se rearma con la
   trama de puntos, y la barra del proyecto muestra por dónde va. Se baja recién al acercarse a la sección.
 - Con "reducir movimiento": imagen quieta; se reproduce con un clic.
-- **Escritorio y celular:** la barra de la óptica está partida en dos, con un ícono sobre cada mitad. Antes era un selector
+- **Escritorio y celular:** la barra de la óptica está partida en dos. Antes era un selector
   junto al video, pero era fácil pasar de largo sin ver la versión de celular. El video de celular también es 16:9, con
   el teléfono dibujado adentro: al cambiar, el recuadro no se mueve y el texto queda igual.
   Cuando termina un video pasa solo al otro, con las partículas, y así en ciclo. La rueda sigue yendo de a una parada.
@@ -91,14 +91,19 @@ En Android, un deslizamiento fuerte sigue unas 3 pantallas después de soltar: s
 Formación y Stack de una. No hay una medida oficial para esto.
 
 - **Tope al envión** (`hooks/useEnvionCorto.ts`): con el dedo apoyado y en los deslizamientos suaves, el scroll es el del
-  teléfono. Si iba a seguir más de 0,3 pantallas, se acorta: como mucho 0,65, frenando de a poco y sin imán a ningún punto.
-- **Más lugar al final:** Formación y Stack ocupan casi una pantalla cada uno.
+  teléfono. Si iba a seguir más de 0,3 pantallas, se acorta: como mucho 0,65, frenando de a poco.
+- **Imán suave** (mismo archivo): si al soltar el dedo la página iba a frenar cerca de una sección (inicio, Sobre mí, Cómo
+  trabajo, Proyectos, Formación con Stack, Contacto), frena justo ahí. Es el mismo movimiento, un poco más corto o más
+  largo: no arranca desde quieto. Deslizando despacio no actúa. El imán del navegador (`scroll-snap`) queda apagado en ese
+  caso: los dos juntos se peleaban, y por eso Proyectos a veces se sentía brusco.
+- **Formación y Stack van juntos en una pantalla.** Se probó darle casi una a cada uno y quedaban muy separados.
+- **Sin íconos de monitor y teléfono** sobre la barra de la óptica: queda solo la barra partida en dos.
 - **La imagen del último proyecto se deshace apenas se empieza a salir.** Antes empezaba cuando ya casi no se veía.
 - En la computadora no cambia nada.
 
 ## Pendiente
 
-- **Que Juan pruebe en su teléfono el tope al envión** (ver abajo). En iPhone no se aplica: no se pudo probar.
+- **Que Juan pruebe en su teléfono el imán suave.** En iPhone no se aplica: no se pudo probar.
 - Las pruebas son simuladas, en Chromium; en iPhone no se probó.
 - **Versión vertical para teléfonos:** ahí el recuadro mide unos 330 px de ancho y el texto de los videos casi no se lee.
   Sin decidir.

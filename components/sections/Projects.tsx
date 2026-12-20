@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useLenis } from "lenis/react";
-import { ANCHOS_VIDEO, PARADAS, PROJECTS, type AnchoVideo, type Project, type Vista } from "@/data/projects";
+import { ANCHOS_VIDEO, PARADAS, PROJECTS, type AnchoVideo, type Project } from "@/data/projects";
 import { Letras } from "@/components/ui/Letras";
 import { armarLetras, desarmarLetras } from "@/lib/letras";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -48,6 +48,7 @@ const PUNTO = "pointer-events-none absolute left-0 size-px snap-always";
 const SEGUNDOS_CAMBIO = 1.3; // lo que tarda el salto entre paradas (partículas incluidas)
 const ESPERA_LLEGADA = 0.4; // s que se le da a las partículas para terminar de acomodarse al llegar a la sección
 const SEGUNDOS_ENTRADA = 0.6; // lo que tarda en acomodarse en la parada al entrar a la sección con la rueda
+const SEGUNDOS_CENTRADO = 0.8; // lo mismo con el dedo: sale despacio, porque la página ya estaba quieta
 const ESPERA_ENTRADA = 1000; // ms que no se pasa de proyecto al entrar: el envión con que se venía no cuenta
 const QUIETO = 140; // ms sin rueda (o, con el dedo, sin moverse) para dar por terminado el scroll
 const CASI = 0.3; // parte de la pantalla que puede faltar para que la sección termine de acomodarse sola
@@ -197,23 +198,6 @@ function salirTexto(panel: Element) {
 /* Todo el texto junto, sin escalonar: se desvanece en `duration` segundos o, con 0, se esconde ya. */
 function esconderTexto(panel: Element, duration = 0) {
   moverTexto(panel, (letras, extras) => [gsap.to([...letras, ...extras], { opacity: 0, duration, ease: "power2.out" })]);
-}
-
-function Icono({ vista }: { vista: Vista }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-4"
-    >
-      <path d={vista === "escritorio" ? "M3 4h18v12H3zM8 20.5h8M12 16v4.5" : "M7 2.5h10v19H7zM11 18.5h2"} />
-    </svg>
-  );
 }
 
 /* Barra de progreso de una parada. La llena el video (ver llenarBarra). */
@@ -805,7 +789,7 @@ export default function Projects() {
       const margen = window.innerHeight * (document.documentElement.hasAttribute(ATRIBUTO_SALIENDO) ? APENAS : CASI);
       const lejos = (y < st.start || y > lugar(ULTIMA)) && falta > margen;
       if (lejos || falta < 1) return olvidarEntrada();
-      lenis.scrollTo(destino, reduced ? { immediate: true } : { duration: SEGUNDOS_ENTRADA });
+      lenis.scrollTo(destino, reduced ? { immediate: true } : { duration: SEGUNDOS_CENTRADO, easing: (t) => t * t * (3 - 2 * t) });
     }
     function programarCentrado() {
       window.clearTimeout(quieto);
@@ -1001,7 +985,7 @@ export default function Projects() {
 
         {/*
           Pestañas con una barra de progreso por video. El proyecto que tiene dos (escritorio y celular) lleva la barra
-          partida, con un ícono sobre cada mitad. Alineadas abajo, para que todas las barras queden a la misma altura.
+          partida en dos. Alineadas abajo, para que todas las barras queden a la misma altura.
         */}
         <div
           data-marco
@@ -1023,13 +1007,8 @@ export default function Projects() {
                         aria-label={`${project.title}, en ${vista}`}
                         aria-current={parada === k ? "true" : undefined}
                         title={vista === "escritorio" ? "En escritorio" : "En el celular"}
-                        className={`flex-1 pt-1 transition-colors ${
-                          parada === k ? "text-white" : "text-zinc-500 hover:text-zinc-300"
-                        }`}
+                        className="flex-1 pt-6"
                       >
-                        <span className="mb-2 block">
-                          <Icono vista={vista} />
-                        </span>
                         <Barra ref={anotarBarra(k)} />
                       </button>
                     ))}

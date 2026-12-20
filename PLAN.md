@@ -160,7 +160,7 @@ Decidido en la etapa 11 (reemplaza a las capturas de la etapa 7):
 
 - **Videos en Proyectos:** cada proyecto muestra un video corto en 16:9, sin sonido, que arranca solo al llegar y se pausa
   con un clic en la imagen. Una vuelta de rueda, o un deslizamiento con el dedo = un video. La óptica tiene dos, escritorio y celular: la barra se parte
-  en dos, con un ícono sobre cada mitad, y al terminar uno pasa solo al otro, en ciclo. Los demás se repiten.
+  en dos, y al terminar uno pasa solo al otro, en ciclo. Los demás se repiten.
 - Se probó como idea que los tres proyectos pasaran solos, de corrido, y Juan prefirió dejarlo así: se avanza con la rueda.
 - **Nitidez:** el recuadro se ajusta al ancho exacto del video (1120, 1536 o 1920 px), porque el reescalado del navegador
   ablanda el texto. Se baja un solo tamaño, y recién al acercarse a la sección.

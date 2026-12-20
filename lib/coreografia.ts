@@ -28,6 +28,10 @@ export const ATRIBUTO_PARTICULAS = "data-particulas";
 
 /* Los puntos donde frena cada video de Proyectos (Projects.tsx). El envión del dedo no los pasa (hooks/useEnvionCorto.ts). */
 export const PUNTOS_PROYECTOS = "[data-punto-proyecto]";
+/* En celular, las secciones donde la página frena con suavidad si iba a quedar cerca (hooks/useEnvionCorto.ts). */
+export const IMANES = "[data-iman]";
+/* Atributo en <html> cuando el envión del dedo lo maneja useEnvionCorto (apaga el imán del navegador). */
+export const ATRIBUTO_ENVION = "data-envion";
 
 /* Segundos que tardan las partículas en deshacer una imagen y armar la siguiente. */
 export const PAUSA_CAMBIO_PROYECTO = 1.1;
