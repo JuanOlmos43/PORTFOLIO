@@ -1,5 +1,5 @@
 import { STACK } from "@/data/stack";
-import { ETIQUETA } from "@/lib/estilos";
+import { DATO, ETIQUETA, FILA } from "@/lib/estilos";
 
 /*
   Stack: franja compacta, solo texto. Misma fila que Formación (al lado): lo grande en serif arriba y el
@@ -13,8 +13,8 @@ export default function Stack() {
       </h2>
       <dl className="mt-6 max-md:mt-5 bajo:mt-3">
         {STACK.map((fila) => (
-          <div key={fila.grupo} className="grid gap-1 border-t border-zinc-800 py-4 max-md:py-3.5 bajo:py-2">
-            <dt className="order-2 font-mono text-xs tracking-wider text-zinc-300 uppercase">{fila.grupo}</dt>
+          <div key={fila.grupo} className={FILA}>
+            <dt className={`order-2 ${DATO}`}>{fila.grupo}</dt>
             <dd className="order-1">
               <ul className="flex flex-wrap text-2xl leading-tight font-display text-white bajo:text-xl">
                 {fila.items.map((item, i) => (

@@ -6,11 +6,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { PERSONAL } from "@/data/personal";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { ETIQUETA } from "@/lib/estilos";
+import { APAGADO, ETIQUETA } from "@/lib/estilos";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
-
-const APAGADA = 0.18; // opacidad de las palabras que todavía no se iluminaron
 
 /*
   Sobre mí: una frase larga que se ilumina palabra por palabra al bajar, atada al scroll.
@@ -27,7 +25,7 @@ export default function About() {
       if (reduced) return;
       gsap.fromTo(
         ".palabra",
-        { opacity: APAGADA },
+        { opacity: APAGADO },
         {
           opacity: 1,
           ease: "none",

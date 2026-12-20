@@ -1,6 +1,7 @@
 import { PERSONAL } from "@/data/personal";
 import { Boton } from "@/components/ui/Boton";
 import { Letras } from "@/components/ui/Letras";
+import { ETIQUETA } from "@/lib/estilos";
 
 /*
   Inicio. Todo el texto es HTML real: se lee aunque el canvas de partículas no cargue.
@@ -54,7 +55,7 @@ export default function Hero() {
 
       <p
         aria-hidden="true"
-        className="animate-aparecer absolute right-6 bottom-6 hidden font-mono text-xs tracking-wider text-zinc-400 uppercase [animation-delay:1900ms] md:block md:right-12 lg:right-20"
+        className={`animate-aparecer absolute right-6 bottom-6 hidden ${ETIQUETA} [animation-delay:1900ms] md:block md:right-12 lg:right-20`}
       >
         Bajá ↓
       </p>

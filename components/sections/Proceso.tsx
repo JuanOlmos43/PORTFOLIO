@@ -6,7 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { PROCESO } from "@/data/proceso";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { ETIQUETA } from "@/lib/estilos";
+import { APAGADO, ETIQUETA } from "@/lib/estilos";
+import { numero } from "@/lib/numero";
 import {
   ALTURA_TRAZO_CELULAR,
   EVENTO_TRAZO,
@@ -17,7 +18,6 @@ import {
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const APAGADO = 0.18; // opacidad de los pasos a los que todavía no llegó el hilo (como en Sobre mí)
 // El hilo pasa un poco del último nudo (para que se encienda entero) y, en escritorio, termina antes de que
 // la sección se suelte: el último tramo del scroll muestra los cuatro pasos encendidos.
 const MARGEN = 0.04;
@@ -115,7 +115,7 @@ export default function Proceso() {
                 className={`absolute top-0 left-0 block size-7 rounded-full border border-zinc-500 bg-black md:relative md:size-8 ${SIN_PARTICULAS}`}
               />
               <p className="font-mono text-xs tracking-wider text-zinc-400 md:mt-8">
-                {String(i + 1).padStart(2, "0")}
+                {numero(i)}
               </p>
               <h3 className="mt-2 text-3xl leading-none font-display md:text-4xl">{paso.titulo}</h3>
               <p className="mt-4 max-w-sm leading-relaxed text-zinc-300">{paso.texto}</p>

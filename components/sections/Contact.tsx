@@ -10,7 +10,7 @@ import { Boton } from "@/components/ui/Boton";
 import { Letras } from "@/components/ui/Letras";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { armarLetras, desarmarLetras } from "@/lib/letras";
-import { ETIQUETA } from "@/lib/estilos";
+import { ENLACE, ETIQUETA } from "@/lib/estilos";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -38,7 +38,7 @@ const ESTILO_CAMPO =
 function Campo({ id, campo, error, children }: { id: string; campo: Campo; error?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="block w-fit bg-black pr-2 font-mono text-xs tracking-wider text-zinc-400 uppercase">
+      <label htmlFor={id} className={`block w-fit bg-black pr-2 ${ETIQUETA}`}>
         {CONTACTO.campos[campo].etiqueta}
       </label>
       <div className="mt-2">{children}</div>
@@ -177,7 +177,7 @@ export default function Contact() {
             href={PERSONAL.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="border-b border-zinc-600 pb-0.5 transition-colors hover:border-acento"
+            className={ENLACE}
           >
             LinkedIn ↗
           </a>

@@ -1,5 +1,6 @@
 import type { Project } from "@/data/projects";
 import { Letras } from "@/components/ui/Letras";
+import { ENLACE, ETIQUETA } from "@/lib/estilos";
 
 /* El texto de un proyecto. Las clases "letra" y "extra" son las que mueve animarTexto.ts. */
 export function TextoProyecto({ project, i }: { project: Project; i: number }) {
@@ -8,7 +9,7 @@ export function TextoProyecto({ project, i }: { project: Project; i: number }) {
       data-panel={i}
       className={`panel flex flex-col [grid-area:pila] ${i === 0 ? "" : "invisible opacity-0"}`}
     >
-      <p className="extra font-mono text-xs tracking-wider text-zinc-400 uppercase">
+      <p className={`extra ${ETIQUETA}`}>
         {project.role}
       </p>
       <h3 className="mt-4 text-5xl leading-[0.95] font-display bajo:mt-2 bajo:text-4xl md:text-6xl xl:text-[clamp(2.75rem,3.65vw,3.75rem)]">
@@ -34,7 +35,7 @@ export function TextoProyecto({ project, i }: { project: Project; i: number }) {
             href={project.link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="border-b border-zinc-600 pb-0.5 transition-colors hover:border-acento"
+            className={ENLACE}
           >
             {project.link.label} →
           </a>

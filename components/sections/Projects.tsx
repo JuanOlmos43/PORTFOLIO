@@ -6,6 +6,7 @@ import { useLenis } from "lenis/react";
 import { PARADAS, PROJECTS } from "@/data/projects";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ETIQUETA } from "@/lib/estilos";
+import { numero } from "@/lib/numero";
 import { Pestanas } from "@/components/sections/proyectos/Pestanas";
 import { TextoProyecto } from "@/components/sections/proyectos/TextoProyecto";
 import { VideoProyecto } from "@/components/sections/proyectos/VideoProyecto";
@@ -26,8 +27,6 @@ const LARGO = "relative [--paso:60svh] pointer-coarse:[--paso:100svh] h-[calc(10
   fuerte que sea el envión con que se llega, no se cruza la sección entera de un solo deslizamiento.
 */
 const PUNTO = "pointer-events-none absolute left-0 size-px snap-always";
-
-const numero = (i: number) => String(i + 1).padStart(2, "0");
 
 /*
   Proyectos en sección fija: al bajar, la sección queda quieta y la rueda pasa de un video

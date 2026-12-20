@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Analytics } from "@vercel/analytics/next";
 import { META } from "@/data/meta";
+import { PERSONAL } from "@/data/personal";
 import { URL_SITIO } from "@/lib/sitio";
 
 /* ──────────────────────────────────────────────
@@ -36,15 +37,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(URL_SITIO),
   title: {
     default: META.title,
-    template: "%s | Juan Emanuel Olmos",
+    template: `%s | ${PERSONAL.name}`,
   },
   description: META.description,
   keywords: [...META.keywords],
-  authors: [{ name: "Juan Emanuel Olmos" }],
+  authors: [{ name: PERSONAL.name }],
   alternates: { canonical: "/" },
   openGraph: {
     url: "/",
-    siteName: "Juan Emanuel Olmos",
+    siteName: PERSONAL.name,
     title: META.title,
     description: META.description,
     type: "website",
