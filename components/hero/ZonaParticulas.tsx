@@ -5,7 +5,7 @@ import { getImageProps } from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import type { RetratoParticulas } from "@/lib/particulas";
+import type { RetratoParticulas } from "@/lib/particulas/motor";
 import { PARADAS } from "@/data/projects";
 import {
   ALTURA_TRAZO_CELULAR,
@@ -65,7 +65,7 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
     let limpiar = () => {};
 
     // Three.js se baja aparte: no demora la página, y con "reducir movimiento" no se baja nunca.
-    Promise.all([cargarImagen(RETRATO), import("@/lib/particulas")])
+    Promise.all([cargarImagen(RETRATO), import("@/lib/particulas/motor")])
       .then(([imagen, { crearRetratoParticulas }]) => {
         if (cancelado) return;
         const recuadro = document.querySelector<HTMLElement>("[data-destino-particulas]");

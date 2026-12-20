@@ -1,6 +1,6 @@
 /*
   Cómo trabajo: los pasos del proceso. Las partículas arman un nudo por paso (el shader de
-  lib/particulas.ts admite exactamente cuatro).
+  lib/particulas/shaders.ts admite exactamente cuatro).
 */
 export const PROCESO = [
   {

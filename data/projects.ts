@@ -106,7 +106,7 @@ export interface Parada {
 }
 
 /*
-  Paradas de la rueda, en el orden en que se recorren: una por video. Las partículas (lib/particulas.ts) arman la
+  Paradas de la rueda, en el orden en que se recorren: una por video. Las partículas (lib/particulas/) arman la
   primera imagen de cada una y las identifican por su lugar en esta lista.
 */
 export const PARADAS: Parada[] = PROJECTS.flatMap((p, proyecto) =>
