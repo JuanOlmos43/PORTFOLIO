@@ -12,6 +12,7 @@ import { armarLetras, desarmarLetras } from "@/lib/letras";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ETIQUETA } from "@/lib/estilos";
 import {
+  IMANES,
   ATRIBUTO_PARTICULAS,
   EVENTO_CAPTURA,
   EVENTO_CUADRO,
@@ -60,6 +61,7 @@ const ADENTRO = 0.1; // parte de la pantalla que queda adentro de la sección al
 const APENAS = 0.1; // lo mismo, si el dedo se estaba yendo de la sección: más que esto, se lo deja ir
 const ATRIBUTO_SALIENDO = "data-saliendo"; // en <html>: el dedo se va de la sección y no hay que frenarlo (globals.css)
 const LENTO = 0.6; // px/ms: si el dedo va más despacio que esto al llegar a la sección, no la acomoda el navegador
+const ATRIBUTO_LEJOS = "data-lejos"; // en <html>: entre el dedo y la sección hay otra (globals.css)
 const ATRIBUTO_LENTO = "data-lento"; // en <html>: el dedo viene despacio (globals.css)
 const ESPERA_GESTO = 90; // ms sin ruedita para considerar que empezó otro gesto (trackpad con inercia)
 
@@ -787,6 +789,7 @@ export default function Projects() {
       a veces deja la página unos píxeles antes, y el proyecto no llegaba a aparecer.
     */
     function centrar() {
+      mirarLejos();
       const st = trigger.current;
       if (!st || !lenis || tocando.current || lenis.isScrolling === "smooth") return;
       const lugar = (k: number) => st.start + paradaDe(k) * (st.end - st.start);
@@ -806,8 +809,24 @@ export default function Projects() {
     }
     // Deslizamiento en curso: dónde empezó, y si pasa de video ("video"), si es de la página ("pagina") o no se sabe (null).
     let gesto = { x: 0, y: 0, dentro: false, lado: 0, es: null as "video" | "pagina" | null, listo: false };
+    /*
+      El freno del navegador a veces tiraba desde muy lejos: desde "Sobre mí" o Contacto llevaba directo a Proyectos, sin
+      parar en la sección del medio. Si hay una en el medio, se apaga. Se mira al quedar quieta la página, para que ya esté
+      al empezar el gesto. En iPhone no: ahí no hay otra cosa que frene un envión fuerte (hooks/useImanSuave.ts).
+    */
+    function mirarLejos() {
+      const st = trigger.current;
+      if (!st || lenis?.isIos) return;
+      const y = window.scrollY;
+      const aire = window.innerHeight * APENAS;
+      const hay = Array.from(document.querySelectorAll(IMANES), (el) => el.getBoundingClientRect().top + y).some((p) =>
+        y < st.start ? p > y + aire && p < st.start - 1 : p < y - aire && p > st.end + 1,
+      );
+      document.documentElement.toggleAttribute(ATRIBUTO_LEJOS, hay);
+    }
     const alTocar = (e: TouchEvent) => {
       tocando.current = true;
+      mirarLejos();
       dedoY = e.touches[0].clientY;
       const st = trigger.current;
       const dentro = !!st && window.scrollY >= st.start - 1 && window.scrollY <= st.end + 1;
@@ -921,6 +940,7 @@ export default function Projects() {
       zona?.removeEventListener("touchmove", alDeslizar);
       document.removeEventListener("touchmove", alMoverDedo);
       document.documentElement.removeAttribute(ATRIBUTO_SALIENDO);
+      document.documentElement.removeAttribute(ATRIBUTO_LEJOS);
       marcarLento(false);
       document.removeEventListener("touchend", alSoltar);
       document.removeEventListener("touchcancel", alSoltar);

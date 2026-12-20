@@ -74,12 +74,13 @@
 /* Con el dedo el scroll es el del teléfono, inercia incluida. Acá se le pide que frene en cada video de Proyectos (los
    puntos están en Projects.tsx); en el resto de la página no hay puntos. Se apaga mientras Lenis mueve la página, porque
    pelearían. Cuando el dedo se está yendo de Proyectos, sus puntos no cuentan: tiraban para atrás. Si llega
-   despacio, tampoco: arrancaba de golpe, y la acomoda Projects.tsx de a poco. */
+   despacio, tampoco: arrancaba de golpe, y la acomoda Projects.tsx de a poco.
+   Y si hay otra sección en el medio, tampoco: se la salteaba. */
 @media (pointer: coarse) {
   html:not(.lenis-smooth) {
     scroll-snap-type: y proximity;
   }
-  html:is([data-saliendo], [data-lento]) [data-punto-proyecto] {
+  html:is([data-saliendo], [data-lento], [data-lejos]) [data-punto-proyecto] {
     scroll-snap-align: none;
   }
 }

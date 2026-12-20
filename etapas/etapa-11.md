@@ -96,8 +96,11 @@ Formación y Stack de una. No hay una medida oficial para esto.
   pantallas de una sección, la termina de acomodar. El del navegador (`scroll-snap`) se probó y se sentía muy fuerte: no
   se puede regular. Queda solo en los videos de Proyectos, y solo si se llega con envión: llegando despacio arrancaba de
   golpe, así que ahí la página se acomoda con un movimiento de alrededor de un segundo.
-- **Solo los envíos muy rápidos se frenan** (más de 2,8 px/ms, mismo archivo): la página desacelera hasta la sección
-  siguiente. Pedírselo al navegador en el momento no sirvió: llega tarde. Los normales no se tocan. En iPhone no actúa.
+- **Un envión no se saltea secciones** (mismo archivo): al soltar se calcula dónde terminaría y, si pasa de largo la
+  siguiente, la página desacelera hasta ella. Los demás no se tocan. Mirar solo la velocidad no alcanzaba, y pedírselo al
+  navegador en el momento tampoco: llega tarde. En iPhone no actúa.
+- **El imán del navegador de Proyectos se apaga si hay otra sección en el medio:** a veces tiraba desde muy lejos y llevaba
+  de Sobre mí o de Contacto directo a Proyectos.
 - **Proyectos queda fijo con CSS** (`sticky`) y no con el `pin` de ScrollTrigger: con un envión rápido, el código llegaba
   tarde, la sección aparecía corrida y se veían pantallas superpuestas.
 - **Entre un cambio de video y otro pasa al menos un segundo:** con menos, deslizando rápido se mezclaban las imágenes.
