@@ -35,8 +35,9 @@ npm run build      # build de producción
 
 - `app/` — layout, página principal y rutas
 - `components/sections/` — secciones de la página (inicio, Sobre mí, Cómo trabajo, Proyectos, Formación, Stack y Contacto)
+- `components/sections/proyectos/` — las partes de Proyectos (escena, gestos, trama, pestañas)
 - `components/layout/`, `components/ui/` — barra superior, scroll suave, footer y piezas reutilizables
-- `components/hero/` — canvas de partículas (motor en `lib/particulas.ts`)
+- `components/hero/` — canvas de partículas (motor en `lib/particulas/`)
 - `data/` — textos, proyectos, stack y datos personales
 - `hooks/`, `lib/` — hooks, motor de partículas y efectos de texto
 - `public/` — imágenes, videos de los proyectos y CV

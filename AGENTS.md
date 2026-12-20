@@ -6,7 +6,7 @@ El repo es **público**: nada de este archivo puede tener datos privados.
 
 ## Qué es
 
-Portfolio personal en Next.js (una sola página + página del caso de estudio). Se está rediseñando:
+Portfolio personal en Next.js, de una sola página. Está publicado y se sigue mejorando por etapas:
 **`PLAN.md` es la fuente de verdad** (visión, guion, datos, etapas) y cada etapa se detalla en
 `etapas/etapa-N.md`. Leé los dos antes de tocar nada.
 
@@ -16,7 +16,7 @@ Portfolio personal en Next.js (una sola página + página del caso de estudio). 
   (qué se hizo, cómo probarlo, qué quedó pendiente).
 - **Mostrar antes de aplicar** cualquier decisión de diseño o de texto. Ser crítico: no darle la razón
   a Juan por defecto; si algo no conviene, decirlo y proponer otra cosa.
-- **Ramas:** `master` es lo publicado en Vercel y no se toca hasta el final. El trabajo va en `feat/rediseno`.
+- **Ramas:** `master` es lo publicado en Vercel. El trabajo va en `feat/rediseno` y pasa a `master` cuando Juan lo pide.
   No hacer push ni publicar sin que Juan lo pida.
 - **Commits** chicos, en español, con prefijo convencional (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`).
 - Trabajar en esta carpeta, sin worktree: `inspiracion/` no está en git.
@@ -33,7 +33,7 @@ npm run build      # build de producción
 ```
 
 Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visible, probarlo en
-`npm run dev` y revisar la consola del navegador. No hay previews: se publica al final.
+`npm run dev` y revisar la consola del navegador. No hay previews: se prueba en la compu y se publica cuando Juan lo pide.
 
 ## Stack y versiones
 
@@ -54,18 +54,22 @@ Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visibl
 
 - `app/` — layout, página principal y rutas.
 - `components/sections/` — secciones de la página; `components/layout/` — piezas comunes;
+  `components/sections/proyectos/` — las partes de Proyectos: `paradas.ts` (dónde cae cada video en el scroll), `useEscena.ts`
+  (llegada, cambio y salida), `useGestos.ts` (la rueda y el dedo; antes de tocarlo, leer `etapas/etapa-11.md`), la trama, el
+  texto, la medida del video y las pestañas;
   `components/ui/` — botón, enlace del menú y texto en letras (`Letras`), reusados en varias secciones;
   `components/hero/` — canvas de partículas (envuelve toda la página menos el pie).
 - `data/` — textos, datos personales, proyectos y stack. Los datos van acá, no escritos en los componentes.
 - `hooks/`, `lib/` — hooks, lo que coordina las partículas con las secciones (`lib/coreografia.ts`), el
   scroll con el dedo (`hooks/useImanSuave.ts`, `lib/inercia.ts`; antes de tocarlo, leer `etapas/etapa-11.md`), el
-  motor de partículas (`lib/particulas.ts`), el efecto de letras (`lib/letras.ts`) y clases compartidas
-  (`lib/estilos.ts`).
+  motor de partículas (`lib/particulas/`: valores ajustables, shaders, muestreo de imágenes y motor), el efecto de letras
+  (`lib/letras.ts`) y estilos compartidos (`lib/estilos.ts`).
 - `public/` — imágenes (en `.webp`), videos de los proyectos y CV. Un video regrabado va con otro nombre (`-v2`, `-v3`…):
   con el mismo, Next y el navegador siguen mostrando el anterior.
 
 ## Convenciones de código
 
+- Una ref que se le pasa a un hook propio termina en `Ref` (`seccionRef`): si no, ESLint no deja modificarla.
 - TypeScript estricto. Alias `@/` para importar desde la raíz.
 - `"use client"` solo en los componentes que lo necesitan (estado, efectos, animación, APIs del navegador).
 - Estilos con clases de Tailwind; nada de CSS suelto salvo en `app/globals.css`.
@@ -78,7 +82,7 @@ Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visibl
 
 Español rioplatense (vos), cortos y sin exagerar. Nada de frases de marketing ni títulos inflados.
 
-## Confidencialidad (caso de estudio de la gestión de óptica)
+## Confidencialidad (proyecto de la gestión de óptica)
 
 - Nunca nombrar el comercio, su marca ni su ciudad, ni en textos, ni en nombres de archivo, ni en metadatos.
   El rubro sí se puede decir ("una óptica").

@@ -11,13 +11,13 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
   aprueba antes de pasar.
 - **Mostrar antes de aplicar** cuando haya una decisión de diseño o de texto. Ser crítico: no darle la razón
   a Juan por defecto.
-- **Rama `feat/rediseno`.** `master` es lo publicado en Vercel y no se toca hasta el final. Commits chicos, en español, con prefijo convencional (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`), como el historial del repo.
+- **Rama `feat/rediseno`.** `master` es lo publicado en Vercel; el trabajo pasa ahí cuando Juan lo pide. Commits chicos, en español, con prefijo convencional (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`), como el historial del repo.
   Trabajar en esta carpeta, sin worktree: `inspiracion/` no está en git.
-- **Se prueba en la compu** (`npm run dev` y `npm run build`). Sin previews: se publica al final.
+- **Se prueba en la compu** (`npm run dev` y `npm run build`). Sin previews: se publica cuando Juan lo pide.
 - **Textos** en español rioplatense, cortos y sin exagerar.
 - **Documentación de librerías:** consultar Context7 antes de escribir código con una API (Next, GSAP,
   Lenis, Three.js…): las versiones cambian. Skills útiles: `frontend-design`, `modern-web-guidance`.
-- **Confidencialidad** (caso de estudio de la gestión de óptica): se puede decir el rubro ("una óptica"),
+- **Confidencialidad** (proyecto de la gestión de óptica): se puede decir el rubro ("una óptica"),
   pero nunca el nombre del comercio, su marca ni la ciudad;
   sin datos reales (precios, stock, proveedores, clientes), capturas solo con datos inventados, sin enlazar
   el repo ni la app publicada. La carpeta del sistema es **solo lectura** (ruta en `inspiracion/privado.md`):
@@ -58,7 +58,7 @@ de gastos.
 
 ## Dirección visual (decidida en la etapa 3)
 
-Los valores exactos están al principio de `lib/particulas.ts`.
+Los valores exactos están en `lib/particulas/valores.ts`.
 
 - **Retrato:** puntillismo (puntos repartidos parejo con difusión de error, rasgos realzados). Se
   descartaron los puntos al azar (parecía estática) y la trama de semitono (se ve impresa y quieta).
@@ -227,4 +227,5 @@ capas separadas y con relieve según la luz de la foto) y no convenció a Juan. 
       Publicado el 20/12. → `etapas/etapa-12.md`
 - [x] **13. Revisión de diseño con Impeccable:** Sobre mí, CV en Contacto, títulos de Proyectos y formulario. Publicado el 20/12.
       → `etapas/etapa-13.md`
-- [ ] **14. Estructura del código:** módulos grandes, código repetido y `AGENTS.md` al día. → `etapas/etapa-14.md`
+- [ ] **14. Estructura del código:** Proyectos y las partículas separados por tema, código repetido, arranque más liviano y
+      `AGENTS.md` al día. Hecha, sin publicar: falta que Juan la pruebe en su teléfono. → `etapas/etapa-14.md`
