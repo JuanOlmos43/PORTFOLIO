@@ -58,6 +58,7 @@ Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visibl
   `components/hero/` — canvas de partículas (envuelve toda la página menos el pie).
 - `data/` — textos, datos personales, proyectos y stack. Los datos van acá, no escritos en los componentes.
 - `hooks/`, `lib/` — hooks, lo que coordina las partículas con las secciones (`lib/coreografia.ts`), el
+  scroll con el dedo (`hooks/useImanSuave.ts`, `lib/inercia.ts`; antes de tocarlo, leer `etapas/etapa-11.md`), el
   motor de partículas (`lib/particulas.ts`), el efecto de letras (`lib/letras.ts`) y clases compartidas
   (`lib/estilos.ts`).
 - `public/` — imágenes (en `.webp`), videos de los proyectos y CV. Un video regrabado va con otro nombre (`-v2`, `-v3`…):

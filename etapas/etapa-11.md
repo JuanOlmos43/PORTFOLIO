@@ -1,6 +1,6 @@
 # Etapa 11 — Videos en Proyectos
 
-**Publicada el 20/12. Después, ajustes para el dedo (ver "En el celular").** Leer antes: `PLAN.md`, `AGENTS.md` y `etapas/etapa-7.md`.
+**Cerrada y publicada el 20/12, con el scroll probado por Juan en su teléfono.** Leer antes: `PLAN.md`, `AGENTS.md` y `etapas/etapa-7.md`.
 
 ## Qué se busca
 
@@ -90,7 +90,7 @@ Nombre, logo, marcas, proveedores, precios y fotos inventados. Revisar cada vide
 En Android, un deslizamiento fuerte sigue unas 3 pantallas después de soltar: sirve para listas largas, pero acá cruzaba
 Formación y Stack de una. No hay una medida oficial para esto.
 
-- **El envión es el del teléfono,** salvo los muy rápidos. Se probó acortarlos todos con código (un tope y un imán propio): pasaba las pruebas,
+- **El envión es el del teléfono,** salvo cuando se va a saltear una sección. Se probó acortarlos todos con código (un tope y un imán propio): pasaba las pruebas,
   pero en el teléfono de Juan se sentía peor. No volver a hacerlo.
 - **Imán mínimo en las secciones** (`hooks/useImanSuave.ts`): si después de un envión la página frenó a menos de 0,18
   pantallas de una sección, la termina de acomodar. El del navegador (`scroll-snap`) se probó y se sentía muy fuerte: no
@@ -107,15 +107,13 @@ Formación y Stack de una. No hay una medida oficial para esto.
 - **Formación y Stack van juntos en una pantalla.** Se probó darle casi una a cada uno y quedaban muy separados.
 - **Sin íconos de monitor y teléfono** sobre la barra de la óptica: queda solo la barra partida en dos.
 - **La imagen del último proyecto se deshace apenas se empieza a salir.** Antes empezaba cuando ya casi no se veía.
-- En la computadora no cambia nada.
+- En la computadora se ve igual: ahí solo cambió cómo queda fija la sección.
 
-## Pendiente
+## Quedó para más adelante
 
-- **Que Juan pruebe en su teléfono el imán mínimo.**
-- Las pruebas son simuladas, en Chromium; en iPhone no se probó.
+- **iPhone:** no se probó. Ahí no actúa el freno que evita saltearse secciones.
 - **Versión vertical para teléfonos:** ahí el recuadro mide unos 330 px de ancho y el texto de los videos casi no se lee.
   Sin decidir.
-- **Publicar:** pasar a `master` cuando Juan lo pida.
 
 ## Decidido (19/12)
 
