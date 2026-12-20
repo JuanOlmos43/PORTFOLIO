@@ -1,6 +1,6 @@
 # Etapa 12 — Las frases del sitio
 
-**Borrador: falta el OK de Juan.** Leer antes: `PLAN.md`, `AGENTS.md` y `etapas/etapa-4.md`.
+**Cerrada y publicada el 20/12.** Leer antes: `PLAN.md`, `AGENTS.md` y `etapas/etapa-4.md`.
 
 ## Qué se busca
 
@@ -31,3 +31,26 @@ Están todos en `data/`:
 ## Cómo se trabaja
 
 Sección por sección: dos o tres opciones de cada frase, Juan elige o corrige, y recién ahí se aplica.
+
+## Qué no cerraba
+
+Una persona que vio el sitio le marcó a Juan que los proyectos mezclaban tiempos verbales y contaban el proceso en vez de
+qué es cada uno, y que la frase del inicio y Sobre mí sonaban a marketing.
+
+## Cómo quedó
+
+- **Inicio:** "Hago sistemas de gestión para negocios, en Paraná o a distancia." A Juan no lo convence del todo, pero la
+  prefirió a las alternativas.
+- **Sobre mí:** qué estudió y estudia, qué le gusta hacer y qué busca. Sin la facultad (está en Formación) y sin nombrar
+  proyectos (se ven más abajo).
+- **Proyectos:** qué es cada uno y para qué se usa. "Para un cliente" en lugar de "Freelance". Como la etiqueta quedaba en
+  dos renglones, se le sacó el número, y también a las pestañas.
+- **Cómo trabajo:** los mismos cuatro títulos, que son los que busca un reclutador, con frases que entiende cualquiera.
+- **Contacto:** sin cambios.
+- **Google e imagen para compartir:** al día. En la imagen se reemplazó solo la frase, sobre la misma cara; si cambia la del
+  inicio, hay que rehacerla.
+
+## Para tener en cuenta
+
+- "Último año" en Sobre mí y "77 %" en Formación (`data/education.ts`) se desactualizan: revisarlos juntos.
+- En teléfonos de 320 px, "Inmobiliaria" se corta en la pestaña y la etiqueta ocupa dos renglones.

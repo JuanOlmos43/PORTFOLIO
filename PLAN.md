@@ -40,8 +40,8 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
 ## Guion del sitio (borrador, se ajusta después del prototipo)
 
 1. **Inicio:** partículas que forman la cara (es la entrada: no hay loader aparte). Nombre, "Analista de
-   Sistemas | Analista Funcional | Desarrollo web", "Entiendo cómo trabaja un negocio y armo el
-   sistema que lo ordena.", botones *Ver proyectos* y *Hablemos*.
+   Sistemas | Analista Funcional | Desarrollo web", "Hago sistemas de gestión para negocios,
+   en Paraná o a distancia.", botones *Ver proyectos* y *Hablemos*.
 2. **Sobre mí:** frase larga que se ilumina palabra por palabra al bajar.
 3. **Cómo trabajo:** relevamiento → especificación → desarrollo por etapas → validación (las partículas
    arman el diagrama: un hilo con un nudo por paso).
@@ -168,6 +168,14 @@ Decidido en la etapa 11 (reemplaza a las capturas de la etapa 7):
 
 Contacto: el texto y LinkedIn suben desde abajo como los textos secundarios.
 
+Decidido en la etapa 12 (textos; el detalle está en `etapas/etapa-12.md`):
+
+- **Cada proyecto cuenta qué es y para qué se usa,** en presente. El proceso va solo en Cómo trabajo.
+- **No se dice "freelance"**, porque el dueño de un negocio puede no conocer la palabra: "Para un cliente" en Proyectos y
+  "por mi cuenta" en Sobre mí.
+- **Proyectos sin números repetidos:** queda solo el "01 / 03" de arriba. Las pestañas muestran el nombre; en celular, uno
+  corto (`short` en `data/projects.ts`).
+
 **Descartado en la etapa 10: dar volumen a la cara.** Se probó que girara con el mouse (con un mapa de profundidad, en
 capas separadas y con relieve según la luz de la foto) y no convenció a Juan. Queda el retrato plano. Detalle en
 `etapas/etapa-10.md`.
@@ -209,4 +217,5 @@ capas separadas y con relieve según la luz de la foto) y no convenció a Juan. 
 - [x] ~~**10. Cara en 2,5D**~~ **Descartada** (16/12): se probó y no convenció. → `etapas/etapa-10.md`
 - [x] **11. Videos en Proyectos:** un video corto por proyecto en lugar de las capturas. Publicado el 20/12.
       → `etapas/etapa-11.md`
-- [ ] **12. Las frases del sitio:** borrador, falta el OK de Juan. → `etapas/etapa-12.md`
+- [x] **12. Las frases del sitio:** inicio, Sobre mí, Cómo trabajo, Proyectos, Google y la imagen para compartir.
+      Publicado el 20/12. → `etapas/etapa-12.md`
