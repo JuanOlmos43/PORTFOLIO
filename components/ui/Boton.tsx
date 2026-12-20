@@ -12,7 +12,6 @@ const ESTILOS = {
 type Props = {
   children: string;
   estilo?: keyof typeof ESTILOS;
-  className?: string;
 } & (
   | ({ href: string } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "className">)
   | ({ href?: undefined } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "className">)
@@ -22,10 +21,10 @@ type Props = {
   Botón redondo del sitio (enlace o botón). Al pasar el mouse, el texto se desenfoca y se vuelve a armar
   letra por letra, como los títulos de Proyectos (ver useRearmar).
 */
-export function Boton({ children, estilo = "lleno", className = "", ...props }: Props) {
+export function Boton({ children, estilo = "lleno", ...props }: Props) {
   const ref = useRef<HTMLElement>(null);
   useRearmar(ref);
-  const clases = `inline-flex rounded-full px-6 py-3 text-sm font-medium transition-[border-color,background-color,color,opacity,filter] duration-150 disabled:pointer-events-none disabled:opacity-60 ${ESTILOS[estilo]} ${className}`;
+  const clases = `inline-flex rounded-full px-6 py-3 text-sm font-medium transition-[border-color,background-color,color,opacity,filter] duration-150 disabled:pointer-events-none disabled:opacity-60 ${ESTILOS[estilo]}`;
   const contenido = <Letras texto={children} clase="letra-hover" />;
 
   if (props.href !== undefined) {

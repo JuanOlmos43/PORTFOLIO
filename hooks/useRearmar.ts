@@ -10,12 +10,12 @@ import { armarLetras } from "@/lib/letras";
   desenfocan y se vuelven a armar una por una, como los títulos de Proyectos. Sin "reducir movimiento"
   y solo con mouse (en pantallas táctiles no hay hover).
 */
-export function useRearmar(ref: RefObject<HTMLElement | null>, activo = true) {
+export function useRearmar(ref: RefObject<HTMLElement | null>) {
   const reduced = useReducedMotion();
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !activo || reduced || !window.matchMedia("(hover: hover)").matches) return;
+    if (!el || reduced || !window.matchMedia("(hover: hover)").matches) return;
     const rearmar = () => {
       const letras = el.querySelectorAll(".letra-hover");
       gsap.killTweensOf(letras);
@@ -26,5 +26,5 @@ export function useRearmar(ref: RefObject<HTMLElement | null>, activo = true) {
       el.removeEventListener("pointerenter", rearmar);
       gsap.killTweensOf(el.querySelectorAll(".letra-hover"));
     };
-  }, [ref, activo, reduced]);
+  }, [ref, reduced]);
 }
