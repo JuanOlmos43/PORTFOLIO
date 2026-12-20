@@ -28,6 +28,8 @@ export const ATRIBUTO_PARTICULAS = "data-particulas";
 
 /* Los puntos donde frena cada video de Proyectos (Projects.tsx). */
 export const PUNTOS_PROYECTOS = "[data-punto-proyecto]";
+/* En celular, las secciones donde la página se termina de acomodar si frenó casi encima (hooks/useImanSuave.ts). */
+export const IMANES = "[data-iman]";
 
 /* Segundos que tardan las partículas en deshacer una imagen y armar la siguiente. */
 export const PAUSA_CAMBIO_PROYECTO = 1.1;

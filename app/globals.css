@@ -71,9 +71,9 @@
 
 /* El scroll suave lo hace Lenis (components/layout/SmoothScroll.tsx). */
 
-/* Con el dedo el scroll es el del teléfono, inercia incluida. Acá se le pide que frene en cada sección y en cada video de
-   Proyectos (los puntos son las clases snap-start). Se apaga mientras Lenis mueve la página, porque pelearían. Cuando el
-   dedo se está yendo de Proyectos, sus puntos no cuentan: tiraban para atrás. */
+/* Con el dedo el scroll es el del teléfono, inercia incluida. Acá se le pide que frene en cada video de Proyectos (los
+   puntos están en Projects.tsx); en el resto de la página no hay puntos. Se apaga mientras Lenis mueve la página, porque
+   pelearían. Cuando el dedo se está yendo de Proyectos, sus puntos no cuentan: tiraban para atrás. */
 @media (pointer: coarse) {
   html:not(.lenis-smooth) {
     scroll-snap-type: y proximity;

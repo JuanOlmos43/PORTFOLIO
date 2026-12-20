@@ -27,7 +27,7 @@ export default function Home() {
       {/* La imagen del último proyecto se deshace en polvo, que en Contacto vuelve a ser la ola. */}
       <FormacionYStack />
       {/* Contacto y el pie comparten la última pantalla: la ola llena el espacio de abajo. */}
-      <div className="max-md:snap-start max-md:snap-always flex min-h-svh flex-col">
+      <div data-iman="" className="flex min-h-svh flex-col">
         <Contact />
         <Footer />
       </div>

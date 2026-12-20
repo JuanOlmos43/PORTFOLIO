@@ -92,8 +92,9 @@ Formación y Stack de una. No hay una medida oficial para esto.
 
 - **El envión es siempre el del teléfono.** Se probó acortarlo con código (un tope y un imán propio): pasaba las pruebas,
   pero en el teléfono de Juan se sentía peor. No volver a hacerlo.
-- **Imán del navegador** (`scroll-snap`, en `app/globals.css`) en cada sección y en cada video de Proyectos: un
-  deslizamiento no pasa de largo la sección siguiente.
+- **Imán mínimo en las secciones** (`hooks/useImanSuave.ts`): si después de un envión la página frenó a menos de 0,12
+  pantallas de una sección, la termina de acomodar. El del navegador (`scroll-snap`) se probó y se sentía muy fuerte: no
+  se puede regular. Queda solo en los videos de Proyectos.
 - **Formación y Stack van juntos en una pantalla.** Se probó darle casi una a cada uno y quedaban muy separados.
 - **Sin íconos de monitor y teléfono** sobre la barra de la óptica: queda solo la barra partida en dos.
 - **La imagen del último proyecto se deshace apenas se empieza a salir.** Antes empezaba cuando ya casi no se veía.
@@ -101,7 +102,7 @@ Formación y Stack de una. No hay una medida oficial para esto.
 
 ## Pendiente
 
-- **Que Juan pruebe en su teléfono el imán del navegador.**
+- **Que Juan pruebe en su teléfono el imán mínimo.**
 - Las pruebas son simuladas, en Chromium; en iPhone no se probó.
 - **Versión vertical para teléfonos:** ahí el recuadro mide unos 330 px de ancho y el texto de los videos casi no se lee.
   Sin decidir.
