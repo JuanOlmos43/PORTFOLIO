@@ -1,4 +1,3 @@
-/* De una imagen a puntos: el retrato y la primera imagen de cada video (ver motor.ts). */
 import {
   EXTENSION_PECHO,
   MARGEN_HOMBROS,
@@ -21,7 +20,6 @@ export function mulberry32(seed: number) {
   };
 }
 
-/* Los números de 0 a cantidad - 1, en un orden al azar. */
 export function ordenAlAzar(cantidad: number, azar: () => number) {
   const orden = Array.from({ length: cantidad }, (_, i) => i);
   for (let i = orden.length - 1; i > 0; i--) {
@@ -31,18 +29,14 @@ export function ordenAlAzar(cantidad: number, azar: () => number) {
   return orden;
 }
 
-/* Brillo (0…1) del píxel que empieza en k. */
 const brilloDe = (data: Uint8ClampedArray, k: number) =>
   (0.299 * data[k] + 0.587 * data[k + 1] + 0.114 * data[k + 2]) / 255;
 
 /*
-  Lee la foto: brillo normalizado (0…1) y alfa de cada píxel, en un lienzo más grande que la foto:
-  - abajo se agrega EXTENSION_PECHO a partir de la última franja de la camisa (promediada y desenfocada
-    de costado, para que no se repitan costuras ni botones);
-  - a los costados, donde la foto corta los hombros, se los continúa hacia afuera con la misma pendiente
-    y se los hace caer en brazos. Es tela lisa: en puntos no se nota que es inventado.
-  La foto ocupa LADO × LADO dentro del lienzo, corrida MARGEN píxeles a la derecha.
-  Es lo más pesado del arranque: va aparte del motor para que la página responda entre una cosa y la otra.
+  Agranda la foto: abajo, el pecho sigue con la última franja de la camisa, promediada y desenfocada de costado para
+  que no se repitan costuras ni botones; a los costados, los hombros siguen hacia afuera y caen en brazos. En puntos
+  no se nota que es inventado. Va aparte del motor porque es lo más pesado del arranque: así la página responde
+  entre una cosa y la otra.
 */
 export function leerFoto(imagen: HTMLImageElement) {
   const LADO = LADO_MUESTRA;

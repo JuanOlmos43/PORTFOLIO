@@ -17,10 +17,6 @@ type Props = {
   | ({ href?: undefined } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "className">)
 );
 
-/*
-  Botón redondo del sitio (enlace o botón). Al pasar el mouse, el texto se desenfoca y se vuelve a armar
-  letra por letra, como los títulos de Proyectos (ver useRearmar).
-*/
 export function Boton({ children, estilo = "lleno", ...props }: Props) {
   const ref = useRef<HTMLElement>(null);
   useRearmar(ref);

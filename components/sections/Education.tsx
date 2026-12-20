@@ -1,7 +1,6 @@
 import { FORMACION } from "@/data/education";
 import { DATO, ETIQUETA, FILA } from "@/lib/estilos";
 
-/* Formación: una fila por título, con una línea fina arriba (el mismo estilo que Stack, al lado). */
 export default function Education() {
   return (
     <section id="education" aria-labelledby="education-titulo" className="px-6 md:px-0">

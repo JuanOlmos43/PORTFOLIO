@@ -1,7 +1,6 @@
 import Education from "@/components/sections/Education";
 import Stack from "@/components/sections/Stack";
 
-/* Formación y Stack: en escritorio, uno al lado del otro; en celular, uno abajo del otro, los dos en la misma pantalla. */
 export default function FormacionYStack() {
   return (
     <div

@@ -3,11 +3,6 @@ import { Boton } from "@/components/ui/Boton";
 import { Letras } from "@/components/ui/Letras";
 import { ETIQUETA } from "@/lib/estilos";
 
-/*
-  Inicio. Todo el texto es HTML real: se lee aunque el canvas de partículas no cargue.
-  Las partículas van detrás (ver ZonaParticulas). Primero se arma el nombre, letra por letra (CSS, ver
-  .letra-inicio en globals.css), y después aparece el resto.
-*/
 export default function Hero() {
   return (
     <section
@@ -17,10 +12,8 @@ export default function Hero() {
       className="relative flex min-h-svh flex-col justify-end px-6 pb-14 md:justify-center md:px-12 md:pb-0 lg:px-20"
     >
       {/*
-        En celular la cara queda arriba y el texto abajo: un velo ayuda a leerlo. Se desvanece por los dos lados:
-        sigue 8rem más abajo del inicio (hasta donde empieza el texto de Sobre mí), para que al bajar las partículas
-        pasen por detrás sin un corte. Es parejo y nunca negro pleno: si no, a la altura de los botones
-        queda una franja sin partículas.
+        Velo para leer el texto sobre la cara en celular. Sigue 8rem más abajo para que las partículas no se corten
+        al bajar, y nunca es negro pleno: si no, queda una franja sin partículas a la altura de los botones.
       */}
       <div className="pointer-events-none absolute inset-x-0 -bottom-32 h-[calc(66%+8rem)] bg-[linear-gradient(to_top,transparent,rgb(0_0_0/0.1)_3rem,rgb(0_0_0/0.35)_7.5rem,rgb(0_0_0/0.55)_12rem,rgb(0_0_0/0.6)_60%,rgb(0_0_0/0.4)_80%,transparent)] md:hidden" />
 

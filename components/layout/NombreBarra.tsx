@@ -3,10 +3,7 @@
 import { useEffect, useRef } from "react";
 import { PERSONAL } from "@/data/personal";
 
-/*
-  Nombre en la barra superior. Mientras se ve el nombre grande del inicio, se esconde (sería repetirlo);
-  aparece al pasarlo. En páginas sin inicio se ve siempre.
-*/
+/* Se esconde mientras se ve el nombre grande del inicio, para no repetirlo. */
 export function NombreBarra() {
   const ref = useRef<HTMLAnchorElement>(null);
 

@@ -1,9 +1,9 @@
-/* Desde dónde se usa el sistema en el video. Cada versión es una parada de la rueda. */
+/* Cada versión es una parada de la rueda. */
 export type Vista = "escritorio" | "celular";
 
 /*
-  Anchos en que está cada video, en px reales de la pantalla. En escritorio, el recuadro se ajusta a uno de estos para
-  que el navegador no tenga que reescalar el video, que es lo que le saca nitidez al texto (ver useMedidaVideo.ts).
+  Anchos de cada video, en px reales. En escritorio el recuadro se ajusta a uno para que el navegador no reescale el
+  video, que es lo que le saca nitidez al texto (ver useMedidaVideo.ts).
 */
 export const ANCHOS_VIDEO = [1120, 1536, 1920] as const;
 export type AnchoVideo = (typeof ANCHOS_VIDEO)[number];
@@ -14,7 +14,7 @@ export interface VersionVideo {
   src: string;
   /* Primer cuadro del video: se ve mientras baja, y es el que arman las partículas. */
   primera: string;
-  /* Qué muestra, para lectores de pantalla. Sin nombrar a ningún comercio. */
+  /* Sin nombrar a ningún comercio. */
   alt: string;
 }
 
@@ -26,12 +26,11 @@ export interface VideoProyecto {
 
 export interface Project {
   title: string;
-  /* Nombre para la pestaña en celular, donde el título no entra (hasta 12 letras). */
+  /* Pestaña en celular, donde el título no entra: hasta 12 letras. */
   short: string;
-  /* Qué hice en el proyecto. */
   role: string;
   description: string;
-  /* Qué cambió para el cliente, en una línea (va en naranja). Un hecho, no una promesa: si no hay, se omite. */
+  /* Qué cambió para el cliente, en una línea. Un hecho, no una promesa: si no hay, se omite. */
   result?: string;
   tech: string[];
   video: VideoProyecto;
@@ -40,7 +39,7 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
-    // Caso de estudio. Se puede decir el rubro, nunca la ciudad ni el nombre (ver Confidencialidad en PLAN.md).
+    // Se puede decir el rubro, nunca la ciudad ni el nombre (ver Confidencialidad en AGENTS.md).
     title: "Gestión de óptica",
     short: "Óptica",
     role: "Para un cliente · análisis y desarrollo",
@@ -105,10 +104,7 @@ export interface Parada {
   video: VersionVideo;
 }
 
-/*
-  Paradas de la rueda, en el orden en que se recorren: una por video. Las partículas (lib/particulas/) arman la
-  primera imagen de cada una y las identifican por su lugar en esta lista.
-*/
+/* Una por video, en el orden en que se recorren. Las partículas las identifican por su lugar en esta lista. */
 export const PARADAS: Parada[] = PROJECTS.flatMap((p, proyecto) =>
   (["escritorio", "celular"] as const).flatMap((vista) => {
     const video = p.video[vista];

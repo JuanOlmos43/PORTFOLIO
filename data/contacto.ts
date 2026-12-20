@@ -1,4 +1,4 @@
-/* Contacto y pie. Sin mail visible: el formulario llega por Formspree. */
+/* Sin mail visible: el formulario llega por Formspree. */
 export const CONTACTO = {
   titulo: "Hablemos",
   texto: "Si tenés un proyecto o una búsqueda, escribime acá o por LinkedIn.",

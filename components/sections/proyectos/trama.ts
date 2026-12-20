@@ -1,8 +1,7 @@
 import gsap from "gsap";
 
-const PASO_TRAMA = 6; // px entre los puntos de la trama con que aparece cada imagen (escala de partícula)
+const PASO_TRAMA = 6; // px, a la escala de las partículas
 
-/* Saca la máscara de la trama (cuando termina o la corta otra transición). */
 export function limpiarMascara(el: HTMLElement) {
   for (const prop of ["mask-image", "mask-size", "mask-repeat"]) {
     el.style.removeProperty(prop);
@@ -10,7 +9,6 @@ export function limpiarMascara(el: HTMLElement) {
   }
 }
 
-/* Pinta la máscara de la trama: puntos de `radio` px y un frente (en %) que avanza desde un lado. */
 function pintarTrama(el: HTMLElement, radio: number, frente: number, desdeAbajo: boolean) {
   const sentido = desdeAbajo ? "to top" : "to bottom";
   const mascara =
@@ -27,11 +25,7 @@ function pintarTrama(el: HTMLElement, radio: number, frente: number, desdeAbajo:
   }
 }
 
-/*
-  Trama de puntos: la imagen aparece primero como puntitos (como las partículas del inicio) que crecen,
-  y un frente desde el lado del scroll la termina de cerrar. Es una máscara CSS de dos capas que se
-  suman: los puntos y un degradé que avanza. Al terminar, la máscara se saca.
-*/
+/* Máscara CSS de dos capas que se suman: los puntos y un degradé que avanza desde el lado del scroll. */
 export function revelarConTrama(el: HTMLElement, desdeAbajo: boolean) {
   const estado = { radio: 0.4, frente: -25 };
   const pintar = () => pintarTrama(el, estado.radio, estado.frente, desdeAbajo);
@@ -45,7 +39,6 @@ export function revelarConTrama(el: HTMLElement, desdeAbajo: boolean) {
   return tl;
 }
 
-/* Al revés: la imagen se deshace en puntos que se achican hasta desaparecer (las partículas toman su lugar). */
 export function ocultarConTrama(el: HTMLElement) {
   const estado = { radio: PASO_TRAMA * 0.75 };
   const pintar = () => pintarTrama(el, estado.radio, -25, true);

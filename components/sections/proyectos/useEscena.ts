@@ -21,7 +21,7 @@ import { limpiarMascara, ocultarConTrama, revelarConTrama } from "@/components/s
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const ESPERA_LLEGADA = 0.4; // s que se le da a las partículas para terminar de acomodarse al llegar a la sección
+const ESPERA_LLEGADA = 0.4; // s para que las partículas terminen de acomodarse al llegar
 
 const conParticulas = () => document.documentElement.hasAttribute(ATRIBUTO_PARTICULAS);
 
@@ -34,10 +34,7 @@ function rebobinar(img: Element) {
 
 const videoDe = (img: Element) => img.querySelector("video");
 
-/*
-  Qué proyecto se ve y cómo entra, cambia y sale: la imagen, el texto, el encabezado y las pestañas, junto con las
-  partículas (ver ZonaParticulas). Va todo junto porque la llegada, el cambio y la salida se cortan entre sí.
-*/
+/* La llegada, el cambio y la salida van juntos porque se cortan entre sí. */
 export function useEscena({
   seccionRef,
   largoRef,
@@ -58,9 +55,9 @@ export function useEscena({
   const barras = useRef<(HTMLSpanElement | null)[]>([]);
   const paradaRef = useRef(0);
   const anterior = useRef(0);
-  const tramaActiva = useRef<gsap.core.Timeline | null>(null); // trama en curso (se corta si cambia otra vez)
-  const llegada = useRef(true); // la sección ya llegó arriba y se ve la imagen real (sin partículas, desde el principio)
-  const salida = useRef(false); // ya se pasó de largo: se está viendo Formación
+  const tramaActiva = useRef<gsap.core.Timeline | null>(null);
+  const llegada = useRef(true); // la sección llegó arriba y se ve la imagen real
+  const salida = useRef(false); // se está viendo Formación
   const enEscena = useRef<number | null>(0); // parada cuya imagen real se está viendo (null = ninguna)
   const [parada, setParada] = useState(0);
   const [pausa, setPausa] = useState<boolean | null>(null); // null = nadie la tocó
@@ -70,7 +67,6 @@ export function useEscena({
     barras.current[k] = el;
   };
 
-  /* La barra de la parada activa se llena con el video: al repetirse, vuelve a empezar. */
   const llenarBarra = (k: number, avance: number) => {
     const barra = barras.current[k];
     if (barra) barra.style.transform = `scaleX(${avance})`;
@@ -81,9 +77,9 @@ export function useEscena({
   }, []);
 
   /*
-    Fin del video. Si el proyecto tiene otra versión, pasa sola a esa y después vuelve (escritorio, celular, escritorio…):
-    mueve el scroll a su parada, así la rueda sigue desde ahí. Si no, se deshace en puntos y vuelve a armarse desde el
-    principio, para que se note que se repite. También se repite, sin pasar a la otra, si justo se está moviendo la página.
+    Al terminar, pasa sola a la otra versión del proyecto, si tiene, y mueve el scroll a su parada para que la rueda
+    siga desde ahí. Si no tiene, o si justo se está moviendo la página, se repite deshaciéndose en puntos, para que
+    se note.
   */
   const alTerminar = useCallback(
     (reiniciar: () => void) => {
@@ -108,7 +104,7 @@ export function useEscena({
     [seccionRef, triggerRef, tocandoRef, reduced, lenis],
   );
 
-  /* Cambia la parada activa. La pausa y la barra son de cada video: el que entra arranca solo y de cero. */
+  /* La pausa y la barra son de cada video: el que entra arranca solo y de cero. */
   const activar = (k: number) => {
     paradaRef.current = k;
     llenarBarra(k, 0);
@@ -116,14 +112,12 @@ export function useEscena({
     setPausa(null);
   };
 
-  /* El encabezado ("Proyectos 01 / 03") y las pestañas, que entran y salen con el proyecto. */
   const mostrarMarco = (ver: boolean, duration = 0.4) => {
     const marco = gsap.utils.toArray<HTMLElement>("[data-marco]", seccionRef.current);
     gsap.set(marco, { pointerEvents: ver ? "auto" : "none" });
     gsap.to(marco, { opacity: ver ? 1 : 0, duration, ease: "power2.out", overwrite: true });
   };
 
-  /* Aparece la imagen de una parada y, recién cuando está entera, arranca su video. */
   const aparecer = (k: number, img: HTMLElement, desdeAbajo: boolean) => {
     const tl = gsap.timeline();
     tl.call(() => {
@@ -134,7 +128,6 @@ export function useEscena({
     return tl;
   };
 
-  // Fija la sección y traduce el avance del scroll en parada activa y barras.
   useGSAP(
     () => {
       triggerRef.current = ScrollTrigger.create({
@@ -157,27 +150,19 @@ export function useEscena({
     { scope: seccionRef },
   );
 
-  /*
-    Llegada: mientras la sección sube, las partículas de la ola se juntan en el recuadro de la primera
-    imagen (ver ZonaParticulas). Cuando queda fija, la imagen real aparece con la trama y el texto entra
-    como en los demás proyectos, con el encabezado y las pestañas; si se vuelve a subir, todo se esconde junto y las
-    partículas reaparecen.
-    Si la página se abre ya en otra parada (al recargar), aparece directamente esa.
-  */
+  /* Si la página se abre en otra parada (al recargar), aparece directamente esa. */
   useGSAP(
     () => {
       if (reduced) return;
       const q = gsap.utils.selector(seccionRef);
       const imagen = (k: number) => q(`[data-imagen="${k}"]`)[0] as HTMLElement;
       const panel = (k: number) => q(`[data-panel="${proyectoDe(k)}"]`)[0] as HTMLElement;
-      /* Parada que corresponde a donde está el scroll. */
       const paradaAca = () => {
         const fijo = triggerRef.current;
         if (!fijo) return 0;
         if (entradaRef.current !== null) return entradaRef.current;
         return paradaEn(gsap.utils.clamp(0, 1, (window.scrollY - fijo.start) / (fijo.end - fijo.start)));
       };
-      /* Deja una parada en su lugar, con todas las imágenes y su texto escondidos. */
       const colocar = (k: number) => {
         if (k !== paradaRef.current) activar(k);
         anterior.current = k; // sin la transición entre paradas
@@ -234,12 +219,7 @@ export function useEscena({
     { scope: seccionRef, dependencies: [reduced], revertOnUpdate: true },
   );
 
-  /*
-    Salida: cuando termina Proyectos y sube Formación, la imagen real del último proyecto se deshace en
-    puntos y las partículas (que reaparecen sobre ella) se sueltan como polvo (ver ZonaParticulas). A la par, el
-    texto del proyecto se desarma (título letra por letra, el resto se desvanece) y se van el encabezado y las pestañas.
-    Si se vuelve a subir, todo se rearma. Sin partículas, la imagen queda como está.
-  */
+  /* Sin partículas, la imagen queda como está. */
   useGSAP(
     () => {
       const siguiente = document.getElementById("education");
@@ -269,7 +249,6 @@ export function useEscena({
         onLeaveBack: () => {
           salida.current = false;
           if (!llegada.current) return; // de un salto hasta más arriba
-          // Vuelve el texto, esperando a que las partículas junten la imagen (como al llegar).
           const panel = panelActivo();
           if (panel) entrarTexto(panel, conParticulas() ? 0.5 : 0);
           mostrarMarco(true);
@@ -277,7 +256,6 @@ export function useEscena({
           if (!img || !conParticulas()) return;
           tramaActiva.current?.kill();
           limpiarMascara(img);
-          // Espera a que las partículas vuelvan a juntarse en la imagen.
           rebobinar(img);
           llenarBarra(paradaRef.current, 0);
           window.dispatchEvent(new CustomEvent(EVENTO_CUADRO, { detail: null }));
@@ -292,7 +270,6 @@ export function useEscena({
     { scope: seccionRef, dependencies: [reduced], revertOnUpdate: true },
   );
 
-  // Transición entre paradas.
   useGSAP(
     () => {
       const de = anterior.current;
@@ -322,7 +299,6 @@ export function useEscena({
       const seVeia = enEscena.current === de;
       enEscena.current = null;
       setArmada(null);
-      // Avisa a las partículas (ZonaParticulas) para que deshagan la imagen y armen la que se va a ver.
       window.dispatchEvent(
         new CustomEvent<DetalleProyecto>(EVENTO_PROYECTO, {
           detail: { captura: a, desde: (seVeia && videoDe(imgOut)) || undefined },
@@ -350,8 +326,6 @@ export function useEscena({
 
       const desdeAbajo = a > de;
       if (conParticulas()) {
-        // Con partículas: la imagen actual se deshace en puntos, las partículas viajan y arman la
-        // siguiente, y recién ahí aparece la imagen real.
         const tl = gsap.timeline();
         if (seVeia) {
           gsap.set(imgOut, { autoAlpha: 1, zIndex: 1 });
@@ -362,7 +336,6 @@ export function useEscena({
         return;
       }
 
-      // Sin partículas: la nueva se descubre con la trama sobre la anterior, que se achica.
       if (seVeia) gsap.set(imgOut, { autoAlpha: 1, zIndex: 1 });
       gsap.fromTo(imgOut.firstElementChild, { scale: 1 }, { scale: 0.92, duration: 1, ease: "power3.inOut" });
       gsap.fromTo(imgIn.firstElementChild, { scale: 1.25 }, { scale: 1, duration: 1.3, ease: "power3.out" });

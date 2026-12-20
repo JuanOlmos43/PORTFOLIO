@@ -16,39 +16,30 @@ import { useGestos } from "@/components/sections/proyectos/useGestos";
 import { useMedidaVideo } from "@/components/sections/proyectos/useMedidaVideo";
 
 /*
-  Largo del tramo fijo, reservado con CSS desde el HTML: --paso es la distancia entre una parada y la siguiente. Si lo
-  agregara ScrollTrigger al cargar, al recargar en las últimas paradas la página todavía sería más corta que el scroll a
-  restaurar, y el navegador caería en otro proyecto. Con el dedo es una pantalla entera, para que un envión no llegue a
-  cruzar toda la sección.
+  El largo va en CSS desde el HTML y no lo agrega ScrollTrigger: si no, al recargar en las últimas paradas la página
+  todavía es más corta que el scroll a restaurar y el navegador cae en otro proyecto. Con el dedo, --paso es una
+  pantalla entera, para que un envión no cruce la sección.
 */
 const LARGO = "relative [--paso:60svh] pointer-coarse:[--paso:100svh] h-[calc(100svh+var(--paso)*var(--pasos))]";
-/*
-  Con el dedo, cada parada es un punto donde el navegador frena la página sí o sí (scroll-snap, ver globals.css): por más
-  fuerte que sea el envión con que se llega, no se cruza la sección entera de un solo deslizamiento.
-*/
+/* Puntos de scroll-snap (ver globals.css): con el dedo, un envión fuerte no cruza la sección. */
 const PUNTO = "pointer-events-none absolute left-0 size-px snap-always";
 
-/*
-  Proyectos en sección fija: al bajar, la sección queda quieta y la rueda pasa de un video
-  al siguiente: uno por proyecto, o dos si también se grabó en el celular. Abajo, pestañas con una barra de progreso por
-  video.
-*/
 export default function Projects() {
   const seccionRef = useRef<HTMLElement>(null);
-  const largoRef = useRef<HTMLDivElement>(null); // todo el tramo de scroll que la sección queda fija
-  const columnaRef = useRef<HTMLDivElement>(null); // el lugar que hay para el video
+  const largoRef = useRef<HTMLDivElement>(null); // el tramo en que la sección queda fija
+  const columnaRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
-  const tocandoRef = useRef(false); // hay un dedo en la pantalla
-  // Parada del borde por donde se está entrando con el dedo (null = no se está entrando). Mientras tanto se ve esa, aunque
-  // el envión siga de largo: la sección está quieta y no se nota. Al frenar, la página se acomoda ahí (ver centrar).
+  const tocandoRef = useRef(false);
+  // Parada del borde por donde se entra con el dedo (null = no se entra). Se ve esa aunque el envión siga de largo; al
+  // frenar, centrar() acomoda la página.
   const entradaRef = useRef<number | null>(null);
   const lenis = useLenis();
   const reduced = useReducedMotion();
   const [cerca, setCerca] = useState(false);
   const [fija, setFija] = useState(false); // la sección se ve entera
 
-  // Los videos se bajan recién cuando falta poco para llegar (pantalla y media), así no compiten con el inicio. Y no todos:
-  // el que se ve y los de al lado (ver precargar).
+  // Los videos se bajan a pantalla y media de llegar, para no competir con el inicio, y solo el que se ve y los de al
+  // lado.
   useEffect(() => {
     const el = seccionRef.current;
     if (!el) return;
@@ -126,11 +117,7 @@ export default function Projects() {
         </div>
 
         <div className="mt-4 grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-3 bajo:gap-2 md:mt-8 petiso:mt-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-1 md:items-center md:gap-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]">
-          {/*
-            Imagen (arriba en celular, a la derecha en escritorio), en 16:9. Ocupa el ancho de su
-            columna, salvo que no entre en el alto que queda: ahí se achica entera. En escritorio, los rem que se restan
-            son lo que ocupa el resto de la sección (márgenes, encabezado y pestañas).
-          */}
+          {/* Los rem que se restan son lo que ocupa el resto de la sección: márgenes, encabezado y pestañas. */}
           <div
             ref={columnaRef}
             style={
@@ -153,7 +140,6 @@ export default function Projects() {
                 <div
                   key={video.src}
                   data-imagen={k}
-                  // El video de celular va suelto sobre la página: sin borde ni fondo.
                   className={`imagen absolute inset-0 overflow-hidden rounded-lg ${
                     vista === "celular" ? "text-transparent" : "bg-zinc-950 text-zinc-800"
                   } ${k === 0 ? "" : "invisible"}`}
@@ -174,7 +160,6 @@ export default function Projects() {
                   </div>
                   {/* El borde va encima y no achica el recuadro: el video tiene que entrar con su tamaño exacto. */}
                   <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-lg border border-current" />
-                  {/* Toda la imagen es el botón: un clic pausa o sigue, como en cualquier reproductor. */}
                   <button
                     type="button"
                     aria-label={`${enPausa ? "Reproducir" : "Pausar"} el video de ${PROJECTS[proyecto].title}`}
@@ -198,7 +183,6 @@ export default function Projects() {
             </div>
           </div>
 
-          {/* Texto: todos los proyectos apilados en la misma celda; se ve el activo */}
           <div className="grid [grid-template-areas:'pila'] md:order-1">
             {PROJECTS.map((project, i) => (
               <TextoProyecto key={project.title} project={project} i={i} />

@@ -1,12 +1,7 @@
-/*
-  Lo que comparten las partículas (components/hero/ZonaParticulas.tsx) y las secciones que las
-  mueven: Proyectos (components/sections/proyectos/useEscena.ts) y Cómo trabajo (components/sections/Proceso.tsx).
-*/
-
-/* Evento en window que avisa que cambió el video que se ve (otro proyecto, o la otra versión del mismo). */
+/* Cambió el video que se ve: otro proyecto u otra versión del mismo. */
 export const EVENTO_PROYECTO = "proyecto-activo";
 export interface DetalleProyecto {
-  /* Lugar en PARADAS del video que se va a ver. */
+  /* lugar en PARADAS */
   captura: number;
   /* Video que se estaba viendo: las partículas salen del cuadro en que quedó, no del primero. */
   desde?: HTMLVideoElement;
@@ -34,7 +29,6 @@ export const IMANES = "[data-iman]";
 /* Segundos que tardan las partículas en deshacer una imagen y armar la siguiente. */
 export const PAUSA_CAMBIO_PROYECTO = 1.1;
 
-/* Desde este ancho, "Cómo trabajo" es horizontal y queda fija mientras se dibuja el hilo. */
 export const MEDIA_ESCRITORIO = "(min-width: 768px)";
 export const MEDIA_CELULAR = "(max-width: 767.98px)";
 
@@ -42,10 +36,9 @@ export const MEDIA_CELULAR = "(max-width: 767.98px)";
 export const ALTURA_TRAZO_CELULAR = "65%";
 
 /*
-  Dónde empieza a deshacerse la imagen del último proyecto al seguir bajando (start de ScrollTrigger, con Formación de
-  trigger). En celular la imagen está arriba de todo y se va enseguida: empieza apenas la sección se suelta y se mueve (antes
-  no: si la página descansa ahí, el proyecto tiene que verse). Va en px de scroll y no contra el borde de la pantalla, que
-  cambia de lugar cuando se esconde la barra del navegador.
+  Dónde empieza a deshacerse la imagen del último proyecto (start de ScrollTrigger, con Formación de trigger). En
+  celular, apenas la sección se suelta y se mueve: si la página descansa ahí, el proyecto tiene que verse. En px de
+  scroll y no contra el borde de la pantalla, que se mueve cuando se esconde la barra del navegador.
 */
 export function inicioSalida(): string | number {
   const seccion = document.getElementById("projects");

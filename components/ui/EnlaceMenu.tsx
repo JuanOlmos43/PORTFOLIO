@@ -4,7 +4,6 @@ import { useRef } from "react";
 import { Letras } from "@/components/ui/Letras";
 import { useRearmar } from "@/hooks/useRearmar";
 
-/* Enlace de la barra superior: el texto se rearma letra por letra al pasar el mouse, como los botones. */
 export function EnlaceMenu({
   texto,
   className = "",

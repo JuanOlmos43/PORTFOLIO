@@ -51,11 +51,6 @@ function Campo({ id, campo, error, children }: { id: string; campo: Campo; error
   );
 }
 
-/*
-  Contacto: la última pantalla. "Hablemos" y LinkedIn a un lado, el formulario (Formspree) al otro.
-  Detrás vuelve la ola de partículas (ver ZonaParticulas); el formulario tiene fondo propio para leerse.
-  Es HTML común: se usa aunque la animación no cargue.
-*/
 export default function Contact() {
   const [datos, setDatos] = useState<Datos>(VACIO);
   const [errores, setErrores] = useState<Errores>({});
@@ -66,13 +61,12 @@ export default function Contact() {
   const bloque = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
-  // "Hablemos" se arma letra por letra cada vez que se llega a Contacto y se desarma al subir, así vuelve a
-  // armarse en la próxima bajada. Si el JavaScript no carga, se ve entero desde el principio.
+  // "Hablemos" se desarma al subir para volver a armarse en la próxima bajada. Sin JavaScript se ve entero.
   useGSAP(
     () => {
       if (reduced) return;
       const letras = gsap.utils.toArray<HTMLElement>(".letra", titulo.current);
-      // El texto de abajo y el enlace entran como los textos secundarios de Proyectos: suben desde abajo.
+      // Parecido a animarTexto de Proyectos, pero arranca de otra posición: juntarlos cambia el movimiento.
       const extras = gsap.utils.toArray<HTMLElement>(".extra", bloque.current);
       gsap.set(letras, { opacity: 0 });
       gsap.set(extras, { opacity: 0, y: 14 });
@@ -108,7 +102,6 @@ export default function Contact() {
   function cambiar(campo: Campo, valor: string) {
     setDatos((d) => ({ ...d, [campo]: valor }));
     if (errores[campo]) setErrores((e) => ({ ...e, [campo]: undefined }));
-    // Después de enviar (o de un error), al volver a escribir el botón queda listo para otro mensaje.
     if (estado === "enviado" || estado === "error") setEstado("listo");
   }
 
@@ -117,7 +110,7 @@ export default function Contact() {
     const nuevos = validar(datos);
     if (Object.keys(nuevos).length > 0) {
       setErrores(nuevos);
-      // El foco va al primer campo con error: el lector de pantalla lo lee con su mensaje.
+      // Así el lector de pantalla lee el campo con su error.
       const primero = (Object.keys(VACIO) as Campo[]).find((campo) => nuevos[campo]);
       if (primero) document.getElementById(`contacto-${primero}`)?.focus();
       return;

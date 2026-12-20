@@ -11,7 +11,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-/* Lenis avisa a ScrollTrigger en cada scroll (tiene que estar dentro de ReactLenis). */
+/* Tiene que estar dentro de ReactLenis. */
 function ScrollTriggerSync() {
   useLenis(ScrollTrigger.update);
   return null;
@@ -22,10 +22,7 @@ function ImanSuave({ apagado }: { apagado: boolean }) {
   return null;
 }
 
-/*
-  Scroll suave en todo el sitio. Un solo bucle de animación: gsap.ticker mueve a Lenis.
-  Con "reducir movimiento", la rueda vuelve a ser la del sistema y los anclas saltan sin animar.
-*/
+/* Un solo bucle de animación: gsap.ticker mueve a Lenis. */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<LenisRef>(null);
   const reduced = useReducedMotion();

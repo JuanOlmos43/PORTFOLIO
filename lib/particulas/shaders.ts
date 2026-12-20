@@ -1,4 +1,3 @@
-/* Los shaders de las partículas: dónde va cada punto y de qué color se ve (ver motor.ts). */
 import {
   NUBE_CAMBIO,
   GROSOR_HILO,

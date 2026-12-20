@@ -2,7 +2,7 @@ import type { Project } from "@/data/projects";
 import { Letras } from "@/components/ui/Letras";
 import { ENLACE, ETIQUETA } from "@/lib/estilos";
 
-/* El texto de un proyecto. Las clases "letra" y "extra" son las que mueve animarTexto.ts. */
+/* Las clases "letra" y "extra" las mueve animarTexto.ts. */
 export function TextoProyecto({ project, i }: { project: Project; i: number }) {
   return (
     <div

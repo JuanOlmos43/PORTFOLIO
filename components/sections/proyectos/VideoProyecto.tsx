@@ -4,10 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import gsap from "gsap";
 import type { AnchoVideo, VersionVideo } from "@/data/projects";
 
-/*
-  Video de una parada. Arranca de cero y recién cuando terminó de aparecer, porque las partículas arman su primer cuadro
-  (quien lo muestra lo rebobina mientras está escondido).
-*/
+/* Arranca de cero y recién cuando terminó de aparecer: las partículas arman su primer cuadro. */
 export function VideoProyecto({
   parada,
   video,
@@ -20,27 +17,22 @@ export function VideoProyecto({
   alAvanzar,
   alTerminar,
 }: {
-  /* Su lugar en PARADAS: va con cada aviso de avance. */
   parada: number;
   video: VersionVideo;
-  /* Es el que corresponde a donde está el scroll. */
   activa: boolean;
-  /* true = además, la sección se ve entera y la imagen ya terminó de aparecer. */
+  /* activa, con la sección entera a la vista y la imagen ya aparecida */
   visible: boolean;
   enPausa: boolean;
-  /* Ancho del archivo a bajar. null = la sección está lejos: todavía no se baja nada, ni la primera imagen. */
+  /* null = la sección está lejos: no se baja nada, ni la primera imagen */
   ancho: AnchoVideo | null;
-  /* Se baja antes de que haga falta: es el que se ve o uno de los de al lado. */
   precargar: boolean;
   /* El navegador no dejó que arranque solo (por ejemplo, con ahorro de batería). */
   alBloquear: () => void;
-  /* En cada cuadro, por dónde va (0…1). */
   alAvanzar: (parada: number, avance: number) => void;
-  /* Llegó al final: quien lo muestra decide cuándo reiniciarlo. */
   alTerminar: (reiniciar: () => void) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const andando = useRef(false); // se está reproduciendo, no está en pausa
+  const andando = useRef(false);
 
   const reproducir = useCallback(
     (el: HTMLVideoElement) => {
@@ -62,7 +54,6 @@ export function VideoProyecto({
     const avanzar = () => alAvanzar(parada, el.duration ? el.currentTime / el.duration : 0);
     andando.current = true;
     gsap.ticker.add(avanzar);
-    // Terminado, espera a que lo reinicien (alTerminar).
     if (!el.ended) reproducir(el);
     return () => {
       andando.current = false;

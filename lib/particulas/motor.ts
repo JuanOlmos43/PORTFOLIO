@@ -30,30 +30,9 @@ import {
 } from "@/lib/particulas/valores";
 
 /*
-  Retrato de partículas (Three.js, un solo draw call).
-
-  Cada punto tiene dos destinos: su lugar en la cara (muestreado de la foto en puntillismo: más puntos
-  donde la imagen es más clara, repartidos parejo) y un lugar en la ola. Todo el movimiento se
-  calcula en el shader:
-  - reposo: cada punto se mece un poco y titila, para que la cara no quede quieta;
-  - intro: los puntos llegan desde una nube y se juntan en la cara (~1,6 s);
-  - morph (0 → 1, lo mueve el scroll): la cara se desarma, pasa por una nube y se rearma como una ola
-    de puntos en perspectiva, abajo de la pantalla;
-  - hilo (0 → 1, lo mueve el scroll): en "Cómo trabajo", la ola se levanta y forma un hilo con un nudo
-    por paso; el trazo (0 → 1) lo ilumina del primer nudo al último;
-  - imagen (0 → 1, lo mueve el scroll): al llegar a Proyectos, el hilo se junta en el recuadro de la
-    imagen del primer proyecto y la dibuja en puntos; cuando llega, se disuelve y queda la imagen real;
-  - cambio de proyecto: las partículas reaparecen sobre la imagen, se desarman pasando por una nube y
-    dibujan la imagen siguiente (A → B); después se disuelven otra vez;
-  - polvo (0 → 1, lo mueve el scroll): al salir de Proyectos, la imagen del último proyecto vuelve a ser
-    puntos que se sueltan por toda la pantalla, tenues, y se corren con el scroll a distintas velocidades
-    (como si tuvieran profundidad);
-  - vuelta (0 → 1, lo mueve el scroll): en Contacto, el polvo se junta y vuelve a ser la ola;
-  - mouse: cada punto está atado a su lugar con un resorte (física en JS). El cursor lo empuja y lo
-    arrastra en la dirección en que se mueve; al soltarlo vuelve, se pasa un poco y se asienta.
-    Fuera de la cara (ola, hilo, polvo), el cursor deja un rastro de puntos que se apaga solo: cada uno
-    aparta las partículas cercanas, que se tiñen del acento y vuelven a su lugar cuando el rastro se apaga.
-  Las coordenadas son píxeles CSS con el origen en el centro del canvas.
+  Un solo draw call: todo el movimiento se calcula en el shader, menos la física del mouse (resortes en JS). Cada
+  punto tiene un lugar en la cara y otro en la ola; las etapas (morph, hilo, imagen, polvo y vuelta) las mueve el
+  scroll desde ZonaParticulas. Coordenadas en píxeles CSS, con el origen en el centro del canvas.
 */
 
 export interface RetratoParticulas {
@@ -83,7 +62,6 @@ export interface RetratoParticulas {
 
 export function crearRetratoParticulas(
   contenedor: HTMLElement,
-  /* La foto ya leída (leerFoto). */
   foto: Foto,
   /* Cuántas capturas de proyectos hay (llegan después, con cargarCaptura) y el recuadro donde se muestran. Opcional. */
   proyecto?: { cantidad: number; recuadro: HTMLElement },
@@ -104,7 +82,6 @@ export function crearRetratoParticulas(
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10);
 
-  // Cantidad de puntos según el tamaño de pantalla (menos en celulares).
   const area = window.innerWidth * window.innerHeight;
   const cantidad = Math.round(THREE.MathUtils.clamp(area / PX_POR_PUNTO, PUNTOS_MIN, PUNTOS_MAX));
   const azar = mulberry32(43);
@@ -124,7 +101,7 @@ export function crearRetratoParticulas(
   for (let i = 0; i < cantidad; i++) {
     const usado = orden[i] < lugares;
     const lugar = usado ? orden[i] : Math.floor(azar() * lugares);
-    enGrilla[i] = usado ? 1 : 0; // los que sobran se apagan
+    enGrilla[i] = usado ? 1 : 0;
     destinos[i * 2] = ((lugar % cols) + 0.5) / cols - 0.5;
     destinos[i * 2 + 1] = Math.floor(lugar / cols) / (filas - 1);
     for (let k = 0; k < 4; k++) seeds[i * 4 + k] = azar();
@@ -137,7 +114,7 @@ export function crearRetratoParticulas(
     const k = ordenHilo[i];
     if (k < PUNTOS_LINEA) {
       hilo[i * 3] = 0;
-      hilo[i * 3 + 1] = (k + azar()) / PUNTOS_LINEA; // repartidos parejo a lo largo
+      hilo[i * 3 + 1] = (k + azar()) / PUNTOS_LINEA;
     } else if (k < PUNTOS_LINEA + 4 * PUNTOS_NUDO) {
       hilo[i * 3] = 1 + Math.floor((k - PUNTOS_LINEA) / PUNTOS_NUDO);
       hilo[i * 3 + 1] = azar();
@@ -229,7 +206,6 @@ export function crearRetratoParticulas(
   puntos.frustumCulled = false;
   scene.add(puntos);
 
-  /* Tamaño y lugar de la cara: a la derecha en escritorio, arriba y centrada en celular. */
   function ajustarTamano() {
     const w = contenedor.clientWidth;
     const h = contenedor.clientHeight;

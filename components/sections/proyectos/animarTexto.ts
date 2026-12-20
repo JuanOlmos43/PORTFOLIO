@@ -2,8 +2,8 @@ import gsap from "gsap";
 import { armarLetras, desarmarLetras } from "@/lib/letras";
 
 /*
-  Lo que se está moviendo en el texto de cada proyecto. Se guarda para cortarlo con kill(): gsap.killTweensOf no corta las
-  animaciones escalonadas, y al salir rápido la entrada seguía por debajo y el texto volvía a aparecer.
+  Se guarda para cortarlo con kill(): gsap.killTweensOf no corta las animaciones escalonadas, y al salir rápido el
+  texto volvía a aparecer.
 */
 const enCurso = new WeakMap<Element, gsap.core.Tween[]>();
 export function moverTexto(panel: Element, mover: (letras: NodeListOf<Element>, extras: NodeListOf<Element>) => gsap.core.Tween[]) {
@@ -11,7 +11,6 @@ export function moverTexto(panel: Element, mover: (letras: NodeListOf<Element>, 
   enCurso.set(panel, mover(panel.querySelectorAll(".letra"), panel.querySelectorAll(".extra")));
 }
 
-/* Entrada del texto de un proyecto: el nombre con desenfoque letra por letra, el resto sube suave. */
 export function entrarTexto(panel: Element, retraso = 0) {
   moverTexto(panel, (letras, extras) => [
     armarLetras(letras, letras.length, retraso),
@@ -23,7 +22,6 @@ export function entrarTexto(panel: Element, retraso = 0) {
   ]);
 }
 
-/* Al revés: el título se desarma letra por letra y el resto del texto se desvanece (para cuando el proyecto sale). */
 export function salirTexto(panel: Element) {
   moverTexto(panel, (letras, extras) => [
     desarmarLetras(letras, letras.length),
@@ -31,7 +29,6 @@ export function salirTexto(panel: Element) {
   ]);
 }
 
-/* Todo el texto junto, sin escalonar: se desvanece en `duration` segundos o, con 0, se esconde ya. */
 export function esconderTexto(panel: Element, duration = 0) {
   moverTexto(panel, (letras, extras) => [gsap.to([...letras, ...extras], { opacity: 0, duration, ease: "power2.out" })]);
 }

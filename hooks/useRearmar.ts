@@ -5,11 +5,6 @@ import gsap from "gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { armarLetras } from "@/lib/letras";
 
-/*
-  Al pasar el mouse por el elemento, sus letras (clase "letra-hover", ver components/ui/Letras) se
-  desenfocan y se vuelven a armar una por una, como los títulos de Proyectos. Sin "reducir movimiento"
-  y solo con mouse (en pantallas táctiles no hay hover).
-*/
 export function useRearmar(ref: RefObject<HTMLElement | null>) {
   const reduced = useReducedMotion();
 

@@ -1,7 +1,6 @@
 import { PARADAS, PROJECTS } from "@/data/projects";
 import { proyectoDe } from "@/components/sections/proyectos/paradas";
 
-/* Barra de progreso de una parada. La llena el video (ver llenarBarra). */
 function Barra({ ref }: { ref: React.Ref<HTMLSpanElement> }) {
   return (
     <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-zinc-500/60">
@@ -16,10 +15,6 @@ function Barra({ ref }: { ref: React.Ref<HTMLSpanElement> }) {
   );
 }
 
-/*
-  Pestañas con una barra de progreso por video. El proyecto que tiene dos (escritorio y celular) lleva la barra
-  partida en dos. Alineadas abajo, para que todas las barras queden a la misma altura.
-*/
 export function Pestanas({
   parada,
   irA,
@@ -27,7 +22,6 @@ export function Pestanas({
 }: {
   parada: number;
   irA: (k: number) => void;
-  /* Guarda la barra de una parada, para que la llene el video. */
   anotarBarra: (k: number) => (el: HTMLSpanElement | null) => void;
 }) {
   const activo = proyectoDe(parada);

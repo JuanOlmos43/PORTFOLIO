@@ -1,10 +1,7 @@
 import { STACK } from "@/data/stack";
 import { DATO, ETIQUETA, FILA } from "@/lib/estilos";
 
-/*
-  Stack: franja compacta, solo texto. Misma fila que Formación (al lado): lo grande en serif arriba y el
-  dato en mono abajo (acá, el grupo). En el HTML el grupo va primero (<dt>), y se muestra abajo con order.
-*/
+/* El grupo va primero en el HTML (<dt>) y se muestra abajo con order. */
 export default function Stack() {
   return (
     <section id="stack" aria-labelledby="stack-titulo" className="px-6 md:px-0">

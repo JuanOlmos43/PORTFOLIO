@@ -1,8 +1,4 @@
-/*
-  Texto partido en letras, para animarlas una por una (títulos de Proyectos, nombre del inicio,
-  "Hablemos", botones y menú). Los lectores de pantalla leen el texto entero; las letras están
-  escondidas para ellos. Cada letra lleva su número en --i, para escalonar animaciones de CSS.
-*/
+/* Los lectores de pantalla leen el texto entero. --i es el número de cada letra, para escalonar en CSS. */
 export function Letras({ texto, clase = "letra" }: { texto: string; clase?: string }) {
   const palabras = texto.split(" ");
   let n = 0;

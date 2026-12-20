@@ -43,24 +43,19 @@ export function useGestos({
   reduced: boolean;
 }) {
   /*
-    Rueda: mientras la sección está fija, cada vuelta salta exactamente al video siguiente (o al
-    anterior), sin importar cuánto gire. Durante el salto se ignora la rueda, y también la inercia de un
-    trackpad hasta que empieza otro gesto. En los bordes (antes de la primera o después de la última) no
-    interviene: la página sigue sola. El teclado y la barra de scroll siguen igual.
-    Dedo: lo mismo, un deslizamiento es un video, sin importar el largo ni la fuerza.
-    Al entrar con envión (por ejemplo, volviendo rápido desde Formación) se frena en la parada de ese borde: si no,
-    el envión seguía de largo y se caía en otro proyecto.
-    Y si se queda corta, con la sección casi entera en pantalla, termina de acomodarse sola: si no, parecía que ya había
-    llegado, pero el video esperaba otra vuelta de rueda.
+    Un gesto (vuelta de rueda o deslizamiento) es un video, sin importar su fuerza. Durante el salto se ignora la
+    rueda, y la inercia de un trackpad hasta el gesto siguiente. En los bordes no interviene. Al entrar con envión
+    frena en la parada del borde (si no, se caía en otro proyecto), y si se queda corta con la sección casi entera a
+    la vista, termina de acomodarse (si no, el video esperaba otra vuelta de rueda).
   */
   useEffect(() => {
     let libreDesde = 0;
     let ultimo = { t: 0, d: 0 };
     let afuera = { t: -Infinity, sentido: 0 }; // última vuelta de rueda antes de entrar a la sección
     let estaba = true; // la sección estaba fija en el scroll anterior
-    let conDedo = false; // el scroll viene del dedo
+    let conDedo = false;
     let altura = window.scrollY;
-    let sentido = 0; // hacia dónde va el scroll
+    let sentido = 0;
     let quieto = 0;
     function alRueda(e: WheelEvent) {
       const st = triggerRef.current;
@@ -136,12 +131,10 @@ export function useGestos({
       const y = lugarDe(st, sentido > 0 ? 0 : ULTIMA);
       lenis.scrollTo(y, { duration: SEGUNDOS_ENTRADA, force: true });
     }
-    /* Frena la inercia del dedo y deja la página en `y`. */
     function cortarEnvion(y: number) {
       cortarInercia();
       lenis?.scrollTo(y, { immediate: true, force: true });
     }
-    /* Terminó la entrada con el dedo: se vuelve a ver la parada que corresponde a donde está el scroll. */
     function olvidarEntrada() {
       const st = triggerRef.current;
       if (entradaRef.current === null) return;
@@ -149,9 +142,9 @@ export function useGestos({
       if (st) st.vars.onUpdate?.(st);
     }
     /*
-      Terminó el scroll con el dedo: si quedó entre dos paradas, o el envión con que se entró siguió de largo, la lleva a la
-      del video que se ve. No se nota, porque la sección está quieta. También si quedó apenas afuera: el freno del navegador
-      a veces deja la página unos píxeles antes, y el proyecto no llegaba a aparecer.
+      Al terminar el scroll con el dedo, lleva la página a la parada del video que se ve; no se nota, porque la
+      sección está quieta. También si quedó apenas afuera: el freno del navegador a veces la deja unos píxeles antes
+      y el proyecto no aparecía.
     */
     function centrar() {
       mirarLejos();

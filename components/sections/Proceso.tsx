@@ -26,13 +26,6 @@ const FIN_ESCRITORIO = 0.85;
 // Con las partículas andando, el hilo y los nudos los dibujan ellas: los de CSS se esconden.
 const SIN_PARTICULAS = "[html[data-particulas]_&]:invisible";
 
-/*
-  Cómo trabajo: cuatro pasos unidos por un hilo. Las partículas de la ola se levantan y arman el hilo
-  con un nudo por paso (data-nudo marca dónde va cada uno); al bajar, el hilo se ilumina del primero al
-  último y cada paso se enciende cuando le llega. En escritorio la sección queda fija mientras tanto;
-  en celular el hilo es vertical y se ilumina a medida que se lee.
-  Sin partículas (sin WebGL o con "reducir movimiento"), el hilo y los nudos son CSS y todo se ve encendido.
-*/
 export default function Proceso() {
   const seccion = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
@@ -64,7 +57,6 @@ export default function Proceso() {
       });
 
       const mm = gsap.matchMedia();
-      // Escritorio: la sección queda fija y el hilo se dibuja mientras se baja.
       mm.add(MEDIA_ESCRITORIO, () => {
         const st = ScrollTrigger.create({
           trigger: seccion.current,
@@ -74,7 +66,6 @@ export default function Proceso() {
         });
         aplicar(st.progress, FIN_ESCRITORIO);
       });
-      // Celular: se ilumina el punto del hilo que cruza esa altura de la pantalla.
       mm.add(MEDIA_CELULAR, () => {
         const st = ScrollTrigger.create({
           trigger: nudos[0],
@@ -102,7 +93,6 @@ export default function Proceso() {
         <ol className="relative mt-12 grid gap-y-12 md:mt-16 md:grid-cols-4 md:gap-x-10">
           {PROCESO.map((paso, i) => (
             <li key={paso.titulo} className="paso relative pl-14 md:pl-0">
-              {/* Tramo de hilo de CSS hasta el nudo siguiente (vertical en celular, horizontal en escritorio). */}
               {i < PROCESO.length - 1 && (
                 <span
                   aria-hidden="true"

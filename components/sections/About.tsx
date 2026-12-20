@@ -10,11 +10,7 @@ import { APAGADO, ETIQUETA } from "@/lib/estilos";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-/*
-  Sobre mí: una frase larga que se ilumina palabra por palabra al bajar, atada al scroll.
-  El texto llega del servidor entero y encendido: si el JavaScript no carga o se pidió "reducir
-  movimiento", se lee igual. Detrás, las partículas ya son la ola (ver ZonaParticulas).
-*/
+/* El texto llega del servidor encendido: sin JavaScript o con "reducir movimiento" se lee igual. */
 export default function About() {
   const seccion = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();

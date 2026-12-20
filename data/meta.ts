@@ -1,7 +1,4 @@
-/*
-  Textos de los metadatos (pestaña del navegador, Google y la vista previa al compartir en LinkedIn).
-  La dirección del sitio sale de lib/sitio.ts.
-*/
+/* La dirección del sitio sale de lib/sitio.ts. */
 export const META = {
   title: "Juan Olmos | Analista de Sistemas",
   description:

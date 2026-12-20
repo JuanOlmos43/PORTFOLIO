@@ -1,18 +1,16 @@
-/* Valores ajustables de las partículas (ver motor.ts). */
-
 export const DURACION_INTRO = 1.6; // s
 
-// Ola: al bajar, los puntos forman un terreno en perspectiva que ondula abajo de la pantalla.
+// Ola
 export const COLUMNAS_OLA = 150;
 export const FILAS_OLA = 64;
 
 // Imagen del primer proyecto
-export const DISOLUCION = 2.2; // qué tan rápido se apagan las partículas cuando aparece la imagen real (1/s)
-export const APARICION = 10; // qué tan rápido vuelven a aparecer al cambiar de proyecto (1/s)
+export const DISOLUCION = 2.2; // 1/s, al aparecer la imagen real
+export const APARICION = 10; // 1/s, al cambiar de proyecto
 export const ESPERA_CAMBIO = 0.15; // s entre que aparecen y empiezan a moverse
 export const NUBE_CAMBIO = 160; // px que se abren al pasar de una imagen a otra
 
-// Hilo de "Cómo trabajo": una línea entre el primer nudo y el último, y un anillo por nudo.
+// Hilo de "Cómo trabajo"
 export const PUNTOS_LINEA = 1300;
 export const PUNTOS_NUDO = 170; // por nudo; algunos forman el centro, que se enciende cuando llega el trazo
 export const GROSOR_HILO = 2.5; // px
@@ -23,10 +21,10 @@ export const PARTE_POLVO = 0.35; // proporción de puntos que se ven
 export const BRILLO_POLVO = 0.32; // brillo máximo
 export const PARALAJE_POLVO = 0.35; // cuánto se corren con el scroll los más cercanos (1 = como la página)
 
-// Mouse fuera de la cara: rastro de puntos que apartan las partículas.
+// Rastro del mouse fuera de la cara
 export const RASTRO = 12; // puntos del rastro
 export const PASO_RASTRO = 14; // px que tiene que moverse el cursor para sumar un punto
-export const VIDA_RASTRO = 2.2; // qué tan rápido se apaga cada punto (1/s)
+export const VIDA_RASTRO = 2.2; // 1/s
 export const EMPUJE_RASTRO = 26; // px que corre a los puntos que tiene justo encima
 export const RADIO_RASTRO = 70; // px de alcance
 

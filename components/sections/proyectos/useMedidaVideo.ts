@@ -4,11 +4,10 @@ import { useLayoutEffect, useState, type RefObject } from "react";
 import { ANCHOS_VIDEO, type AnchoVideo } from "@/data/projects";
 
 /*
-  Qué archivo de video bajar para el lugar que hay (columna), a qué ancho ajustar el recuadro (null = como está) y cuánto
-  correrlo. En escritorio, si hay uno apenas más chico se achica el recuadro hasta ese ancho exacto: cada punto del video
-  cae en un punto de la pantalla y el texto se ve tan nítido como el de la página. Para eso también tiene que empezar en
-  un punto entero, y con Windows al 125 % puede quedar por la mitad. Si no, uno más grande: achicado queda mejor que
-  agrandado. En pantallas de mucha densidad (celulares) alcanza con el que lo cubra.
+  En escritorio, el recuadro se achica al ancho exacto de un archivo apenas más chico, para que cada punto del video
+  caiga en un punto de la pantalla y el texto se vea nítido; para eso también tiene que empezar en un punto entero
+  (con Windows al 125 % puede quedar por la mitad). Si no hay uno así, el más grande: achicado se ve mejor que
+  agrandado. En celulares alcanza con el que lo cubra.
 */
 interface Medida {
   archivo: AnchoVideo;
@@ -24,7 +23,7 @@ function medirVideo(columna: HTMLElement, seccion: HTMLElement): Medida {
   if (!justo || !window.matchMedia("(min-width: 48rem)").matches) {
     return { archivo: ANCHOS_VIDEO.find((a) => a >= px * (dpr >= 2 ? 1 : 1.25)) ?? 1920, ancho: null, dx: 0, dy: 0 };
   }
-  // El recuadro va contra la derecha de la columna y centrado a lo alto. Desde la sección, que fija queda en cero.
+  // Medido desde la sección, que fija queda en cero.
   const c = columna.getBoundingClientRect();
   const s = seccion.getBoundingClientRect();
   const x = (c.right - s.left) * dpr - justo;
@@ -32,11 +31,9 @@ function medirVideo(columna: HTMLElement, seccion: HTMLElement): Medida {
   return { archivo: justo, ancho: justo / dpr, dx: (Math.round(x) - x) / dpr, dy: (Math.round(y) - y) / dpr };
 }
 
-/* La medida del recuadro, para la columna donde va el video (el lugar que hay) y la sección. */
 export function useMedidaVideo(columnaRef: RefObject<HTMLElement | null>, seccionRef: RefObject<HTMLElement | null>) {
   const [medida, setMedida] = useState<Medida>({ archivo: 1120, ancho: null, dx: 0, dy: 0 });
 
-  // Ajusta el recuadro a uno de los anchos del video, también si la ventana cambia de tamaño o de pantalla.
   useLayoutEffect(() => {
     const el = columnaRef.current;
     const sec = seccionRef.current;

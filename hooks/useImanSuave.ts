@@ -6,11 +6,10 @@ import { IMANES, MEDIA_CELULAR, PUNTOS_PROYECTOS } from "@/lib/coreografia";
 import { cortarInercia, siEstaQuieta, soltarInercia } from "@/lib/inercia";
 
 /*
-  El scroll con el dedo en celular es el del teléfono. Acá hay dos ayudas, las dos después de soltar:
-  - Imán mínimo: si la página frenó casi encima de una sección, la termina de acomodar. Espera a que el teléfono frene solo
-    y no actúa si se deslizó despacio, sin envión.
-  - Freno: si el envión se va a saltear la sección siguiente, la página desacelera hasta ella. Los que no se saltean nada
-    no se tocan. Mirar solo la velocidad no alcanzaba: los que quedaban justo abajo del límite eran los que más se pasaban.
+  Dos ayudas al scroll con el dedo, después de soltar. Imán: si la página frenó casi encima de una sección, la
+  termina de acomodar, salvo que se haya deslizado despacio. Freno: si el envión se va a saltear la sección
+  siguiente, desacelera hasta ella; mirar solo la velocidad no alcanzaba, porque los que quedaban justo abajo del
+  límite eran los que más se pasaban.
 */
 const CERCA = 0.18; // en pantallas: a cuánto de una sección tiene que quedar
 const ENVION = 40; // px que tiene que haber seguido la página después de soltar el dedo
@@ -61,7 +60,7 @@ export function useImanSuave(lenis: Lenis | undefined, apagado: boolean) {
       programar();
     }
 
-    /* Desacelera hasta la sección siguiente, si se la iba a saltear. A Proyectos se entra por el video de ese borde. */
+    /* A Proyectos se entra por el video de ese borde. */
     function frenar(velocidad: number) {
       const desde = window.scrollY;
       const sentido = Math.sign(velocidad);

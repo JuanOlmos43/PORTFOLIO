@@ -8,10 +8,6 @@ import { META } from "@/data/meta";
 import { PERSONAL } from "@/data/personal";
 import { URL_SITIO } from "@/lib/sitio";
 
-/* ──────────────────────────────────────────────
-   Fonts
-   ────────────────────────────────────────────── */
-
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -22,16 +18,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Títulos (clase font-display). Solo tiene peso 400: no ponerle font-semibold ni bold.
+// Solo tiene peso 400: nada de font-semibold ni bold.
 const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
   subsets: ["latin"],
   weight: "400",
 });
-
-/* ──────────────────────────────────────────────
-   Metadata
-   ────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
   metadataBase: new URL(URL_SITIO),
@@ -57,10 +49,6 @@ export const metadata: Metadata = {
     description: META.description,
   },
 };
-
-/* ──────────────────────────────────────────────
-   Root Layout
-   ────────────────────────────────────────────── */
 
 export default function RootLayout({
   children,
