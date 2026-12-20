@@ -108,6 +108,8 @@ export default function Contact() {
   function cambiar(campo: Campo, valor: string) {
     setDatos((d) => ({ ...d, [campo]: valor }));
     if (errores[campo]) setErrores((e) => ({ ...e, [campo]: undefined }));
+    // Después de enviar (o de un error), al volver a escribir el botón queda listo para otro mensaje.
+    if (estado === "enviado" || estado === "error") setEstado("listo");
   }
 
   async function enviar(e: FormEvent) {
@@ -167,14 +169,19 @@ export default function Contact() {
           <Letras texto={CONTACTO.titulo} />
         </h2>
         <p className="extra mt-8 max-w-sm text-xl leading-snug text-pretty text-zinc-300">{CONTACTO.texto}</p>
-        <a
-          href={PERSONAL.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="extra mt-6 inline-block border-b border-zinc-600 pb-0.5 transition-colors hover:border-acento"
-        >
-          LinkedIn ↗
-        </a>
+        <div className="extra mt-8 flex flex-wrap items-center gap-6">
+          <Boton href={PERSONAL.cvPath} target="_blank" rel="noopener noreferrer" estilo="borde">
+            Ver CV
+          </Boton>
+          <a
+            href={PERSONAL.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="border-b border-zinc-600 pb-0.5 transition-colors hover:border-acento"
+          >
+            LinkedIn ↗
+          </a>
+        </div>
       </div>
 
       <form onSubmit={enviar} noValidate className="relative flex max-w-lg flex-col gap-6">
