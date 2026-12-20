@@ -34,8 +34,10 @@ export default function About() {
           stagger: 0.1,
           scrollTrigger: {
             trigger: ".frase",
-            start: "top 80%",
-            end: "bottom 45%",
+            // Termina un poco antes de que la sección llegue arriba: desde el menú, la frase ya se lee entera.
+            start: "top 90%",
+            endTrigger: seccion.current,
+            end: "top 10%",
             scrub: true,
           },
         },
