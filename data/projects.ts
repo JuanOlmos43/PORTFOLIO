@@ -48,13 +48,13 @@ export const PROJECTS: Project[] = [
     // Grabado con una óptica inventada: nombre, logo, marcas, precios y fotos no son los reales.
     video: {
       escritorio: {
-        src: "/projects/optica/escritorio-v5",
-        primera: "/projects/optica/escritorio-v5.webp",
+        src: "/projects/optica/escritorio-v6",
+        primera: "/projects/optica/escritorio-v6.webp",
         alt: "Inventario en la computadora: se filtra por marca y categoría, se abre un anteojo, se cambia su costo y se resta uno del stock",
       },
       celular: {
-        src: "/projects/optica/celular-v5",
-        primera: "/projects/optica/celular-v5.webp",
+        src: "/projects/optica/celular-v6",
+        primera: "/projects/optica/celular-v6.webp",
         alt: "Inventario en el celular: se carga un anteojo, se le saca la foto y aparece primero en la lista",
       },
     },
@@ -69,8 +69,8 @@ export const PROJECTS: Project[] = [
     // Grabado con una copia del repo y datos inventados: propiedades, personas y precios no existen.
     video: {
       escritorio: {
-        src: "/projects/inmobiliaria/escritorio-v7",
-        primera: "/projects/inmobiliaria/escritorio-v7.webp",
+        src: "/projects/inmobiliaria/escritorio-v8",
+        primera: "/projects/inmobiliaria/escritorio-v8.webp",
         alt: "Sitio de la inmobiliaria: se busca una casa en alquiler, se abre su ficha y se recorren los paneles de inquilino, propietario, agente, gerencia y administrador",
       },
     },
@@ -86,8 +86,8 @@ export const PROJECTS: Project[] = [
     // La ventana está rehecha para grabarla. La inmobiliaria del recibo, la persona y los montos son inventados.
     video: {
       escritorio: {
-        src: "/projects/recibos/escritorio-v4",
-        primera: "/projects/recibos/escritorio-v4.webp",
+        src: "/projects/recibos/escritorio-v5",
+        primera: "/projects/recibos/escritorio-v5.webp",
         alt: "Generador de recibos: se cargan el inquilino, el alquiler y los servicios del mes, se toca Imprimir y se abre el recibo en PDF, con el detalle y el total",
       },
     },

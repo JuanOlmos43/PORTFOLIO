@@ -87,7 +87,9 @@ Nombre, logo, marcas, proveedores, precios y fotos inventados. Revisar cada vide
 
 ## Pendiente
 
-- **Que Juan pruebe estos ajustes en su teléfono.** Las pruebas son simuladas, en Chromium; en iPhone no se probó.
+- **Scroll en el celular:** Juan lo probó en su teléfono y sigue siendo muy rápido: casi se saltean Formación y Stack, y no se
+  llega a ver cómo se desarma la última pantalla. Se ve aparte de los videos.
+- Las pruebas son simuladas, en Chromium; en iPhone no se probó.
 - **Versión vertical para teléfonos:** ahí el recuadro mide unos 330 px de ancho y el texto de los videos casi no se lee.
   Sin decidir.
 - **Publicar:** pasar a `master` cuando Juan lo pida.
@@ -96,7 +98,10 @@ Nombre, logo, marcas, proveedores, precios y fotos inventados. Revisar cada vide
 
 - La óptica de los videos se llama **Óptica Mirador**: inventada, con logo propio y otro color.
 - Fotos de anteojos de uso libre, sin marcas visibles, de frente y con fondo blanco.
-- Ritmo: cada pantalla nueva se ve entera y quieta antes de cualquier acercamiento. En escritorio, la óptica va
+- Arranque (corregido el 20/12): **ningún video empieza quieto**, porque parecía una foto y se podía seguir de largo. La
+  primera pantalla se ve el mismo tiempo que antes, pero con algo en movimiento: el cursor sube despacio hasta el primer
+  clic (óptica y recibos), el carrusel pasa a los 0,4 s (inmobiliaria) y el teléfono se acerca apenas (óptica celular).
+- Ritmo: cada pantalla nueva se ve entera antes de cualquier acercamiento. En escritorio, la óptica va
   sin acercamientos; en celular, al cargar los datos y en el cartel de la foto. Al final, sin acercamiento:
   alcanza con el resaltado verde de recién agregado.
 - Escritorio se graba a 1280×720 (más angosta, la tabla se corta) y celular a 390×770 (más corto, se ve más grande).
