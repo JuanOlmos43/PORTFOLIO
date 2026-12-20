@@ -1,6 +1,6 @@
 # Etapa 11 — Videos en Proyectos
 
-**Cerrada el 20/12. En `feat/rediseno`, sin publicar.** Leer antes: `PLAN.md`, `AGENTS.md` y `etapas/etapa-7.md`.
+**Publicada el 20/12. Después, ajustes para el dedo (ver "En el celular").** Leer antes: `PLAN.md`, `AGENTS.md` y `etapas/etapa-7.md`.
 
 ## Qué se busca
 
@@ -74,9 +74,20 @@ Nombre, logo, marcas, proveedores, precios y fotos inventados. Revisar cada vide
 - Al recargar no se vuelven a bajar.
 - Si se mide con un juego u otra cosa usando la placa de video, cae a 15 cuadros por segundo: no es el sitio.
 
+## En el celular (20/12, después de que Juan lo probara en su teléfono)
+
+- **Un deslizamiento = un video**, sin importar el largo ni la fuerza. Antes uno solo cruzaba todos los proyectos.
+- **Al llegar con envión frena en Proyectos**, desde arriba y desde abajo: ya no se cruza la página entera de una vez. El
+  resto de la página sigue con el scroll propio del teléfono.
+- **Para salir** alcanza con deslizar unos 100 px; con menos, vuelve a acomodarse.
+- El encabezado ("Proyectos 01 / 03"), el texto, la imagen y las barras **entran y salen juntos**, en los dos sentidos y
+  también en la computadora.
+- Al salir rápido volvía a aparecer el texto: `gsap.killTweensOf` no corta las animaciones escalonadas. Hay que guardarlas y
+  cortarlas con `kill()`. Contacto tenía lo mismo.
+
 ## Pendiente
 
-- **Probar en un teléfono de verdad.** Hasta ahora, simulado.
+- **Que Juan pruebe estos ajustes en su teléfono.** Las pruebas son simuladas, en Chromium; en iPhone no se probó.
 - **Versión vertical para teléfonos:** ahí el recuadro mide unos 330 px de ancho y el texto de los videos casi no se lee.
   Sin decidir.
 - **Publicar:** pasar a `master` cuando Juan lo pida.

@@ -152,14 +152,14 @@ Decidido en la etapa 6 (resto de las secciones):
   se descartó (casi no cambia); se mantiene la entrada actual del inicio (botones a los 1,4 s).
 - **Etapa 8:** el nombre de la barra va en la serif del inicio (22 px; 20 en celular). Texto corrido en 16 y 20 px, en blanco,
   `zinc-300` o `zinc-400`. En celular, la cara termina donde empieza el texto y Proyectos avanza una parada cada
-  0,35 pantallas (0,6 en escritorio).
+  0,6 pantallas (una entera con el dedo, ver la etapa 11).
 - **Dependencias:** se sacaron Framer Motion, `lucide-react` y `react-icons`. Toda la animación es GSAP
   (con Lenis y Three.js).
 
 Decidido en la etapa 11 (reemplaza a las capturas de la etapa 7):
 
 - **Videos en Proyectos:** cada proyecto muestra un video corto en 16:9, sin sonido, que arranca solo al llegar y se pausa
-  con un clic en la imagen. Una vuelta de rueda = un video. La óptica tiene dos, escritorio y celular: la barra se parte
+  con un clic en la imagen. Una vuelta de rueda, o un deslizamiento con el dedo = un video. La óptica tiene dos, escritorio y celular: la barra se parte
   en dos, con un ícono sobre cada mitad, y al terminar uno pasa solo al otro, en ciclo. Los demás se repiten.
 - Se probó como idea que los tres proyectos pasaran solos, de corrido, y Juan prefirió dejarlo así: se avanza con la rueda.
 - **Nitidez:** el recuadro se ajusta al ancho exacto del video (1120, 1536 o 1920 px), porque el reescalado del navegador
@@ -207,6 +207,6 @@ capas separadas y con relieve según la luz de la foto) y no convenció a Juan. 
       "reducir movimiento", foco, contraste y revisión final de textos. → `etapas/etapa-8.md`
 - [ ] **9. Metadatos y og:image, dominio y publicación.** → `etapas/etapa-9.md`
 - [x] ~~**10. Cara en 2,5D**~~ **Descartada** (16/12): se probó y no convenció. → `etapas/etapa-10.md`
-- [x] **11. Videos en Proyectos:** un video corto por proyecto en lugar de las capturas. Sin publicar.
+- [x] **11. Videos en Proyectos:** un video corto por proyecto en lugar de las capturas. Publicado el 20/12.
       → `etapas/etapa-11.md`
 - [ ] **12. Las frases del sitio:** borrador, falta el OK de Juan. → `etapas/etapa-12.md`
