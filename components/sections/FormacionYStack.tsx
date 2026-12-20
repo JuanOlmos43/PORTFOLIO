@@ -5,8 +5,7 @@ import Stack from "@/components/sections/Stack";
 export default function FormacionYStack() {
   return (
     <div
-      data-iman=""
-      className="max-md:flex max-md:min-h-svh max-md:flex-col max-md:justify-center max-md:gap-10 max-md:py-8 bajo:gap-6 bajo:py-4 md:grid md:grid-cols-2 md:gap-16 md:px-12 md:pt-32 lg:gap-24 lg:px-20"
+      className="max-md:snap-start max-md:snap-always max-md:flex max-md:min-h-svh max-md:flex-col max-md:justify-center max-md:gap-10 max-md:py-8 bajo:gap-6 bajo:py-4 md:grid md:grid-cols-2 md:gap-16 md:px-12 md:pt-32 lg:gap-24 lg:px-20"
     >
       <Education />
       <Stack />

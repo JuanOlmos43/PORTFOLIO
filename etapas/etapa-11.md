@@ -90,12 +90,10 @@ Nombre, logo, marcas, proveedores, precios y fotos inventados. Revisar cada vide
 En Android, un deslizamiento fuerte sigue unas 3 pantallas después de soltar: sirve para listas largas, pero acá cruzaba
 Formación y Stack de una. No hay una medida oficial para esto.
 
-- **Tope al envión** (`hooks/useEnvionCorto.ts`): con el dedo apoyado y en los deslizamientos suaves, el scroll es el del
-  teléfono. Si iba a seguir más de 0,3 pantallas, se acorta: como mucho 0,65, frenando de a poco.
-- **Imán suave** (mismo archivo): si al soltar el dedo la página iba a frenar cerca de una sección (inicio, Sobre mí, Cómo
-  trabajo, Proyectos, Formación con Stack, Contacto), frena justo ahí. Es el mismo movimiento, un poco más corto o más
-  largo: no arranca desde quieto. Deslizando despacio no actúa. El imán del navegador (`scroll-snap`) queda apagado en ese
-  caso: los dos juntos se peleaban, y por eso Proyectos a veces se sentía brusco.
+- **El envión es siempre el del teléfono.** Se probó acortarlo con código (un tope y un imán propio): pasaba las pruebas,
+  pero en el teléfono de Juan se sentía peor. No volver a hacerlo.
+- **Imán del navegador** (`scroll-snap`, en `app/globals.css`) en cada sección y en cada video de Proyectos: un
+  deslizamiento no pasa de largo la sección siguiente.
 - **Formación y Stack van juntos en una pantalla.** Se probó darle casi una a cada uno y quedaban muy separados.
 - **Sin íconos de monitor y teléfono** sobre la barra de la óptica: queda solo la barra partida en dos.
 - **La imagen del último proyecto se deshace apenas se empieza a salir.** Antes empezaba cuando ya casi no se veía.
@@ -103,7 +101,7 @@ Formación y Stack de una. No hay una medida oficial para esto.
 
 ## Pendiente
 
-- **Que Juan pruebe en su teléfono el imán suave.** En iPhone no se aplica: no se pudo probar.
+- **Que Juan pruebe en su teléfono el imán del navegador.**
 - Las pruebas son simuladas, en Chromium; en iPhone no se probó.
 - **Versión vertical para teléfonos:** ahí el recuadro mide unos 330 px de ancho y el texto de los videos casi no se lee.
   Sin decidir.

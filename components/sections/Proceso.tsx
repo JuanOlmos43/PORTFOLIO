@@ -94,7 +94,7 @@ export default function Proceso() {
   );
 
   return (
-    <section ref={seccion} id="proceso" data-iman="" aria-labelledby="proceso-titulo" className="relative md:h-[200svh]">
+    <section ref={seccion} id="proceso" aria-labelledby="proceso-titulo" className="max-md:snap-start max-md:snap-always relative md:h-[200svh]">
       <div className="flex flex-col justify-center px-6 py-32 md:sticky md:top-0 md:h-svh md:px-12 md:py-0 lg:px-20">
         <h2 id="proceso-titulo" className={ETIQUETA}>
           Cómo trabajo

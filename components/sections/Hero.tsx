@@ -10,9 +10,9 @@ import { Letras } from "@/components/ui/Letras";
 export default function Hero() {
   return (
     <section
-      id="hero" data-iman=""
+      id="hero"
       aria-label="Inicio"
-      className="relative flex min-h-svh flex-col justify-end px-6 pb-14 md:justify-center md:px-12 md:pb-0 lg:px-20"
+      className="max-md:snap-start max-md:snap-always relative flex min-h-svh flex-col justify-end px-6 pb-14 md:justify-center md:px-12 md:pb-0 lg:px-20"
     >
       {/*
         En celular la cara queda arriba y el texto abajo: un velo ayuda a leerlo. Se desvanece por los dos lados:

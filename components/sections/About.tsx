@@ -47,9 +47,9 @@ export default function About() {
   return (
     <section
       ref={seccion}
-      id="about" data-iman=""
+      id="about"
       aria-labelledby="about-titulo"
-      className="flex min-h-svh flex-col justify-center px-6 py-32 md:px-12 lg:px-20"
+      className="max-md:snap-start max-md:snap-always flex min-h-svh flex-col justify-center px-6 py-32 md:px-12 lg:px-20"
     >
       <h2 id="about-titulo" className={ETIQUETA}>
         Sobre mí

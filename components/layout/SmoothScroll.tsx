@@ -6,7 +6,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { type LenisRef, ReactLenis, useLenis } from "lenis/react";
 import "lenis/dist/lenis.css";
-import { useEnvionCorto } from "@/hooks/useEnvionCorto";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -14,12 +13,6 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 /* Lenis avisa a ScrollTrigger en cada scroll (tiene que estar dentro de ReactLenis). */
 function ScrollTriggerSync() {
   useLenis(ScrollTrigger.update);
-  return null;
-}
-
-/* Con el dedo el scroll es el del teléfono, con un tope al envión y un imán suave en cada sección. */
-function EnvionCorto({ apagado }: { apagado: boolean }) {
-  useEnvionCorto(useLenis(), apagado);
   return null;
 }
 
@@ -51,7 +44,6 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       }}
     >
       <ScrollTriggerSync />
-      <EnvionCorto apagado={reduced} />
       {children}
     </ReactLenis>
   );
