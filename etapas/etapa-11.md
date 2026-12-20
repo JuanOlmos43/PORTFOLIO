@@ -98,9 +98,10 @@ Nombre, logo, marcas, proveedores, precios y fotos inventados. Revisar cada vide
 
 - La óptica de los videos se llama **Óptica Mirador**: inventada, con logo propio y otro color.
 - Fotos de anteojos de uso libre, sin marcas visibles, de frente y con fondo blanco.
-- Arranque (corregido el 20/12): **ningún video empieza quieto**, porque parecía una foto y se podía seguir de largo. La
-  primera pantalla se ve el mismo tiempo que antes, pero con algo en movimiento: el cursor sube despacio hasta el primer
-  clic (óptica y recibos), el carrusel pasa a los 0,4 s (inmobiliaria) y el teléfono se acerca apenas (óptica celular).
+- Arranque (corregido el 20/12): **ningún video empieza quieto**, porque parecía una foto y se podía seguir de largo. En la
+  óptica y en recibos, el cursor sale de la esquina inferior derecha y va al primer clic en 1,9 s: acelera enseguida y frena
+  al llegar. En inmobiliaria primero pasa el carrusel (a los 0,4 s) y al segundo sale el cursor. En la óptica celular, el
+  teléfono se acerca apenas. Una versión con el cursor más lento y menos recorrido se veía poco natural.
 - Ritmo: cada pantalla nueva se ve entera antes de cualquier acercamiento. En escritorio, la óptica va
   sin acercamientos; en celular, al cargar los datos y en el cartel de la foto. Al final, sin acercamiento:
   alcanza con el resaltado verde de recién agregado.
