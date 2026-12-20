@@ -90,12 +90,17 @@ Nombre, logo, marcas, proveedores, precios y fotos inventados. Revisar cada vide
 En Android, un deslizamiento fuerte sigue unas 3 pantallas después de soltar: sirve para listas largas, pero acá cruzaba
 Formación y Stack de una. No hay una medida oficial para esto.
 
-- **El envión es siempre el del teléfono.** Se probó acortarlo con código (un tope y un imán propio): pasaba las pruebas,
+- **El envión es el del teléfono,** salvo los muy rápidos. Se probó acortarlos todos con código (un tope y un imán propio): pasaba las pruebas,
   pero en el teléfono de Juan se sentía peor. No volver a hacerlo.
 - **Imán mínimo en las secciones** (`hooks/useImanSuave.ts`): si después de un envión la página frenó a menos de 0,18
   pantallas de una sección, la termina de acomodar. El del navegador (`scroll-snap`) se probó y se sentía muy fuerte: no
   se puede regular. Queda solo en los videos de Proyectos, y solo si se llega con envión: llegando despacio arrancaba de
   golpe, así que ahí la página se acomoda con un movimiento de alrededor de un segundo.
+- **Solo los envíos muy rápidos se frenan** (más de 2,8 px/ms, mismo archivo): la página desacelera hasta la sección
+  siguiente. Pedírselo al navegador en el momento no sirvió: llega tarde. Los normales no se tocan. En iPhone no actúa.
+- **Proyectos queda fijo con CSS** (`sticky`) y no con el `pin` de ScrollTrigger: con un envión rápido, el código llegaba
+  tarde, la sección aparecía corrida y se veían pantallas superpuestas.
+- **Entre un cambio de video y otro pasa al menos un segundo:** con menos, deslizando rápido se mezclaban las imágenes.
 - **Formación y Stack van juntos en una pantalla.** Se probó darle casi una a cada uno y quedaban muy separados.
 - **Sin íconos de monitor y teléfono** sobre la barra de la óptica: queda solo la barra partida en dos.
 - **La imagen del último proyecto se deshace apenas se empieza a salir.** Antes empezaba cuando ya casi no se veía.

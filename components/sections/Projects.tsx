@@ -7,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import { useLenis } from "lenis/react";
 import { ANCHOS_VIDEO, PARADAS, PROJECTS, type AnchoVideo, type Project } from "@/data/projects";
 import { Letras } from "@/components/ui/Letras";
+import { cortarInercia, siEstaQuieta } from "@/lib/inercia";
 import { armarLetras, desarmarLetras } from "@/lib/letras";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ETIQUETA } from "@/lib/estilos";
@@ -54,7 +55,8 @@ const QUIETO = 140; // ms sin rueda (o, con el dedo, sin moverse) para dar por t
 const CASI = 0.3; // parte de la pantalla que puede faltar para que la sección termine de acomodarse sola
 const CASI_DEDO = 0.35; // lo mismo con el dedo
 const MINIMO_DEDO = 30; // px que hay que deslizar el dedo para pasar de video
-const ESPERA_DEDO = 600; // ms entre un cambio con el dedo y el siguiente
+const ESPERA_DEDO = 1000; // ms entre un cambio con el dedo y el siguiente: con menos, se mezclaban dos imágenes a medio armar
+const ADENTRO = 0.1; // parte de la pantalla que queda adentro de la sección al cortar un envión
 const APENAS = 0.1; // lo mismo, si el dedo se estaba yendo de la sección: más que esto, se lo deja ir
 const ATRIBUTO_SALIENDO = "data-saliendo"; // en <html>: el dedo se va de la sección y no hay que frenarlo (globals.css)
 const LENTO = 0.6; // px/ms: si el dedo va más despacio que esto al llegar a la sección, no la acomoda el navegador
@@ -421,9 +423,9 @@ export default function Projects() {
   useGSAP(
     () => {
       trigger.current = ScrollTrigger.create({
-        trigger: seccion.current,
-        pin: true,
-        pinSpacing: false, // el lugar ya está reservado (ver LARGO)
+        // El tramo y no la sección, que es sticky. La fija el navegador y no ScrollTrigger: con un envión rápido, el código
+        // llegaba tarde y la sección aparecía corrida.
+        trigger: largo.current,
         start: "top top",
         end: () => `+=${(largo.current?.offsetHeight ?? 0) - (seccion.current?.offsetHeight ?? 0)}`,
         invalidateOnRefresh: true,
@@ -501,7 +503,7 @@ export default function Projects() {
       colocar(paradaRef.current);
       mostrarMarco(false, 0);
       const st = ScrollTrigger.create({
-        trigger: seccion.current,
+        trigger: largo.current,
         start: "top bottom",
         end: "top top",
         invalidateOnRefresh: true,
@@ -738,12 +740,16 @@ export default function Projects() {
       if (borde !== null && !tocando.current && lenis.isScrolling !== "smooth") {
         // Se soltó el dedo y el envión ya pasó la parada del borde: se lo corta ahí.
         const lugar = st.start + paradaDe(borde) * (st.end - st.start);
-        if (borde === 0 ? y > lugar + 1 : y < lugar - 1) cortarEnvion(lugar);
+        // Un poco adentro y no justo en el borde: el navegador a veces retrocede unos píxeles, y ahí la sección se soltaba y
+        // todo volvía a entrar. Adentro está fija y no se ve; después la acomoda centrar().
+        const adentro = window.innerHeight * ADENTRO;
+        if (borde === 0 ? y > lugar + 1 : y < lugar - 1) cortarEnvion(borde === 0 ? lugar + adentro : lugar - adentro);
       }
       const dentro = y >= st.start && y <= st.end;
       const entra = dentro && !estaba;
       estaba = dentro;
       const ahora = performance.now();
+      if (entra && entrada.current !== null) libreDesde = ahora + ESPERA_DEDO; // primero que termine de aparecer
       if (!entra || reduced || ahora - afuera.t > 1500) return;
       const parada = afuera.sentido < 0 ? ULTIMA : 0;
       libreDesde = ahora + ESPERA_ENTRADA;
@@ -763,12 +769,10 @@ export default function Projects() {
       const y = st.start + paradaDe(sentido > 0 ? 0 : ULTIMA) * (st.end - st.start);
       lenis.scrollTo(y, { duration: SEGUNDOS_ENTRADA, force: true });
     }
-    /* Frena la inercia del dedo y deja la página en `y`. No hay otra forma: un scrollTo solo no la corta. */
+    /* Frena la inercia del dedo y deja la página en `y`. */
     function cortarEnvion(y: number) {
-      const raiz = document.documentElement;
-      raiz.style.overflow = "hidden";
+      cortarInercia();
       lenis?.scrollTo(y, { immediate: true, force: true });
-      requestAnimationFrame(() => requestAnimationFrame(() => raiz.style.removeProperty("overflow")));
     }
     /* Terminó la entrada con el dedo: se vuelve a ver la parada que corresponde a donde está el scroll. */
     function olvidarEntrada() {
@@ -798,10 +802,10 @@ export default function Projects() {
     }
     function programarCentrado() {
       window.clearTimeout(quieto);
-      quieto = window.setTimeout(centrar, QUIETO);
+      quieto = window.setTimeout(() => siEstaQuieta(centrar, programarCentrado), QUIETO);
     }
     // Deslizamiento en curso: dónde empezó, y si pasa de video ("video"), si es de la página ("pagina") o no se sabe (null).
-    let gesto = { x: 0, y: 0, dentro: false, es: null as "video" | "pagina" | null, listo: false };
+    let gesto = { x: 0, y: 0, dentro: false, lado: 0, es: null as "video" | "pagina" | null, listo: false };
     const alTocar = (e: TouchEvent) => {
       tocando.current = true;
       dedoY = e.touches[0].clientY;
@@ -811,7 +815,9 @@ export default function Projects() {
       // Cada gesto empieza con el freno del navegador prendido: un envión fuerte lo necesita desde el primer momento.
       marcarLento(false);
       primerMovimiento = true;
-      gesto = { x: e.touches[0].clientX, y: e.touches[0].clientY, dentro, es: e.touches.length > 1 ? "pagina" : null, listo: false };
+      // De qué lado viene se mira acá: con el dedo ya en movimiento la página pudo haber pasado el borde, y parecía venir del otro.
+      const lado = st && window.scrollY >= st.start ? ULTIMA : 0;
+      gesto = { x: e.touches[0].clientX, y: e.touches[0].clientY, dentro, lado, es: e.touches.length > 1 ? "pagina" : null, listo: false };
     };
     // El freno es para llegar: si el dedo se está yendo de la sección, se apaga. Si no, tiraba para atrás y costaba salir.
     let dedoY = 0;
@@ -849,7 +855,7 @@ export default function Projects() {
       if (!st || !dy) return;
       const y = window.scrollY;
       // Recién cuando arrastra la página: con un toque ("Hablemos", por ejemplo) no hay que frenar el viaje.
-      if (!gesto.dentro) entrada.current ??= y < st.start ? 0 : ULTIMA;
+      if (!gesto.dentro) entrada.current ??= gesto.lado;
       const afuera = dy < 0 ? y <= st.start + 1 : y >= st.start + paradaDe(ULTIMA) * (st.end - st.start) - 1;
       document.documentElement.toggleAttribute(ATRIBUTO_SALIENDO, afuera);
     };
@@ -939,7 +945,7 @@ export default function Projects() {
         ref={seccion}
         id="projects"
         aria-label="Proyectos"
-        className="relative flex h-svh flex-col overflow-hidden px-6 pt-16 pb-6 bajo:pt-14 bajo:pb-3 md:px-12 md:pt-24 md:pb-8 petiso:pt-16 petiso:pb-4 lg:px-20"
+        className="sticky top-0 flex h-svh flex-col overflow-hidden px-6 pt-16 pb-6 bajo:pt-14 bajo:pb-3 md:px-12 md:pt-24 md:pb-8 petiso:pt-16 petiso:pb-4 lg:px-20"
       >
         <div data-marco className={`flex items-baseline justify-between ${ETIQUETA}`}>
           <h2>Proyectos</h2>

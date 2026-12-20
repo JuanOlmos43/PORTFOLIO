@@ -129,7 +129,7 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
         window.addEventListener(EVENTO_TRAZO, onTrazo);
 
         // El hilo se junta en la imagen mientras Proyectos sube, hasta que queda fija.
-        const proyectos = document.getElementById("projects");
+        const proyectos = document.getElementById("projects")?.parentElement; // el tramo: la sección es sticky
         const llegada = proyectos
           ? ScrollTrigger.create({
               trigger: proyectos,
