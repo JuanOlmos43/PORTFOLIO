@@ -43,7 +43,9 @@ Que el código quede ordenado **sin que cambie nada de lo que se ve ni de cómo 
 - La foto se lee apenas llega, sin esperar a Three.js, y en una tarea aparte.
 - Se sacaron dos cuentas de más al leerla. Los puntos quedan idénticos.
 - Los shaders se compilan sin trabar la página (`compileAsync`).
-- No se volvió a pasar Lighthouse: conviene hacerlo sobre lo publicado, para comparar con los 85 a 87 de la etapa 13.
+- **Lighthouse sobre lo publicado** (20/12, tres corridas en celular): rendimiento 91, 95 y 98, contra 85 a 87 de la
+  etapa 13; la página no responde entre 170 y 380 ms. Escritorio, 100. Accesibilidad sigue en 96: marca las palabras
+  apagadas de Sobre mí y Cómo trabajo, que se encienden al bajar.
 
 ## Cómo se comprobó
 
