@@ -26,6 +26,8 @@ export interface VideoProyecto {
 
 export interface Project {
   title: string;
+  /* Nombre para la pestaña en celular, donde el título no entra (hasta 12 letras). */
+  short: string;
   /* Qué hice en el proyecto. */
   role: string;
   description: string;
@@ -40,9 +42,10 @@ export const PROJECTS: Project[] = [
   {
     // Caso de estudio. Se puede decir el rubro, nunca la ciudad ni el nombre (ver Confidencialidad en PLAN.md).
     title: "Gestión de óptica",
-    role: "Freelance · análisis y desarrollo",
+    short: "Óptica",
+    role: "Para un cliente · análisis y desarrollo",
     description:
-      "Relevé cómo trabaja una óptica y desarrollé por etapas el sistema con el que maneja su stock, sus proveedores y los lentes de contacto.",
+      "Sistema web para una óptica. Lleva el stock de anteojos, los proveedores y los lentes de contacto, y se usa desde la computadora o el celular.",
     result: "Primer control de stock que tuvo la óptica",
     tech: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
     // Grabado con una óptica inventada: nombre, logo, marcas, precios y fotos no son los reales.
@@ -61,9 +64,10 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Gestión inmobiliaria",
+    short: "Inmobiliaria",
     role: "Análisis y desarrollo en equipo",
     description:
-      "Sistema para gestionar propiedades y contratos. En equipo relevamos los requerimientos, definimos cinco roles, cada uno con su panel, y modelamos la base de datos.",
+      "Sitio para buscar propiedades y sistema para manejar sus contratos. Inquilinos, propietarios, agentes, gerencia y administrador tienen cada uno su panel.",
     result: "Proyecto final, aprobado con 9",
     tech: ["Next.js", "NestJS", "PostgreSQL", "Prisma"],
     // Grabado con una copia del repo y datos inventados: propiedades, personas y precios no existen.
@@ -78,9 +82,10 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Generador de recibos",
-    role: "Freelance · análisis y desarrollo",
+    short: "Recibos",
+    role: "Para un cliente · análisis y desarrollo",
     description:
-      "Aplicación de escritorio para una inmobiliaria: se cargan el alquiler y los servicios del mes y genera el recibo en PDF. Definí los requerimientos junto con el cliente.",
+      "Aplicación de escritorio para una inmobiliaria. Se cargan el inquilino, el alquiler y los servicios del mes, y genera el recibo en PDF.",
     result: "Los recibos dejaron de hacerse a mano",
     tech: ["C#"],
     // La ventana está rehecha para grabarla. La inmobiliaria del recibo, la persona y los montos son inventados.

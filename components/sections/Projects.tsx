@@ -229,7 +229,7 @@ function Texto({ project, i }: { project: Project; i: number }) {
       className={`panel flex flex-col [grid-area:pila] ${i === 0 ? "" : "invisible opacity-0"}`}
     >
       <p className="extra font-mono text-xs tracking-wider text-zinc-400 uppercase">
-        {numero(i)} — {project.role}
+        {project.role}
       </p>
       <h3 className="mt-4 text-5xl leading-[0.95] font-display bajo:mt-2 bajo:text-4xl md:text-6xl">
         <Letras texto={project.title} />
@@ -1095,13 +1095,15 @@ export default function Projects() {
                 >
                   {suyas.length === 1 && <Barra ref={anotarBarra(suyas[0].k)} />}
                   <span
-                    className={`flex gap-3 pt-3 font-mono text-xs tracking-wider uppercase transition-colors ${
+                    className={`block truncate pt-3 font-mono text-xs uppercase transition-colors md:tracking-wider ${
                       activo === i ? "text-white" : "text-zinc-400 group-hover:text-zinc-300"
                     }`}
                   >
-                    <span>{numero(i)}</span>
-                    <span className="hidden truncate md:inline">{project.title}</span>
-                    <span className="sr-only md:hidden">{project.title}</span>
+                    {/* En celular el título entero no entra: se ve el corto y el lector de pantalla lee el entero. */}
+                    <span aria-hidden="true" className="md:hidden">
+                      {project.short}
+                    </span>
+                    <span className="sr-only md:not-sr-only">{project.title}</span>
                   </span>
                 </button>
               </div>
