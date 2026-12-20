@@ -45,6 +45,8 @@ Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visibl
 - Sin Framer Motion ni librerías de íconos (se sacaron en la etapa 6): no volver a sumarlas.
 - No actualizar a `eslint` 10 sin decidirlo antes.
 - Documentación: antes de escribir código con una API (Next, GSAP, Lenis, Three…), consultar Context7.
+- Buenas prácticas: al escribir o revisar código, usar las skills que haya para el lenguaje y las librerías (por ejemplo,
+  `react-best-practices` para React y Next, y `modern-web-guidance` para HTML, CSS y JavaScript del navegador).
   Para Next, la doc de la versión instalada está en `node_modules/next/dist/docs/`.
 - Lenis + GSAP: un solo bucle de animación. Lenis con `autoRaf: false`, movido desde `gsap.ticker`, y
   `ScrollTrigger.update` en el scroll de Lenis (ver `components/layout/SmoothScroll.tsx`).
@@ -71,6 +73,8 @@ Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visibl
 
 - Una ref que se le pasa a un hook propio termina en `Ref` (`seccionRef`): si no, ESLint no deja modificarla.
 - TypeScript estricto. Alias `@/` para importar desde la raíz.
+- Comentarios, los mínimos: solo reglas del negocio y lo que el código no dice (por qué se hace así, qué se probó y
+  falló). Nada que repita lo que hace el código.
 - `"use client"` solo en los componentes que lo necesitan (estado, efectos, animación, APIs del navegador).
 - Estilos con clases de Tailwind; nada de CSS suelto salvo en `app/globals.css`.
 - Código con WebGL o animaciones: limpiar todo al desmontar (`dispose`, quitar listeners y tickers) y
