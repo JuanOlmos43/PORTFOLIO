@@ -37,6 +37,12 @@ function cargarImagen(src: string) {
   });
 }
 
+/* Corta una tarea larga en dos: en el medio, el navegador atiende el scroll y los toques. */
+function respiro() {
+  if ("scheduler" in window && "yield" in window.scheduler) return window.scheduler.yield();
+  return new Promise<void>((seguir) => setTimeout(seguir)); // Safari
+}
+
 /*
   Envuelve toda la página (menos el pie). El canvas queda fijo (sticky) detrás de las secciones:
   en el inicio forma la cara, al bajar se rearma como una ola de puntos detrás de "Sobre mí", en
@@ -64,9 +70,14 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
     let cancelado = false;
     let limpiar = () => {};
 
-    // Three.js se baja aparte: no demora la página, y con "reducir movimiento" no se baja nunca.
-    Promise.all([cargarImagen(RETRATO), import("@/lib/particulas/motor")])
-      .then(([imagen, { crearRetratoParticulas }]) => {
+    // Three.js se baja aparte: no demora la página, y con "reducir movimiento" no se baja nunca. La foto se lee apenas
+    // llega, sin esperarlo.
+    const leida = Promise.all([cargarImagen(RETRATO), import("@/lib/particulas/muestreo")]).then(
+      ([imagen, { leerFoto }]) => leerFoto(imagen),
+    );
+    Promise.all([leida, import("@/lib/particulas/motor")])
+      .then(async ([foto, { crearRetratoParticulas }]) => {
+        await respiro();
         if (cancelado) return;
         const recuadro = document.querySelector<HTMLElement>("[data-destino-particulas]");
         const nudos = Array.from(document.querySelectorAll<HTMLElement>("[data-nudo]"));
@@ -74,7 +85,7 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
         try {
           retrato = crearRetratoParticulas(
             lienzoEl,
-            imagen,
+            foto,
             recuadro ? { cantidad: PARADAS.length, recuadro } : undefined,
             nudos,
             document.querySelector<HTMLElement>("[data-texto-inicio]"),

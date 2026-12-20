@@ -42,8 +42,9 @@ const brilloDe = (data: Uint8ClampedArray, k: number) =>
   - a los costados, donde la foto corta los hombros, se los continúa hacia afuera con la misma pendiente
     y se los hace caer en brazos. Es tela lisa: en puntos no se nota que es inventado.
   La foto ocupa LADO × LADO dentro del lienzo, corrida MARGEN píxeles a la derecha.
+  Es lo más pesado del arranque: va aparte del motor para que la página responda entre una cosa y la otra.
 */
-function leerFoto(imagen: HTMLImageElement) {
+export function leerFoto(imagen: HTMLImageElement) {
   const LADO = LADO_MUESTRA;
   const MARGEN = Math.round(LADO * MARGEN_HOMBROS);
   const ANCHO = LADO + 2 * MARGEN;
@@ -81,18 +82,18 @@ function leerFoto(imagen: HTMLImageElement) {
     }
   }
   const rr = Math.round(LADO * 0.05);
-  for (let y = LADO; y < ALTO; y++) {
-    for (let x = 0; x < LADO; x++) {
-      let sb = 0;
-      let sa = 0;
-      let n = 0;
-      for (let k = -rr; k <= rr; k++) {
-        const xx = x + k;
-        if (xx < 0 || xx >= LADO) continue;
-        sb += perfilBrillo[xx];
-        sa += perfilAlfa[xx];
-        n++;
-      }
+  for (let x = 0; x < LADO; x++) {
+    let sb = 0;
+    let sa = 0;
+    let n = 0;
+    for (let k = -rr; k <= rr; k++) {
+      const xx = x + k;
+      if (xx < 0 || xx >= LADO) continue;
+      sb += perfilBrillo[xx];
+      sa += perfilAlfa[xx];
+      n++;
+    }
+    for (let y = LADO; y < ALTO; y++) {
       brillo[at(x, y)] = sb / n;
       alfa[at(x, y)] = sa / n;
     }
@@ -139,11 +140,11 @@ function leerFoto(imagen: HTMLImageElement) {
     }
   }
 
-  valores.sort((a, b) => a - b);
+  const ordenados = Float32Array.from(valores).sort(); // ordena números sin función de comparación: mucho más rápido
   // Percentiles 4 y 96 dentro de la silueta para que los rasgos tengan contraste.
-  const bajo = valores[Math.floor(valores.length * 0.04)] ?? 0;
-  const alto = valores[Math.floor(valores.length * 0.96)] ?? 1;
-  const mediana = valores[Math.floor(valores.length * 0.5)] ?? 0.5;
+  const bajo = ordenados[Math.floor(ordenados.length * 0.04)] ?? 0;
+  const alto = ordenados[Math.floor(ordenados.length * 0.96)] ?? 1;
+  const mediana = ordenados[Math.floor(ordenados.length * 0.5)] ?? 0.5;
   for (let i = 0; i < total; i++) {
     // Afuera de la silueta, el valor medio: así el desenfoque no oscurece el borde de la cara.
     const l = alfa[i] > 0.5 ? brillo[i] : mediana;
@@ -188,6 +189,8 @@ function leerFoto(imagen: HTMLImageElement) {
   return lienzo;
 }
 
+export type Foto = ReturnType<typeof leerFoto>;
+
 /* Cuánto se apaga el pecho según la altura (0 arriba, 1 abajo de todo, extensión incluida). */
 function caida(y: number) {
   if (y <= INICIO_CAIDA) return 1;
@@ -201,8 +204,8 @@ function caida(y: number) {
   Posiciones en lados de la foto: x de -0,5 a 0,5 (los brazos salen un poco de ese rango) y y de 0,5
   (arriba) a -0,5 - EXTENSION_PECHO (abajo).
 */
-export function muestrearPuntillismo(imagen: HTMLImageElement, cantidad: number, azar: () => number) {
-  const { brillo, alfa, LADO, ANCHO, ALTO, MARGEN } = leerFoto(imagen);
+export function muestrearPuntillismo(foto: Foto, cantidad: number, azar: () => number) {
+  const { brillo, alfa, LADO, ANCHO, ALTO, MARGEN } = foto;
   const total = ANCHO * ALTO;
   const peso = new Float32Array(total);
   let suma = 0;

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { PAUSA_CAMBIO_PROYECTO, lugaresDeNudos } from "@/lib/coreografia";
-import { muestrearImagen, muestrearPuntillismo, mulberry32, ordenAlAzar } from "@/lib/particulas/muestreo";
+import { muestrearImagen, muestrearPuntillismo, mulberry32, ordenAlAzar, type Foto } from "@/lib/particulas/muestreo";
 import { fragmentShader, vertexShader } from "@/lib/particulas/shaders";
 import {
   DURACION_INTRO,
@@ -83,7 +83,8 @@ export interface RetratoParticulas {
 
 export function crearRetratoParticulas(
   contenedor: HTMLElement,
-  imagen: HTMLImageElement,
+  /* La foto ya leída (leerFoto). */
+  foto: Foto,
   /* Cuántas capturas de proyectos hay (llegan después, con cargarCaptura) y el recuadro donde se muestran. Opcional. */
   proyecto?: { cantidad: number; recuadro: HTMLElement },
   /* Los cuatro nudos del hilo de "Cómo trabajo" (elementos de la página). Opcionales. */
@@ -107,7 +108,7 @@ export function crearRetratoParticulas(
   const area = window.innerWidth * window.innerHeight;
   const cantidad = Math.round(THREE.MathUtils.clamp(area / PX_POR_PUNTO, PUNTOS_MIN, PUNTOS_MAX));
   const azar = mulberry32(43);
-  const { posiciones, shade } = muestrearPuntillismo(imagen, cantidad, azar);
+  const { posiciones, shade } = muestrearPuntillismo(foto, cantidad, azar);
 
   // Lugares de la ola (aGrid): x de -0,5 a 0,5 e y de 0 (cerca) a 1 (lejos). Si sobran puntos, se
   // apagan (aEnGrilla = 0). En pantallas chicas hay menos puntos, así que la ola tiene menos filas.
@@ -337,6 +338,7 @@ export function crearRetratoParticulas(
   let imagenObjetivo = 0;
   let vacioDibujado = false; // con la imagen real ya visible, no hace falta seguir dibujando
   let activo = false;
+  let compilado = false;
   let ultimo = performance.now();
 
   function cuadro() {
@@ -466,6 +468,16 @@ export function crearRetratoParticulas(
     imagenA.needsUpdate = brilloA.needsUpdate = true;
   }
 
+  function arrancar() {
+    ultimo = performance.now();
+    renderer.setAnimationLoop(activo ? cuadro : null);
+  }
+  // La placa de video prepara los shaders sin trabar la página; el primer cuadro espera a que estén.
+  renderer.compileAsync(scene, camera).then(() => {
+    compilado = true;
+    if (activo) arrancar();
+  });
+
   return {
     setMorph(valor) {
       morphObjetivo = THREE.MathUtils.clamp(valor, 0, 1);
@@ -538,10 +550,10 @@ export function crearRetratoParticulas(
     setActivo(valor) {
       if (valor === activo) return;
       activo = valor;
-      ultimo = performance.now();
-      renderer.setAnimationLoop(activo ? cuadro : null);
+      if (compilado) arrancar();
     },
     dispose() {
+      activo = false;
       renderer.setAnimationLoop(null);
       observadorTamano.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
