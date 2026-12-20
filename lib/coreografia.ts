@@ -3,12 +3,22 @@
   mueven: Proyectos (components/sections/Projects.tsx) y Cómo trabajo (components/sections/Proceso.tsx).
 */
 
-/* Evento en window que avisa que cambió el proyecto activo (detail: índice de la captura que se ve, en CAPTURAS). */
+/* Evento en window que avisa que cambió el video que se ve (otro proyecto, o la otra versión del mismo). */
 export const EVENTO_PROYECTO = "proyecto-activo";
+export interface DetalleProyecto {
+  /* Lugar en PARADAS del video que se va a ver. */
+  captura: number;
+  /* Video que se estaba viendo: las partículas salen del cuadro en que quedó, no del primero. */
+  desde?: HTMLVideoElement;
+}
 
-/* Evento en window cuando cambia la captura dentro del mismo proyecto (detail: índice en CAPTURAS). Las partículas
-   están disueltas detrás de la imagen real: solo anotan cuál armar si vuelven a verse. */
+/* Evento en window con el video que corresponde a donde está el scroll (detail: lugar en PARADAS). Las partículas están
+   disueltas detrás de la imagen real: solo anotan cuál armar si vuelven a verse. */
 export const EVENTO_CAPTURA = "captura-activa";
+
+/* Evento en window al salir de Proyectos (detail: el video que se veía) y al volver (detail: null). Las partículas
+   reaparecen dibujando ese cuadro, y al volver, la primera imagen. */
+export const EVENTO_CUADRO = "cuadro-video";
 
 /* Evento en window con el avance del hilo de "Cómo trabajo" (detail: 0…1, del primer nudo al último). */
 export const EVENTO_TRAZO = "proceso-trazo";

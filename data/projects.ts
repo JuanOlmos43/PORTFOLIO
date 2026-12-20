@@ -1,3 +1,29 @@
+/* Desde dónde se usa el sistema en el video. Cada versión es una parada de la rueda. */
+export type Vista = "escritorio" | "celular";
+
+/*
+  Anchos en que está cada video, en px reales de la pantalla. En escritorio, el recuadro se ajusta a uno de estos para
+  que el navegador no tenga que reescalar el video, que es lo que le saca nitidez al texto (ver Projects.tsx).
+*/
+export const ANCHOS_VIDEO = [1120, 1536, 1920] as const;
+export type AnchoVideo = (typeof ANCHOS_VIDEO)[number];
+
+export interface VersionVideo {
+  /* Sin el ancho ni la extensión: "/carpeta/video" son /carpeta/video-1120.mp4, -1536.mp4 y -1920.mp4.
+     Si se regraba, cambiar el nombre (-v2, -v3…): con el mismo, Next y el navegador siguen mostrando el anterior. */
+  src: string;
+  /* Primer cuadro del video: se ve mientras baja, y es el que arman las partículas. */
+  primera: string;
+  /* Qué muestra, para lectores de pantalla. Sin nombrar a ningún comercio. */
+  alt: string;
+}
+
+/* Las dos versiones son 16:9. La de celular trae el teléfono dibujado sobre negro, para que se funda con la página. */
+export interface VideoProyecto {
+  escritorio: VersionVideo;
+  celular?: VersionVideo;
+}
+
 export interface Project {
   title: string;
   /* Qué hice en el proyecto. */
@@ -6,19 +32,9 @@ export interface Project {
   /* Qué cambió para el cliente, en una línea (va en naranja). Un hecho, no una promesa: si no hay, se omite. */
   result?: string;
   tech: string[];
-  /* Sin imagen se muestra un relleno neutro (todavía no hay capturas con datos inventados). */
-  image?: string;
-  images?: string[];
-  /* Qué muestra cada captura, para lectores de pantalla (mismo orden que images). Sin nombrar a ningún comercio. */
-  alts?: string[];
-  /* Cómo entran las capturas en el recuadro 2:1: "cover" lo llena (recorta lo que sobra abajo), "contain" las deja
-     enteras con barras negras a los costados. Por defecto, "cover". */
-  ajuste?: "cover" | "contain";
+  video: VideoProyecto;
   link?: { label: string; href: string };
 }
-
-const capturas = (carpeta: string, cantidad: number) =>
-  Array.from({ length: cantidad }, (_, i) => `/projects/${carpeta}/${i + 1}.webp`);
 
 export const PROJECTS: Project[] = [
   {
@@ -29,15 +45,19 @@ export const PROJECTS: Project[] = [
       "Relevé cómo trabaja una óptica y desarrollé por etapas el sistema con el que maneja su stock, sus proveedores y los lentes de contacto.",
     result: "Primer control de stock que tuvo la óptica",
     tech: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
-    image: "/projects/optica/1.webp",
-    images: capturas("optica", 5),
-    alts: [
-      "Inventario: lista de anteojos con foto, marca, modelo, color, stock y precio",
-      "Foto ampliada de un anteojo con su stock, costo y precio",
-      "Formulario para agregar un anteojo al inventario",
-      "Proveedores con las marcas y la cantidad de anteojos de cada uno",
-      "Lista de marcas con su proveedor y su cantidad de anteojos",
-    ],
+    // Grabado con una óptica inventada: nombre, logo, marcas, precios y fotos no son los reales.
+    video: {
+      escritorio: {
+        src: "/projects/optica/escritorio-v5",
+        primera: "/projects/optica/escritorio-v5.webp",
+        alt: "Inventario en la computadora: se filtra por marca y categoría, se abre un anteojo, se cambia su costo y se resta uno del stock",
+      },
+      celular: {
+        src: "/projects/optica/celular-v5",
+        primera: "/projects/optica/celular-v5.webp",
+        alt: "Inventario en el celular: se carga un anteojo, se le saca la foto y aparece primero en la lista",
+      },
+    },
   },
   {
     title: "Gestión inmobiliaria",
@@ -46,17 +66,14 @@ export const PROJECTS: Project[] = [
       "Sistema para gestionar propiedades y contratos. En equipo relevamos los requerimientos, definimos cinco roles, cada uno con su panel, y modelamos la base de datos.",
     result: "Proyecto final, aprobado con 9",
     tech: ["Next.js", "NestJS", "PostgreSQL", "Prisma"],
-    image: "/projects/inmobiliaria/1.webp",
-    images: capturas("inmobiliaria", 7),
-    alts: [
-      "Inicio del sitio, con buscador y propiedades destacadas",
-      "Listado de propiedades con filtros",
-      "Panel del administrador: usuarios por rol",
-      "Panel del agente: propiedades en venta y en alquiler",
-      "Panel de gerencia: totales y actividad de los últimos 12 meses",
-      "Panel del propietario: sus propiedades publicadas",
-      "Panel del inquilino: sus alquileres y contratos",
-    ],
+    // Grabado con una copia del repo y datos inventados: propiedades, personas y precios no existen.
+    video: {
+      escritorio: {
+        src: "/projects/inmobiliaria/escritorio-v7",
+        primera: "/projects/inmobiliaria/escritorio-v7.webp",
+        alt: "Sitio de la inmobiliaria: se busca una casa en alquiler, se abre su ficha y se recorren los paneles de inquilino, propietario, agente, gerencia y administrador",
+      },
+    },
     link: { label: "Ver código", href: "https://github.com/JuanOlmos43/Inmobiliaria" },
   },
   {
@@ -66,22 +83,30 @@ export const PROJECTS: Project[] = [
       "Aplicación de escritorio para una inmobiliaria: se cargan el alquiler y los servicios del mes y genera el recibo en PDF. Definí los requerimientos junto con el cliente.",
     result: "Los recibos dejaron de hacerse a mano",
     tech: ["C#"],
-    image: "/projects/recibos/1.webp",
-    images: capturas("recibos", 2),
-    alts: ["Formulario para cargar el alquiler y los servicios del mes", "Recibo generado, con el detalle y el total"],
-    // Son documentos (recibos): recortarlos corta texto, así que se ven enteros aunque queden barras a los costados.
-    ajuste: "contain",
+    // La ventana está rehecha para grabarla. La inmobiliaria del recibo, la persona y los montos son inventados.
+    video: {
+      escritorio: {
+        src: "/projects/recibos/escritorio-v4",
+        primera: "/projects/recibos/escritorio-v4.webp",
+        alt: "Generador de recibos: se cargan el inquilino, el alquiler y los servicios del mes, se toca Imprimir y se abre el recibo en PDF, con el detalle y el total",
+      },
+    },
   },
 ];
 
-/*
-  Todas las capturas en una sola lista, en el orden en que se recorren. Las partículas (lib/particulas.ts) arman
-  la captura que se está viendo, así que la identifican por su lugar en esta lista.
-*/
-export const CAPTURAS = PROJECTS.flatMap((p, proyecto) =>
-  (p.images ?? (p.image ? [p.image] : [])).map((src, paso) => ({ src, proyecto, paso, ajuste: p.ajuste ?? "cover" })),
-);
+export interface Parada {
+  proyecto: number; // lugar en PROJECTS
+  vista: Vista;
+  video: VersionVideo;
+}
 
-/* Lugar de la captura `paso` del proyecto `proyecto` en CAPTURAS (-1 si no existe). */
-export const indiceCaptura = (proyecto: number, paso: number) =>
-  CAPTURAS.findIndex((c) => c.proyecto === proyecto && c.paso === paso);
+/*
+  Paradas de la rueda, en el orden en que se recorren: una por video. Las partículas (lib/particulas.ts) arman la
+  primera imagen de cada una y las identifican por su lugar en esta lista.
+*/
+export const PARADAS: Parada[] = PROJECTS.flatMap((p, proyecto) =>
+  (["escritorio", "celular"] as const).flatMap((vista) => {
+    const video = p.video[vista];
+    return video ? [{ proyecto, vista, video }] : [];
+  }),
+);

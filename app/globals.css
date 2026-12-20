@@ -56,6 +56,9 @@
 /* Celulares con poco alto (la mayoría, con las barras del navegador a la vista): Proyectos se compacta. */
 @custom-variant bajo (@media (width < 48rem) and (height < 45rem));
 
+/* Notebooks con poco alto: Proyectos achica sus márgenes para que el video se vea más grande. */
+@custom-variant petiso (@media (width >= 48rem) and (height < 50rem));
+
 @utility font-display {
   font-family: var(--display), Georgia, serif;
   font-weight: 400;
@@ -118,6 +121,20 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-text-muted);
+}
+
+/* Proyectos sale en el HTML con el primer proyecto. Se tapa hasta que el código sabe cuál va (al recargar puede ser
+   otro). Si el código no llega a andar, aparece solo a los 3 segundos. */
+@media (scripting: enabled) {
+  #projects:not([data-lista]) :is(.panel, .imagen) {
+    animation: esperar-codigo 3s step-end;
+  }
+}
+
+@keyframes esperar-codigo {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Tailwind 4 deja los botones con la flecha: los que se pueden tocar muestran la mano, como los enlaces. */

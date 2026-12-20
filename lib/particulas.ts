@@ -502,17 +502,13 @@ function muestrearPuntillismo(imagen: HTMLImageElement, cantidad: number, azar: 
 /*
   Imagen del proyecto: una trama regular de cols × filas puntos sobre el recuadro (como la trama de
   puntos con que aparece la imagen real), cada uno con el brillo de la imagen en ese lugar. El encuadre es el
-  de la página: "cover" llena el recuadro y recorta lo que sobra abajo (centrada, anclada arriba); "contain" la
-  deja entera y los puntos de las barras que quedan a los costados no se usan (brillo -1). Los puntos que
-  sobran de la trama tampoco.
+  de la página: llena el recuadro y recorta lo que sobra abajo (centrada, anclada arriba). Los puntos que sobran de la
+  trama no se usan (brillo -1).
 */
-export type AjusteImagen = "cover" | "contain";
-
 function muestrearImagen(
-  imagen: HTMLImageElement,
+  imagen: HTMLImageElement | HTMLVideoElement,
   cantidad: number,
   aspecto: number,
-  ajuste: AjusteImagen,
   azar: () => number,
 ) {
   const cols = Math.max(4, Math.round(Math.sqrt(cantidad * aspecto)));
@@ -522,32 +518,14 @@ function muestrearImagen(
   canvas.height = filas;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("Sin canvas 2D");
-  const iw = imagen.naturalWidth || imagen.width;
-  const ih = imagen.naturalHeight || imagen.height;
+  const esVideo = imagen instanceof HTMLVideoElement;
+  const iw = esVideo ? imagen.videoWidth : imagen.naturalWidth || imagen.width;
+  const ih = esVideo ? imagen.videoHeight : imagen.naturalHeight || imagen.height;
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, cols, filas);
-  // Rectángulo de la trama que ocupa la imagen (todo, salvo con "contain" si no tiene la proporción del recuadro).
-  let desde = 0;
-  let hasta = cols;
-  let arriba = 0;
-  let abajo = filas;
-  if (ajuste === "contain") {
-    const r = iw / ih;
-    if (r < aspecto) {
-      hasta = desde + Math.round(cols * (r / aspecto));
-      desde = Math.round((cols - (hasta - desde)) / 2);
-      hasta = desde + Math.round(cols * (r / aspecto));
-    } else {
-      abajo = Math.round(filas * (aspecto / r));
-      arriba = Math.round((filas - abajo) / 2);
-      abajo += arriba;
-    }
-    ctx.drawImage(imagen, 0, 0, iw, ih, desde, arriba, hasta - desde, abajo - arriba);
-  } else {
-    const sw = iw / ih > aspecto ? ih * aspecto : iw;
-    const sh = iw / ih > aspecto ? ih : iw / aspecto;
-    ctx.drawImage(imagen, (iw - sw) / 2, 0, sw, sh, 0, 0, cols, filas);
-  }
+  const sw = iw / ih > aspecto ? ih * aspecto : iw;
+  const sh = iw / ih > aspecto ? ih : iw / aspecto;
+  ctx.drawImage(imagen, (iw - sw) / 2, 0, sw, sh, 0, 0, cols, filas);
   const { data } = ctx.getImageData(0, 0, cols, filas);
 
   const lugares = cols * filas;
@@ -566,10 +544,6 @@ function muestrearImagen(
     }
     const x = lugar % cols;
     const y = Math.floor(lugar / cols);
-    if (x < desde || x >= hasta || y < arriba || y >= abajo) {
-      brillo[i] = -1;
-      continue;
-    }
     posiciones[i * 2] = (x + 0.5) / cols - 0.5;
     posiciones[i * 2 + 1] = 0.5 - (y + 0.5) / filas;
     const k = lugar * 4;
@@ -591,10 +565,12 @@ export interface RetratoParticulas {
   setPolvo(valor: number): void;
   /* 0 = ola, 1 = imagen del proyecto armada (y después disuelta). */
   setImagen(valor: number): void;
-  /* Deshace la imagen actual y arma la captura i (lugar en CAPTURAS). */
-  cambiarProyecto(i: number): void;
+  /* Deshace la imagen actual (o el cuadro en que quedó el video `desde`) y arma la captura i (lugar en PARADAS). */
+  cambiarProyecto(i: number, desde?: HTMLVideoElement): void;
+  /* Dibuja el cuadro en que quedó un video; con null, vuelve a su primera imagen. */
+  tomarCuadro(video: HTMLVideoElement | null): void;
   /* Suma la captura i cuando termina de bajar (hasta entonces, sus puntos no se ven). */
-  cargarCaptura(i: number, img: HTMLImageElement, ajuste: AjusteImagen): void;
+  cargarCaptura(i: number, img: HTMLImageElement): void;
   /* Cambia en silencio la captura que arman las partículas (sin animación): para cuando están disueltas. */
   fijarImagen(i: number): void;
   setActivo(activo: boolean): void;
@@ -914,8 +890,9 @@ export function crearRetratoParticulas(
         inicioCambio = -1;
       }
     }
-    // Disueltas mientras se ve la imagen real; al salir de Proyectos (polvo) vuelven a verse sobre ella.
-    const disuelto = uniforms.uImagen.value > 0.97 && !enCambio && polvoObjetivo === 0 ? 1 : 0;
+    // Disueltas mientras se ve la imagen real (recién cuando cada punto llegó a su lugar: antes quedan corridos); al
+    // salir de Proyectos (polvo) vuelven a verse sobre ella.
+    const disuelto = uniforms.uImagen.value > 0.995 && !enCambio && polvoObjetivo === 0 ? 1 : 0;
     const ritmo = disuelto > uniforms.uDisuelto.value ? DISOLUCION : APARICION;
     uniforms.uDisuelto.value += (disuelto - uniforms.uDisuelto.value) * (1 - Math.exp(-ritmo * dt));
 
@@ -983,6 +960,16 @@ export function crearRetratoParticulas(
     renderer.render(scene, camera);
   }
 
+  /* Pone en A el cuadro en que quedó un video. Mismo reparto de puntos que su primera imagen: solo cambia el brillo. */
+  function dibujarCuadro(video: HTMLVideoElement) {
+    if (!proyecto || video.readyState < 2) return;
+    const r = proyecto.recuadro.getBoundingClientRect();
+    const { posiciones, brillo } = muestrearImagen(video, cantidad, r.width / r.height || 2, mulberry32(100 + proyectoA));
+    imagenA.copyArray(posiciones);
+    brilloA.copyArray(brillo);
+    imagenA.needsUpdate = brilloA.needsUpdate = true;
+  }
+
   return {
     setMorph(valor) {
       morphObjetivo = THREE.MathUtils.clamp(valor, 0, 1);
@@ -1002,7 +989,7 @@ export function crearRetratoParticulas(
     setImagen(valor) {
       imagenObjetivo = proyecto ? THREE.MathUtils.clamp(valor, 0, 1) : 0;
     },
-    cambiarProyecto(i) {
+    cambiarProyecto(i, desde) {
       if (!proyecto || i < 0 || i >= imagenes.length) return;
       const actual = inicioCambio >= 0 ? proyectoB : proyectoA;
       if (i === actual) return;
@@ -1018,19 +1005,24 @@ export function crearRetratoParticulas(
       if (inicioCambio >= 0) {
         cargar(imagenA, brilloA, proyectoB);
         proyectoA = proyectoB;
-      }
+      } else if (desde) dibujarCuadro(desde);
       cargar(imagenB, brilloB, i);
       proyectoB = i;
       uniforms.uCambio.value = 0;
       inicioCambio = tiempo;
     },
-    cargarCaptura(i, img, ajuste) {
+    tomarCuadro(video) {
+      if (!proyecto || inicioCambio >= 0) return;
+      if (video) dibujarCuadro(video);
+      else cargar(imagenA, brilloA, proyectoA);
+    },
+    cargarCaptura(i, img) {
       if (!proyecto || i < 0 || i >= imagenes.length) return;
       // Con la proporción que tiene el recuadro en ese momento. Cada captura reparte los puntos en otro orden:
       // al cambiar, cada punto viaja a otro lugar.
       const r = proyecto.recuadro.getBoundingClientRect();
       const aspecto = r.width > 0 && r.height > 0 ? r.width / r.height : 2;
-      imagenes[i] = muestrearImagen(img, cantidad, aspecto, ajuste, mulberry32(100 + i));
+      imagenes[i] = muestrearImagen(img, cantidad, aspecto, mulberry32(100 + i));
       if (i === proyectoA) cargar(imagenA, brilloA, i);
       if (i === proyectoB) cargar(imagenB, brilloB, i);
     },

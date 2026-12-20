@@ -6,15 +6,17 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { RetratoParticulas } from "@/lib/particulas";
-import { CAPTURAS } from "@/data/projects";
+import { PARADAS } from "@/data/projects";
 import {
   ALTURA_TRAZO_CELULAR,
   ATRIBUTO_PARTICULAS,
   EVENTO_CAPTURA,
+  EVENTO_CUADRO,
   EVENTO_PROYECTO,
   EVENTO_TRAZO,
   MEDIA_CELULAR,
   MEDIA_ESCRITORIO,
+  type DetalleProyecto,
 } from "@/lib/coreografia";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -40,8 +42,8 @@ function cargarImagen(src: string) {
   "Cómo trabajo" se levanta y arma un hilo con un nudo por paso (marcados con data-nudo; el avance llega
   con el evento EVENTO_TRAZO) y, al llegar a Proyectos, se junta en el recuadro de la primera imagen
   (marcado con data-destino-particulas). Al cambiar de proyecto (evento EVENTO_PROYECTO), deshace la
-  imagen y arma la captura que se ve; al cambiar de captura dentro del proyecto (EVENTO_CAPTURA) solo anota cuál
-  armar, porque las partículas están disueltas detrás de la imagen real. Después se disuelve (Formación y Stack van sobre negro) y en Contacto
+  imagen y arma la que sigue; EVENTO_CAPTURA solo anota cuál armar, porque las partículas están disueltas detrás de la
+  imagen real. Después se disuelve (Formación y Stack van sobre negro) y en Contacto
   vuelve como la ola.
   Cuando la zona sale de pantalla o la pestaña se oculta, el canvas se pausa.
   Con "reducir movimiento" o sin WebGL se ve la foto fija (el texto es HTML y no depende de esto).
@@ -72,7 +74,7 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
           retrato = crearRetratoParticulas(
             lienzoEl,
             imagen,
-            recuadro ? { cantidad: CAPTURAS.length, recuadro } : undefined,
+            recuadro ? { cantidad: PARADAS.length, recuadro } : undefined,
             nudos,
             document.querySelector<HTMLElement>("[data-texto-inicio]"),
           );
@@ -81,12 +83,12 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
           return;
         }
 
-        // Las capturas (en el orden de CAPTURAS) llegan después de la cara, de a una.
+        // La primera imagen de cada video (en el orden de PARADAS) llega después de la cara, de a una.
         if (recuadro) {
-          CAPTURAS.forEach((c, i) => {
-            cargarImagen(versionChica(c.src))
+          PARADAS.forEach((p, i) => {
+            cargarImagen(versionChica(p.video.primera))
               .then((img) => {
-                if (!cancelado) retrato.cargarCaptura(i, img, c.ajuste);
+                if (!cancelado) retrato.cargarCaptura(i, img);
               })
               .catch(() => {}); // sin esa captura, las partículas no la dibujan; la imagen real se ve igual
           });
@@ -164,10 +166,17 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
         if (vuelta) retrato.setVuelta(vuelta.progress);
 
         // Cambio de proyecto: lo avisa Proyectos. El atributo le dice que puede esperar a las partículas.
-        const onProyecto = (e: Event) => retrato.cambiarProyecto((e as CustomEvent<number>).detail);
+        const onProyecto = (e: Event) => {
+          const { captura, desde } = (e as CustomEvent<DetalleProyecto>).detail;
+          retrato.cambiarProyecto(captura, desde);
+        };
         window.addEventListener(EVENTO_PROYECTO, onProyecto);
         const onCaptura = (e: Event) => retrato.fijarImagen((e as CustomEvent<number>).detail);
         window.addEventListener(EVENTO_CAPTURA, onCaptura);
+        const onCuadro = (e: Event) => retrato.tomarCuadro((e as CustomEvent<HTMLVideoElement | null>).detail);
+        window.addEventListener(EVENTO_CUADRO, onCuadro);
+        // Si se recargó en otro proyecto, el aviso ya pasó: la captura actual queda anotada en el recuadro.
+        if (recuadro) retrato.fijarImagen(Number(recuadro.dataset.captura ?? 0));
         document.documentElement.setAttribute(ATRIBUTO_PARTICULAS, "");
 
         // Pausa fuera de pantalla o con la pestaña oculta.
@@ -192,6 +201,7 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
           window.removeEventListener(EVENTO_TRAZO, onTrazo);
           window.removeEventListener(EVENTO_PROYECTO, onProyecto);
           window.removeEventListener(EVENTO_CAPTURA, onCaptura);
+          window.removeEventListener(EVENTO_CUADRO, onCuadro);
           document.documentElement.removeAttribute(ATRIBUTO_PARTICULAS);
           retrato.dispose();
         };
