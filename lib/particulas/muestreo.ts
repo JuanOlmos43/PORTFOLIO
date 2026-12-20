@@ -21,6 +21,20 @@ export function mulberry32(seed: number) {
   };
 }
 
+/* Los números de 0 a cantidad - 1, en un orden al azar. */
+export function ordenAlAzar(cantidad: number, azar: () => number) {
+  const orden = Array.from({ length: cantidad }, (_, i) => i);
+  for (let i = orden.length - 1; i > 0; i--) {
+    const j = Math.floor(azar() * (i + 1));
+    [orden[i], orden[j]] = [orden[j], orden[i]];
+  }
+  return orden;
+}
+
+/* Brillo (0…1) del píxel que empieza en k. */
+const brilloDe = (data: Uint8ClampedArray, k: number) =>
+  (0.299 * data[k] + 0.587 * data[k + 1] + 0.114 * data[k + 2]) / 255;
+
 /*
   Lee la foto: brillo normalizado (0…1) y alfa de cada píxel, en un lienzo más grande que la foto:
   - abajo se agrega EXTENSION_PECHO a partir de la última franja de la camisa (promediada y desenfocada
@@ -50,7 +64,7 @@ function leerFoto(imagen: HTMLImageElement) {
     for (let x = 0; x < LADO; x++) {
       const k = (y * LADO + x) * 4;
       const j = at(x, y);
-      brillo[j] = (0.299 * data[k] + 0.587 * data[k + 1] + 0.114 * data[k + 2]) / 255;
+      brillo[j] = brilloDe(data, k);
       alfa[j] = data[k + 3] / 255;
       if (alfa[j] > 0.5) valores.push(brillo[j]);
     }
@@ -262,11 +276,7 @@ export function muestrearImagen(
   const { data } = ctx.getImageData(0, 0, cols, filas);
 
   const lugares = cols * filas;
-  const orden = Array.from({ length: cantidad }, (_, i) => i);
-  for (let i = orden.length - 1; i > 0; i--) {
-    const j = Math.floor(azar() * (i + 1));
-    [orden[i], orden[j]] = [orden[j], orden[i]];
-  }
+  const orden = ordenAlAzar(cantidad, azar);
   const posiciones = new Float32Array(cantidad * 2);
   const brillo = new Float32Array(cantidad);
   for (let i = 0; i < cantidad; i++) {
@@ -279,8 +289,7 @@ export function muestrearImagen(
     const y = Math.floor(lugar / cols);
     posiciones[i * 2] = (x + 0.5) / cols - 0.5;
     posiciones[i * 2 + 1] = 0.5 - (y + 0.5) / filas;
-    const k = lugar * 4;
-    brillo[i] = (0.299 * data[k] + 0.587 * data[k + 1] + 0.114 * data[k + 2]) / 255;
+    brillo[i] = brilloDe(data, lugar * 4);
   }
   return { posiciones, brillo };
 }

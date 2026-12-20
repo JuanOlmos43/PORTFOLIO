@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { PAUSA_CAMBIO_PROYECTO, lugaresDeNudos } from "@/lib/coreografia";
-import { muestrearImagen, muestrearPuntillismo, mulberry32 } from "@/lib/particulas/muestreo";
+import { muestrearImagen, muestrearPuntillismo, mulberry32, ordenAlAzar } from "@/lib/particulas/muestreo";
 import { fragmentShader, vertexShader } from "@/lib/particulas/shaders";
 import {
   DURACION_INTRO,
@@ -119,11 +119,7 @@ export function crearRetratoParticulas(
   const enGrilla = new Float32Array(cantidad);
   const seeds = new Float32Array(cantidad * 4);
   // Orden al azar: cada lugar lo ocupa un punto tomado de cualquier parte de la cara.
-  const orden = Array.from({ length: cantidad }, (_, i) => i);
-  for (let i = orden.length - 1; i > 0; i--) {
-    const j = Math.floor(azar() * (i + 1));
-    [orden[i], orden[j]] = [orden[j], orden[i]];
-  }
+  const orden = ordenAlAzar(cantidad, azar);
   for (let i = 0; i < cantidad; i++) {
     const usado = orden[i] < lugares;
     const lugar = usado ? orden[i] : Math.floor(azar() * lugares);
@@ -135,11 +131,7 @@ export function crearRetratoParticulas(
 
   // Hilo: a cada punto le toca la línea, un nudo o nada (orden al azar, como en la ola).
   const hilo = new Float32Array(cantidad * 3);
-  const ordenHilo = Array.from({ length: cantidad }, (_, i) => i);
-  for (let i = ordenHilo.length - 1; i > 0; i--) {
-    const j = Math.floor(azar() * (i + 1));
-    [ordenHilo[i], ordenHilo[j]] = [ordenHilo[j], ordenHilo[i]];
-  }
+  const ordenHilo = ordenAlAzar(cantidad, azar);
   for (let i = 0; i < cantidad; i++) {
     const k = ordenHilo[i];
     if (k < PUNTOS_LINEA) {
