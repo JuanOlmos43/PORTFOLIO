@@ -5,7 +5,7 @@
 export const META = {
   title: "Juan Olmos | Analista de Sistemas",
   description:
-    "Analista de Sistemas y Analista Funcional en Paraná, Entre Ríos. Relevo requerimientos, los especifico por etapas y desarrollo sistemas web.",
+    "Analista de Sistemas y Analista Funcional en Paraná, Entre Ríos. Hago sistemas de gestión y desarrollo web.",
   keywords: [
     "analista de sistemas",
     "analista funcional",

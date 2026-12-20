@@ -5,20 +5,18 @@
 export const PROCESO = [
   {
     titulo: "Relevamiento",
-    texto:
-      "Veo cómo trabaja hoy la gente que va a usar el sistema: qué anota, qué se repite y dónde se pierde tiempo.",
+    texto: "Hablo con quienes van a usar el sistema y veo cómo trabajan hoy.",
   },
   {
     titulo: "Especificación",
-    texto:
-      "Escribo qué tiene que hacer el sistema, dividido en etapas chicas, cada una con criterios para saber cuándo está terminada.",
+    texto: "Escribo qué tiene que hacer el sistema y lo divido en etapas chicas.",
   },
   {
     titulo: "Desarrollo por etapas",
-    texto: "Programo una etapa por vez, con agentes de IA, y reviso cada cambio antes de seguir.",
+    texto: "Programo una etapa por vez, con ayuda de IA, y reviso cada cambio.",
   },
   {
     titulo: "Validación",
-    texto: "El cliente lo prueba en su trabajo real. Lo que no cierra vuelve a la especificación.",
+    texto: "El cliente lo prueba en su trabajo de todos los días y ajustamos lo que haga falta.",
   },
 ] as const;
