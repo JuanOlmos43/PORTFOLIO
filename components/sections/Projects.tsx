@@ -5,36 +5,30 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useLenis } from "lenis/react";
-import { ANCHOS_VIDEO, PARADAS, PROJECTS, type AnchoVideo, type Project } from "@/data/projects";
-import { Letras } from "@/components/ui/Letras";
-import { cortarInercia, siEstaQuieta } from "@/lib/inercia";
-import { armarLetras, desarmarLetras } from "@/lib/letras";
+import { PARADAS, PROJECTS } from "@/data/projects";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ETIQUETA } from "@/lib/estilos";
+import { cortarInercia, siEstaQuieta } from "@/lib/inercia";
 import {
-  IMANES,
   ATRIBUTO_PARTICULAS,
   EVENTO_CAPTURA,
   EVENTO_CUADRO,
   EVENTO_PROYECTO,
+  IMANES,
   PAUSA_CAMBIO_PROYECTO,
   inicioSalida,
   type DetalleProyecto,
 } from "@/lib/coreografia";
-import { VideoProyecto } from "@/components/sections/VideoProyecto";
+import { Pestanas } from "@/components/sections/proyectos/Pestanas";
+import { TextoProyecto } from "@/components/sections/proyectos/TextoProyecto";
+import { VideoProyecto } from "@/components/sections/proyectos/VideoProyecto";
+import { entrarTexto, esconderTexto, moverTexto, salirTexto } from "@/components/sections/proyectos/animarTexto";
+import { SEGUNDOS_CAMBIO, TRAMO, ULTIMA, paradaDe, paradaEn, proyectoDe } from "@/components/sections/proyectos/paradas";
+import { limpiarMascara, ocultarConTrama, revelarConTrama } from "@/components/sections/proyectos/trama";
+import { useMedidaVideo } from "@/components/sections/proyectos/useMedidaVideo";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const N = PROJECTS.length;
-const PASO_TRAMA = 6; // px entre los puntos de la trama con que aparece cada imagen (escala de partícula)
-/*
-  Reparto del scroll de la sección fija: una parada por video (PARADAS), todas a la misma distancia. El que se ve es el de
-  la parada más cercana; la rueda salta de una a la siguiente (ver más abajo) y el dedo también (ver PUNTO). Al final queda un tramito sin video
-  nuevo para soltar la sección.
-*/
-const ULTIMA = PARADAS.length - 1;
-const proyectoDe = (k: number) => PARADAS[k].proyecto;
-const TRAMO = 0.97; // parte de la sección que ocupan las paradas; el resto es el tramito final
 /*
   Largo del tramo fijo, reservado con CSS desde el HTML: --paso es la distancia entre una parada y la siguiente. Si lo
   agregara ScrollTrigger al cargar, al recargar en las últimas paradas la página todavía sería más corta que el scroll a
@@ -47,7 +41,7 @@ const LARGO = "relative [--paso:60svh] pointer-coarse:[--paso:100svh] h-[calc(10
   fuerte que sea el envión con que se llega, no se cruza la sección entera de un solo deslizamiento.
 */
 const PUNTO = "pointer-events-none absolute left-0 size-px snap-always";
-const SEGUNDOS_CAMBIO = 1.3; // lo que tarda el salto entre paradas (partículas incluidas)
+
 const ESPERA_LLEGADA = 0.4; // s que se le da a las partículas para terminar de acomodarse al llegar a la sección
 const SEGUNDOS_ENTRADA = 0.6; // lo que tarda en acomodarse en la parada al entrar a la sección con la rueda
 const SEGUNDOS_CENTRADO = 0.7; // lo mismo con el dedo, más hasta medio segundo según lo que falte
@@ -65,100 +59,6 @@ const ATRIBUTO_LEJOS = "data-lejos"; // en <html>: entre el dedo y la sección h
 const ATRIBUTO_LENTO = "data-lento"; // en <html>: el dedo viene despacio (globals.css)
 const ESPERA_GESTO = 90; // ms sin ruedita para considerar que empezó otro gesto (trackpad con inercia)
 
-/* Avance (0…1) de la sección → posición en pasos (0 = primera parada). */
-const enPasos = (progreso: number) => (progreso * ULTIMA) / TRAMO;
-/* Parada más cercana: cambia a mitad de camino, igual bajando que subiendo. */
-const paradaEn = (progreso: number) => gsap.utils.clamp(0, ULTIMA, Math.round(enPasos(progreso)));
-/* Avance donde está la parada i. */
-const paradaDe = (i: number) => (i * TRAMO) / ULTIMA;
-
-/* Saca la máscara de la trama (cuando termina o la corta otra transición). */
-function limpiarMascara(el: HTMLElement) {
-  for (const prop of ["mask-image", "mask-size", "mask-repeat"]) {
-    el.style.removeProperty(prop);
-    el.style.removeProperty(`-webkit-${prop}`);
-  }
-}
-
-/* Pinta la máscara de la trama: puntos de `radio` px y un frente (en %) que avanza desde un lado. */
-function pintarTrama(el: HTMLElement, radio: number, frente: number, desdeAbajo: boolean) {
-  const sentido = desdeAbajo ? "to top" : "to bottom";
-  const mascara =
-    `linear-gradient(${sentido}, #000 ${frente}%, transparent ${frente + 25}%), ` +
-    `radial-gradient(circle, #000 ${radio}px, transparent ${radio + 0.6}px)`;
-  el.style.setProperty("mask-image", mascara);
-  el.style.setProperty("-webkit-mask-image", mascara);
-  for (const [prop, valor] of [
-    ["mask-size", `100% 100%, ${PASO_TRAMA}px ${PASO_TRAMA}px`],
-    ["mask-repeat", "no-repeat, repeat"],
-  ]) {
-    el.style.setProperty(prop, valor);
-    el.style.setProperty(`-webkit-${prop}`, valor);
-  }
-}
-
-/*
-  Trama de puntos: la imagen aparece primero como puntitos (como las partículas del inicio) que crecen,
-  y un frente desde el lado del scroll la termina de cerrar. Es una máscara CSS de dos capas que se
-  suman: los puntos y un degradé que avanza. Al terminar, la máscara se saca.
-*/
-function revelarConTrama(el: HTMLElement, desdeAbajo: boolean) {
-  const estado = { radio: 0.4, frente: -25 };
-  const pintar = () => pintarTrama(el, estado.radio, estado.frente, desdeAbajo);
-  const tl = gsap.timeline({ onComplete: () => limpiarMascara(el) });
-  tl.call(() => {
-    pintar();
-    gsap.set(el, { autoAlpha: 1, zIndex: 2 });
-  });
-  tl.to(estado, { radio: PASO_TRAMA * 0.75, duration: 0.9, ease: "power2.in", onUpdate: pintar }, 0);
-  tl.to(estado, { frente: 100, duration: 0.85, ease: "power2.inOut", onUpdate: pintar }, 0.3);
-  return tl;
-}
-
-/* Al revés: la imagen se deshace en puntos que se achican hasta desaparecer (las partículas toman su lugar). */
-function ocultarConTrama(el: HTMLElement) {
-  const estado = { radio: PASO_TRAMA * 0.75 };
-  const pintar = () => pintarTrama(el, estado.radio, -25, true);
-  const tl = gsap.timeline({
-    onComplete: () => {
-      gsap.set(el, { autoAlpha: 0 });
-      limpiarMascara(el);
-    },
-  });
-  tl.call(pintar);
-  tl.to(estado, { radio: 0, duration: 0.45, ease: "power2.out", onUpdate: pintar }, 0);
-  return tl;
-}
-
-/*
-  Qué archivo de video bajar para el lugar que hay (columna), a qué ancho ajustar el recuadro (null = como está) y cuánto
-  correrlo. En escritorio, si hay uno apenas más chico se achica el recuadro hasta ese ancho exacto: cada punto del video
-  cae en un punto de la pantalla y el texto se ve tan nítido como el de la página. Para eso también tiene que empezar en
-  un punto entero, y con Windows al 125 % puede quedar por la mitad. Si no, uno más grande: achicado queda mejor que
-  agrandado. En pantallas de mucha densidad (celulares) alcanza con el que lo cubra.
-*/
-interface Medida {
-  archivo: AnchoVideo;
-  ancho: number | null;
-  dx: number;
-  dy: number;
-}
-
-function medirVideo(columna: HTMLElement, seccion: HTMLElement): Medida {
-  const dpr = window.devicePixelRatio;
-  const px = columna.clientWidth * dpr;
-  const justo = ANCHOS_VIDEO.findLast((a) => a <= px + 0.5 && a >= px * 0.9);
-  if (!justo || !window.matchMedia("(min-width: 48rem)").matches) {
-    return { archivo: ANCHOS_VIDEO.find((a) => a >= px * (dpr >= 2 ? 1 : 1.25)) ?? 1920, ancho: null, dx: 0, dy: 0 };
-  }
-  // El recuadro va contra la derecha de la columna y centrado a lo alto. Desde la sección, que fija queda en cero.
-  const c = columna.getBoundingClientRect();
-  const s = seccion.getBoundingClientRect();
-  const x = (c.right - s.left) * dpr - justo;
-  const y = ((c.top + c.bottom) / 2 - s.top) * dpr - (justo * 9) / 32;
-  return { archivo: justo, ancho: justo / dpr, dx: (Math.round(x) - x) / dpr, dy: (Math.round(y) - y) / dpr };
-}
-
 const conParticulas = () => document.documentElement.hasAttribute(ATRIBUTO_PARTICULAS);
 
 /* Deja los videos de una imagen escondida en el primer cuadro, que es el que arman las partículas. */
@@ -173,106 +73,56 @@ const videoDe = (img: Element) => img.querySelector("video");
 const numero = (i: number) => String(i + 1).padStart(2, "0");
 
 /*
-  Lo que se está moviendo en el texto de cada proyecto. Se guarda para cortarlo con kill(): gsap.killTweensOf no corta las
-  animaciones escalonadas, y al salir rápido la entrada seguía por debajo y el texto volvía a aparecer.
-*/
-const enCurso = new WeakMap<Element, gsap.core.Tween[]>();
-function moverTexto(panel: Element, mover: (letras: NodeListOf<Element>, extras: NodeListOf<Element>) => gsap.core.Tween[]) {
-  enCurso.get(panel)?.forEach((t) => t.kill());
-  enCurso.set(panel, mover(panel.querySelectorAll(".letra"), panel.querySelectorAll(".extra")));
-}
-
-/* Entrada del texto de un proyecto: el nombre con desenfoque letra por letra, el resto sube suave. */
-function entrarTexto(panel: Element, retraso = 0) {
-  moverTexto(panel, (letras, extras) => [
-    armarLetras(letras, letras.length, retraso),
-    gsap.fromTo(
-      extras,
-      { opacity: 0, y: 14 },
-      { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, delay: 0.15 + retraso, ease: "power2.out" },
-    ),
-  ]);
-}
-
-/* Al revés: el título se desarma letra por letra y el resto del texto se desvanece (para cuando el proyecto sale). */
-function salirTexto(panel: Element) {
-  moverTexto(panel, (letras, extras) => [
-    desarmarLetras(letras, letras.length),
-    gsap.to(extras, { opacity: 0, y: -10, duration: 0.4, stagger: 0.04, ease: "power2.in" }),
-  ]);
-}
-
-/* Todo el texto junto, sin escalonar: se desvanece en `duration` segundos o, con 0, se esconde ya. */
-function esconderTexto(panel: Element, duration = 0) {
-  moverTexto(panel, (letras, extras) => [gsap.to([...letras, ...extras], { opacity: 0, duration, ease: "power2.out" })]);
-}
-
-/* Barra de progreso de una parada. La llena el video (ver llenarBarra). */
-function Barra({ ref }: { ref: React.Ref<HTMLSpanElement> }) {
-  return (
-    <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-zinc-500/60">
-      <span
-        ref={ref}
-        // Con transform y no con scale-x-0: en Tailwind 4 esa clase usa la propiedad scale, que se multiplica
-        // con el transform que pone el scroll y deja la barra siempre vacía.
-        style={{ transform: "scaleX(0)" }}
-        className="absolute inset-0 origin-left bg-acento"
-      />
-    </span>
-  );
-}
-
-function Texto({ project, i }: { project: Project; i: number }) {
-  return (
-    <div
-      data-panel={i}
-      className={`panel flex flex-col [grid-area:pila] ${i === 0 ? "" : "invisible opacity-0"}`}
-    >
-      <p className="extra font-mono text-xs tracking-wider text-zinc-400 uppercase">
-        {project.role}
-      </p>
-      <h3 className="mt-4 text-5xl leading-[0.95] font-display bajo:mt-2 bajo:text-4xl md:text-6xl xl:text-[clamp(2.75rem,3.65vw,3.75rem)]">
-        <Letras texto={project.title} />
-      </h3>
-      <p className="extra mt-5 max-w-md leading-relaxed text-zinc-300 bajo:mt-3 bajo:leading-normal">{project.description}</p>
-      {project.result && (
-        <p className="extra mt-3 max-w-md font-semibold text-acento">{project.result}</p>
-      )}
-      <ul className="extra mt-5 flex flex-wrap gap-2 bajo:mt-3 bajo:gap-1.5" aria-label="Tecnologías">
-        {project.tech.map((t) => (
-          <li
-            key={t}
-            className="rounded-full border border-zinc-700 px-3 py-1 font-mono text-xs text-zinc-300 bajo:px-2 bajo:py-0.5"
-          >
-            {t}
-          </li>
-        ))}
-      </ul>
-      {project.link && (
-        <div className="extra mt-6 bajo:mt-3">
-          <a
-            href={project.link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="border-b border-zinc-600 pb-0.5 transition-colors hover:border-acento"
-          >
-            {project.link.label} →
-          </a>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/*
   Proyectos en sección fija: al bajar, la sección queda quieta y la rueda pasa de un video
   al siguiente: uno por proyecto, o dos si también se grabó en el celular. Abajo, pestañas con una barra de progreso por
   video.
 */
 export default function Projects() {
-  const seccion = useRef<HTMLElement>(null);
+  const seccionRef = useRef<HTMLElement>(null);
+  const largoRef = useRef<HTMLDivElement>(null); // todo el tramo de scroll que la sección queda fija
+  const columnaRef = useRef<HTMLDivElement>(null); // el lugar que hay para el video
+  const triggerRef = useRef<ScrollTrigger | null>(null);
+  const tocandoRef = useRef(false); // hay un dedo en la pantalla
+  // Parada del borde por donde se está entrando con el dedo (null = no se está entrando). Mientras tanto se ve esa, aunque
+  // el envión siga de largo: la sección está quieta y no se nota. Al frenar, la página se acomoda ahí (ver centrar).
+  const entradaRef = useRef<number | null>(null);
+  const lenis = useLenis();
+  const reduced = useReducedMotion();
+  const [cerca, setCerca] = useState(false);
+  const [fija, setFija] = useState(false); // la sección se ve entera
+
+  // Los videos se bajan recién cuando falta poco para llegar (pantalla y media), así no compiten con el inicio. Y no todos:
+  // el que se ve y los de al lado (ver precargar).
+  useEffect(() => {
+    const el = seccionRef.current;
+    if (!el) return;
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        if (!entrada.isIntersecting) return;
+        setCerca(true);
+        observador.disconnect();
+      },
+      { rootMargin: "150% 0px" },
+    );
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
+
+  const medida = useMedidaVideo(columnaRef, seccionRef);
+
+  // El video anda solo mientras la sección se ve entera. No alcanza con mirar si está fija: al llegar desde el menú
+  // se cae justo en el borde, y ahí ScrollTrigger todavía no la da por activa.
+  useEffect(() => {
+    const el = seccionRef.current;
+    if (!el) return;
+    const observador = new IntersectionObserver(([entrada]) => setFija(entrada.intersectionRatio >= 0.95), {
+      threshold: 0.95,
+    });
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
+
   const barras = useRef<(HTMLSpanElement | null)[]>([]);
-  const trigger = useRef<ScrollTrigger | null>(null);
   const paradaRef = useRef(0);
   const anterior = useRef(0);
   const tramaActiva = useRef<gsap.core.Timeline | null>(null); // trama en curso (se corta si cambia otra vez)
@@ -280,23 +130,8 @@ export default function Projects() {
   const salida = useRef(false); // ya se pasó de largo: se está viendo Formación
   const enEscena = useRef<number | null>(0); // parada cuya imagen real se está viendo (null = ninguna)
   const [parada, setParada] = useState(0);
-  const activo = proyectoDe(parada);
-  const lenis = useLenis();
-  const reduced = useReducedMotion();
-  const [cerca, setCerca] = useState(false);
-  const tocando = useRef(false); // hay un dedo en la pantalla
-  // Parada del borde por donde se está entrando con el dedo (null = no se está entrando). Mientras tanto se ve esa, aunque
-  // el envión siga de largo: la sección está quieta y no se nota. Al frenar, la página se acomoda ahí (ver centrar).
-  const entrada = useRef<number | null>(null);
-  const largo = useRef<HTMLDivElement>(null); // todo el tramo de scroll que la sección queda fija
-  const columna = useRef<HTMLDivElement>(null); // el lugar que hay para el video
-  const [medida, setMedida] = useState<Medida>({ archivo: 1120, ancho: null, dx: 0, dy: 0 });
-  const [fija, setFija] = useState(false); // la sección se ve entera
   const [pausa, setPausa] = useState<boolean | null>(null); // null = nadie la tocó
-  const enPausa = pausa ?? reduced; // con "reducir movimiento", el video espera a que lo reproduzcan
   const [armada, setArmada] = useState<number | null>(null); // parada cuya imagen terminó de aparecer: arranca su video
-  const lista = reduced ? parada : armada;
-  const alBloquear = useCallback(() => setPausa(true), []);
 
   const anotarBarra = (k: number) => (el: HTMLSpanElement | null) => {
     barras.current[k] = el;
@@ -320,12 +155,12 @@ export default function Projects() {
   const alTerminar = useCallback(
     (reiniciar: () => void) => {
       const k = paradaRef.current;
-      const img = seccion.current?.querySelector<HTMLElement>(`[data-imagen="${k}"]`);
+      const img = seccionRef.current?.querySelector<HTMLElement>(`[data-imagen="${k}"]`);
       if (reduced || !img) return reiniciar();
       const suyas = PARADAS.flatMap((p, j) => (p.proyecto === proyectoDe(k) ? [j] : []));
       const otra = suyas[(suyas.indexOf(k) + 1) % suyas.length];
-      const st = trigger.current;
-      const quieta = st && window.scrollY >= st.start - 1 && window.scrollY <= st.end + 1 && !tocando.current;
+      const st = triggerRef.current;
+      const quieta = st && window.scrollY >= st.start - 1 && window.scrollY <= st.end + 1 && !tocandoRef.current;
       if (otra !== k && quieta && lenis && !lenis.isScrolling) {
         lenis.scrollTo(st.start + paradaDe(otra) * (st.end - st.start), { duration: SEGUNDOS_CAMBIO, force: true });
         return;
@@ -340,61 +175,6 @@ export default function Projects() {
     [reduced, lenis],
   );
 
-  // Los videos se bajan recién cuando falta poco para llegar (pantalla y media), así no compiten con el inicio. Y no todos:
-  // el que se ve y los de al lado (ver precargar).
-  useEffect(() => {
-    const el = seccion.current;
-    if (!el) return;
-    const observador = new IntersectionObserver(
-      ([entrada]) => {
-        if (!entrada.isIntersecting) return;
-        setCerca(true);
-        observador.disconnect();
-      },
-      { rootMargin: "150% 0px" },
-    );
-    observador.observe(el);
-    return () => observador.disconnect();
-  }, []);
-
-  // Ajusta el recuadro a uno de los anchos del video, también si la ventana cambia de tamaño o de pantalla.
-  useLayoutEffect(() => {
-    const el = columna.current;
-    const sec = seccion.current;
-    if (!el || !sec) return;
-    const medir = () =>
-      setMedida((antes) => {
-        const m = medirVideo(el, sec);
-        return (Object.keys(m) as (keyof Medida)[]).every((k) => m[k] === antes[k]) ? antes : m;
-      });
-    medir();
-    let espera = 0;
-    const alCambiar = () => {
-      window.clearTimeout(espera);
-      espera = window.setTimeout(medir, 200);
-    };
-    const observador = new ResizeObserver(alCambiar);
-    observador.observe(el);
-    window.addEventListener("resize", alCambiar); // al pasar a otra pantalla puede cambiar solo la densidad
-    return () => {
-      window.clearTimeout(espera);
-      observador.disconnect();
-      window.removeEventListener("resize", alCambiar);
-    };
-  }, []);
-
-  // El video anda solo mientras la sección se ve entera. No alcanza con mirar si está fija: al llegar desde el menú
-  // se cae justo en el borde, y ahí ScrollTrigger todavía no la da por activa.
-  useEffect(() => {
-    const el = seccion.current;
-    if (!el) return;
-    const observador = new IntersectionObserver(([entrada]) => setFija(entrada.intersectionRatio >= 0.95), {
-      threshold: 0.95,
-    });
-    observador.observe(el);
-    return () => observador.disconnect();
-  }, []);
-
   /* Cambia la parada activa. La pausa y la barra son de cada video: el que entra arranca solo y de cero. */
   const activar = (k: number) => {
     paradaRef.current = k;
@@ -405,7 +185,7 @@ export default function Projects() {
 
   /* El encabezado ("Proyectos 01 / 03") y las pestañas, que entran y salen con el proyecto. */
   const mostrarMarco = (ver: boolean, duration = 0.4) => {
-    const marco = gsap.utils.toArray<HTMLElement>("[data-marco]", seccion.current);
+    const marco = gsap.utils.toArray<HTMLElement>("[data-marco]", seccionRef.current);
     gsap.set(marco, { pointerEvents: ver ? "auto" : "none" });
     gsap.to(marco, { opacity: ver ? 1 : 0, duration, ease: "power2.out", overwrite: true });
   };
@@ -424,15 +204,15 @@ export default function Projects() {
   // Fija la sección y traduce el avance del scroll en parada activa y barras.
   useGSAP(
     () => {
-      trigger.current = ScrollTrigger.create({
+      triggerRef.current = ScrollTrigger.create({
         // El tramo y no la sección, que es sticky. La fija el navegador y no ScrollTrigger: con un envión rápido, el código
         // llegaba tarde y la sección aparecía corrida.
-        trigger: largo.current,
+        trigger: largoRef.current,
         start: "top top",
-        end: () => `+=${(largo.current?.offsetHeight ?? 0) - (seccion.current?.offsetHeight ?? 0)}`,
+        end: () => `+=${(largoRef.current?.offsetHeight ?? 0) - (seccionRef.current?.offsetHeight ?? 0)}`,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
-          const k = entrada.current ?? paradaEn(self.progress);
+          const k = entradaRef.current ?? paradaEn(self.progress);
           // La de la parada que se ve la mueve el video (ver alAvanzar).
           PARADAS.forEach((_, j) => {
             if (j !== k) llenarBarra(j, j < k ? 1 : 0);
@@ -441,7 +221,7 @@ export default function Projects() {
         },
       });
     },
-    { scope: seccion },
+    { scope: seccionRef },
   );
 
   /*
@@ -454,14 +234,14 @@ export default function Projects() {
   useGSAP(
     () => {
       if (reduced) return;
-      const q = gsap.utils.selector(seccion);
+      const q = gsap.utils.selector(seccionRef);
       const imagen = (k: number) => q(`[data-imagen="${k}"]`)[0] as HTMLElement;
       const panel = (k: number) => q(`[data-panel="${proyectoDe(k)}"]`)[0] as HTMLElement;
       /* Parada que corresponde a donde está el scroll. */
       const paradaAca = () => {
-        const fijo = trigger.current;
+        const fijo = triggerRef.current;
         if (!fijo) return 0;
-        if (entrada.current !== null) return entrada.current;
+        if (entradaRef.current !== null) return entradaRef.current;
         return paradaEn(gsap.utils.clamp(0, 1, (window.scrollY - fijo.start) / (fijo.end - fijo.start)));
       };
       /* Deja una parada en su lugar, con todas las imágenes y su texto escondidos. */
@@ -505,7 +285,7 @@ export default function Projects() {
       colocar(paradaRef.current);
       mostrarMarco(false, 0);
       const st = ScrollTrigger.create({
-        trigger: largo.current,
+        trigger: largoRef.current,
         start: "top bottom",
         end: "top top",
         invalidateOnRefresh: true,
@@ -518,7 +298,7 @@ export default function Projects() {
         enEscena.current = paradaRef.current;
       };
     },
-    { scope: seccion, dependencies: [reduced], revertOnUpdate: true },
+    { scope: seccionRef, dependencies: [reduced], revertOnUpdate: true },
   );
 
   /*
@@ -531,8 +311,8 @@ export default function Projects() {
     () => {
       const siguiente = document.getElementById("education");
       if (reduced || !siguiente) return;
-      const imagenActiva = () => seccion.current?.querySelector<HTMLElement>(`[data-imagen="${paradaRef.current}"]`);
-      const panelActivo = () => seccion.current?.querySelector<HTMLElement>(`[data-panel="${proyectoDe(paradaRef.current)}"]`);
+      const imagenActiva = () => seccionRef.current?.querySelector<HTMLElement>(`[data-imagen="${paradaRef.current}"]`);
+      const panelActivo = () => seccionRef.current?.querySelector<HTMLElement>(`[data-panel="${proyectoDe(paradaRef.current)}"]`);
       const st = ScrollTrigger.create({
         trigger: siguiente,
         start: inicioSalida,
@@ -546,7 +326,7 @@ export default function Projects() {
           tramaActiva.current?.kill();
           limpiarMascara(img);
           // Si justo estaba cambiando, la anterior quedó a medio deshacer.
-          gsap.to(gsap.utils.toArray(".imagen", seccion.current).filter((el) => el !== img), { autoAlpha: 0, duration: 0.2 });
+          gsap.to(gsap.utils.toArray(".imagen", seccionRef.current).filter((el) => el !== img), { autoAlpha: 0, duration: 0.2 });
           tramaActiva.current = ocultarConTrama(img);
           const video = videoDe(img);
           if (video && enEscena.current !== null) window.dispatchEvent(new CustomEvent(EVENTO_CUADRO, { detail: video }));
@@ -576,7 +356,7 @@ export default function Projects() {
         salida.current = false;
       };
     },
-    { scope: seccion, dependencies: [reduced], revertOnUpdate: true },
+    { scope: seccionRef, dependencies: [reduced], revertOnUpdate: true },
   );
 
   // Transición entre paradas.
@@ -584,7 +364,7 @@ export default function Projects() {
     () => {
       const de = anterior.current;
       const a = parada;
-      const q = gsap.utils.selector(seccion);
+      const q = gsap.utils.selector(seccionRef);
       const panelIn = q(`[data-panel="${proyectoDe(a)}"]`)[0] as HTMLElement;
       // Con "reducir movimiento" no hay llegada ni transición: se deja todo puesto, venga de donde venga.
       if (reduced) {
@@ -655,22 +435,14 @@ export default function Projects() {
       gsap.fromTo(imgIn.firstElementChild, { scale: 1.25 }, { scale: 1, duration: 1.3, ease: "power3.out" });
       tramaActiva.current = aparecer(a, imgIn, desdeAbajo);
     },
-    { scope: seccion, dependencies: [parada, reduced] },
+    { scope: seccionRef, dependencies: [parada, reduced] },
   );
 
   // Hasta acá, al recargar en otro proyecto se vería un instante el primero, que es el que viene en el HTML (ver
   // globals.css).
   useLayoutEffect(() => {
-    seccion.current?.setAttribute("data-lista", "");
+    seccionRef.current?.setAttribute("data-lista", "");
   }, []);
-
-  function irA(k: number) {
-    const st = trigger.current;
-    if (!st) return;
-    const destino = st.start + paradaDe(k) * (st.end - st.start);
-    if (lenis) lenis.scrollTo(destino, reduced ? { immediate: true } : { duration: 1.2 });
-    else window.scrollTo({ top: destino });
-  }
 
   // Si no hubo transición (al recargar o al volver de un salto), las partículas anotan qué imagen armarían.
   useEffect(() => {
@@ -698,7 +470,7 @@ export default function Projects() {
     let sentido = 0; // hacia dónde va el scroll
     let quieto = 0;
     function alRueda(e: WheelEvent) {
-      const st = trigger.current;
+      const st = triggerRef.current;
       if (!st || e.ctrlKey || e.deltaY === 0) return;
       conDedo = false;
       olvidarEntrada();
@@ -726,20 +498,20 @@ export default function Projects() {
       saltar(st, siguiente);
     }
     function saltar(st: ScrollTrigger, k: number) {
-      entrada.current = null;
+      entradaRef.current = null;
       const y = st.start + paradaDe(k) * (st.end - st.start);
       if (lenis) lenis.scrollTo(y, reduced ? { immediate: true, force: true } : { duration: SEGUNDOS_CAMBIO, force: true });
       else window.scrollTo({ top: y });
     }
     function alDesplazar() {
-      const st = trigger.current;
+      const st = triggerRef.current;
       if (!st || !lenis) return;
       const y = lenis.scroll;
       if (y !== altura) sentido = Math.sign(y - altura);
       altura = y;
       if (conDedo) programarCentrado();
-      const borde = entrada.current;
-      if (borde !== null && !tocando.current && lenis.isScrolling !== "smooth") {
+      const borde = entradaRef.current;
+      if (borde !== null && !tocandoRef.current && lenis.isScrolling !== "smooth") {
         // Se soltó el dedo y el envión ya pasó la parada del borde: se lo corta ahí.
         const lugar = st.start + paradaDe(borde) * (st.end - st.start);
         // Un poco adentro y no justo en el borde: el navegador a veces retrocede unos píxeles, y ahí la sección se soltaba y
@@ -751,7 +523,7 @@ export default function Projects() {
       const entra = dentro && !estaba;
       estaba = dentro;
       const ahora = performance.now();
-      if (entra && entrada.current !== null) libreDesde = ahora + ESPERA_DEDO; // primero que termine de aparecer
+      if (entra && entradaRef.current !== null) libreDesde = ahora + ESPERA_DEDO; // primero que termine de aparecer
       if (!entra || reduced || ahora - afuera.t > 1500) return;
       const parada = afuera.sentido < 0 ? ULTIMA : 0;
       libreDesde = ahora + ESPERA_ENTRADA;
@@ -763,8 +535,8 @@ export default function Projects() {
       targetScroll ya dice dónde va a frenar: no hace falta esperar a que llegue.
     */
     function acomodar() {
-      const st = trigger.current;
-      if (!st || !lenis || reduced || tocando.current) return;
+      const st = triggerRef.current;
+      if (!st || !lenis || reduced || tocandoRef.current) return;
       const falta = sentido > 0 ? st.start - lenis.targetScroll : lenis.targetScroll - st.end;
       if (falta < 0.5 || falta > window.innerHeight * CASI) return;
       libreDesde = performance.now() + ESPERA_ENTRADA;
@@ -778,9 +550,9 @@ export default function Projects() {
     }
     /* Terminó la entrada con el dedo: se vuelve a ver la parada que corresponde a donde está el scroll. */
     function olvidarEntrada() {
-      const st = trigger.current;
-      if (entrada.current === null) return;
-      entrada.current = null;
+      const st = triggerRef.current;
+      if (entradaRef.current === null) return;
+      entradaRef.current = null;
       if (st) st.vars.onUpdate?.(st);
     }
     /*
@@ -790,11 +562,11 @@ export default function Projects() {
     */
     function centrar() {
       mirarLejos();
-      const st = trigger.current;
-      if (!st || !lenis || tocando.current || lenis.isScrolling === "smooth") return;
+      const st = triggerRef.current;
+      if (!st || !lenis || tocandoRef.current || lenis.isScrolling === "smooth") return;
       const lugar = (k: number) => st.start + paradaDe(k) * (st.end - st.start);
       const y = window.scrollY;
-      const destino = lugar(entrada.current ?? paradaEn((y - st.start) / (st.end - st.start)));
+      const destino = lugar(entradaRef.current ?? paradaEn((y - st.start) / (st.end - st.start)));
       const falta = Math.abs(y - destino);
       const margen = window.innerHeight * (document.documentElement.hasAttribute(ATRIBUTO_SALIENDO) ? APENAS : CASI_DEDO);
       const lejos = (y < st.start || y > lugar(ULTIMA)) && falta > margen;
@@ -815,7 +587,7 @@ export default function Projects() {
       al empezar el gesto. En iPhone no: ahí no hay otra cosa que frene un envión fuerte (hooks/useImanSuave.ts).
     */
     function mirarLejos() {
-      const st = trigger.current;
+      const st = triggerRef.current;
       if (!st || lenis?.isIos) return;
       const y = window.scrollY;
       const aire = window.innerHeight * APENAS;
@@ -825,10 +597,10 @@ export default function Projects() {
       document.documentElement.toggleAttribute(ATRIBUTO_LEJOS, hay);
     }
     const alTocar = (e: TouchEvent) => {
-      tocando.current = true;
+      tocandoRef.current = true;
       mirarLejos();
       dedoY = e.touches[0].clientY;
-      const st = trigger.current;
+      const st = triggerRef.current;
       const dentro = !!st && window.scrollY >= st.start - 1 && window.scrollY <= st.end + 1;
       dedoT = e.timeStamp;
       // Cada gesto empieza con el freno del navegador prendido: un envión fuerte lo necesita desde el primer momento.
@@ -856,7 +628,7 @@ export default function Projects() {
       cambioLento = performance.now();
     }
     const alMoverDedo = (e: TouchEvent) => {
-      const st = trigger.current;
+      const st = triggerRef.current;
       const dy = dedoY - e.touches[0].clientY;
       const dt = e.timeStamp - dedoT;
       dedoY = e.touches[0].clientY;
@@ -874,17 +646,17 @@ export default function Projects() {
       if (!st || !dy) return;
       const y = window.scrollY;
       // Recién cuando arrastra la página: con un toque ("Hablemos", por ejemplo) no hay que frenar el viaje.
-      if (!gesto.dentro) entrada.current ??= gesto.lado;
+      if (!gesto.dentro) entradaRef.current ??= gesto.lado;
       const afuera = dy < 0 ? y <= st.start + 1 : y >= st.start + paradaDe(ULTIMA) * (st.end - st.start) - 1;
       document.documentElement.toggleAttribute(ATRIBUTO_SALIENDO, afuera);
     };
     function alDeslizar(e: TouchEvent) {
-      const st = trigger.current;
+      const st = triggerRef.current;
       if (!st || !gesto.dentro || gesto.es === "pagina") return;
       const dx = gesto.x - e.touches[0].clientX;
       const dy = gesto.y - e.touches[0].clientY;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 4) return; // todavía puede ser un toque
-      const actual = entrada.current ?? paradaEn((window.scrollY - st.start) / (st.end - st.start));
+      const actual = entradaRef.current ?? paradaEn((window.scrollY - st.start) / (st.end - st.start));
       const siguiente = actual + Math.sign(dy);
       if (!gesto.es) {
         // Hay que decidir en el primer movimiento: después el navegador ya no deja frenar el scroll.
@@ -911,7 +683,7 @@ export default function Projects() {
         // Recién prendido, no llega a este envión y tiraba al final, con la página ya quieta.
         else if (performance.now() - cambioLento < 50) marcarLento(true);
       }
-      tocando.current = false;
+      tocandoRef.current = false;
       conDedo = true;
       programarCentrado();
     };
@@ -922,7 +694,7 @@ export default function Projects() {
       olvidarEntrada();
       window.clearTimeout(quieto);
     };
-    const zona = seccion.current;
+    const zona = seccionRef.current;
     const quitarScroll = lenis?.on("scroll", alDesplazar);
     document.addEventListener("pointerdown", olvidar, { capture: true });
     document.addEventListener("keydown", olvidar, { capture: true });
@@ -950,8 +722,21 @@ export default function Projects() {
     };
   }, [lenis, reduced]);
 
+  const activo = proyectoDe(parada);
+  const enPausa = pausa ?? reduced; // con "reducir movimiento", el video espera a que lo reproduzcan
+  const lista = reduced ? parada : armada;
+  const alBloquear = useCallback(() => setPausa(true), [setPausa]);
+
+  function irA(k: number) {
+    const st = triggerRef.current;
+    if (!st) return;
+    const destino = st.start + paradaDe(k) * (st.end - st.start);
+    if (lenis) lenis.scrollTo(destino, reduced ? { immediate: true } : { duration: 1.2 });
+    else window.scrollTo({ top: destino });
+  }
+
   return (
-    <div ref={largo} className={LARGO} style={{ "--pasos": ULTIMA / TRAMO } as React.CSSProperties}>
+    <div ref={largoRef} className={LARGO} style={{ "--pasos": ULTIMA / TRAMO } as React.CSSProperties}>
       {PARADAS.map(({ video }, k) => (
         <span
           key={video.src}
@@ -962,7 +747,7 @@ export default function Projects() {
         />
       ))}
       <section
-        ref={seccion}
+        ref={seccionRef}
         id="projects"
         aria-label="Proyectos"
         className="sticky top-0 flex h-svh flex-col overflow-hidden px-6 pt-16 pb-6 bajo:pt-14 bajo:pb-3 md:px-12 md:pt-24 md:pb-8 petiso:pt-16 petiso:pb-4 lg:px-20"
@@ -970,7 +755,7 @@ export default function Projects() {
         <div data-marco className={`flex items-baseline justify-between ${ETIQUETA}`}>
           <h2>Proyectos</h2>
           <p aria-live="polite">
-            <span className="text-acento">{numero(activo)}</span> / {numero(N - 1)}
+            <span className="text-acento">{numero(activo)}</span> / {numero(PROJECTS.length - 1)}
           </p>
         </div>
 
@@ -981,7 +766,7 @@ export default function Projects() {
             son lo que ocupa el resto de la sección (márgenes, encabezado y pestañas).
           */}
           <div
-            ref={columna}
+            ref={columnaRef}
             style={
               medida.ancho
                 ? ({
@@ -1050,66 +835,12 @@ export default function Projects() {
           {/* Texto: todos los proyectos apilados en la misma celda; se ve el activo */}
           <div className="grid [grid-template-areas:'pila'] md:order-1">
             {PROJECTS.map((project, i) => (
-              <Texto key={project.title} project={project} i={i} />
+              <TextoProyecto key={project.title} project={project} i={i} />
             ))}
           </div>
         </div>
 
-        {/*
-          Pestañas con una barra de progreso por video. El proyecto que tiene dos (escritorio y celular) lleva la barra
-          partida en dos. Alineadas abajo, para que todas las barras queden a la misma altura.
-        */}
-        <div
-          data-marco
-          className="mt-4 grid items-end gap-4 bajo:mt-3 md:mt-7 petiso:mt-5"
-          style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))` }}
-        >
-          {PROJECTS.map((project, i) => {
-            const suyas = PARADAS.flatMap((p, k) => (p.proyecto === i ? [{ k, vista: p.vista }] : []));
-            return (
-              <div key={project.title}>
-                {suyas.length > 1 && (
-                  <div className="flex gap-1.5">
-                    {suyas.map(({ k, vista }) => (
-                      <button
-                        key={vista}
-                        type="button"
-                        data-parada={k}
-                        onClick={() => irA(k)}
-                        aria-label={`${project.title}, en ${vista}`}
-                        aria-current={parada === k ? "true" : undefined}
-                        title={vista === "escritorio" ? "En escritorio" : "En el celular"}
-                        className="flex-1 pt-6"
-                      >
-                        <Barra ref={anotarBarra(k)} />
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <button
-                  type="button"
-                  data-pestana={i}
-                  onClick={() => irA(suyas[0].k)}
-                  aria-current={activo === i ? "true" : undefined}
-                  className="group block w-full pb-2 text-left md:pb-0"
-                >
-                  {suyas.length === 1 && <Barra ref={anotarBarra(suyas[0].k)} />}
-                  <span
-                    className={`block truncate pt-3 font-mono text-xs uppercase transition-colors md:tracking-wider ${
-                      activo === i ? "text-white" : "text-zinc-400 group-hover:text-zinc-300"
-                    }`}
-                  >
-                    {/* En celular el título entero no entra: se ve el corto y el lector de pantalla lee el entero. */}
-                    <span aria-hidden="true" className="md:hidden">
-                      {project.short}
-                    </span>
-                    <span className="sr-only md:not-sr-only">{project.title}</span>
-                  </span>
-                </button>
-              </div>
-            );
-          })}
-        </div>
+        <Pestanas parada={parada} irA={irA} anotarBarra={anotarBarra} />
       </section>
     </div>
   );
