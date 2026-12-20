@@ -8,10 +8,10 @@ import { IMANES, MEDIA_CELULAR } from "@/lib/coreografia";
   Imán mínimo del celular: si después de un envión la página frenó casi encima de una sección, la termina de acomodar.
   Espera a que el teléfono frene solo (el envión no se toca) y no actúa si se deslizó despacio, sin envión.
 */
-const CERCA = 0.12; // en pantallas: a cuánto de una sección tiene que quedar
+const CERCA = 0.18; // en pantallas: a cuánto de una sección tiene que quedar
 const ENVION = 40; // px que tiene que haber seguido la página después de soltar el dedo
 const QUIETA = 120; // ms sin moverse para darla por frenada
-const SEGUNDOS = 0.6;
+const SEGUNDOS = 0.7;
 
 export function useImanSuave(lenis: Lenis | undefined, apagado: boolean) {
   useEffect(() => {

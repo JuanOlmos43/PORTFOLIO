@@ -48,14 +48,17 @@ const PUNTO = "pointer-events-none absolute left-0 size-px snap-always";
 const SEGUNDOS_CAMBIO = 1.3; // lo que tarda el salto entre paradas (partículas incluidas)
 const ESPERA_LLEGADA = 0.4; // s que se le da a las partículas para terminar de acomodarse al llegar a la sección
 const SEGUNDOS_ENTRADA = 0.6; // lo que tarda en acomodarse en la parada al entrar a la sección con la rueda
-const SEGUNDOS_CENTRADO = 0.8; // lo mismo con el dedo: sale despacio, porque la página ya estaba quieta
+const SEGUNDOS_CENTRADO = 0.7; // lo mismo con el dedo, más hasta medio segundo según lo que falte
 const ESPERA_ENTRADA = 1000; // ms que no se pasa de proyecto al entrar: el envión con que se venía no cuenta
 const QUIETO = 140; // ms sin rueda (o, con el dedo, sin moverse) para dar por terminado el scroll
 const CASI = 0.3; // parte de la pantalla que puede faltar para que la sección termine de acomodarse sola
+const CASI_DEDO = 0.35; // lo mismo con el dedo
 const MINIMO_DEDO = 30; // px que hay que deslizar el dedo para pasar de video
 const ESPERA_DEDO = 600; // ms entre un cambio con el dedo y el siguiente
 const APENAS = 0.1; // lo mismo, si el dedo se estaba yendo de la sección: más que esto, se lo deja ir
 const ATRIBUTO_SALIENDO = "data-saliendo"; // en <html>: el dedo se va de la sección y no hay que frenarlo (globals.css)
+const LENTO = 0.6; // px/ms: si el dedo va más despacio que esto al llegar a la sección, no la acomoda el navegador
+const ATRIBUTO_LENTO = "data-lento"; // en <html>: el dedo viene despacio (globals.css)
 const ESPERA_GESTO = 90; // ms sin ruedita para considerar que empezó otro gesto (trackpad con inercia)
 
 /* Avance (0…1) de la sección → posición en pasos (0 = primera parada). */
@@ -786,10 +789,12 @@ export default function Projects() {
       const y = window.scrollY;
       const destino = lugar(entrada.current ?? paradaEn((y - st.start) / (st.end - st.start)));
       const falta = Math.abs(y - destino);
-      const margen = window.innerHeight * (document.documentElement.hasAttribute(ATRIBUTO_SALIENDO) ? APENAS : CASI);
+      const margen = window.innerHeight * (document.documentElement.hasAttribute(ATRIBUTO_SALIENDO) ? APENAS : CASI_DEDO);
       const lejos = (y < st.start || y > lugar(ULTIMA)) && falta > margen;
       if (lejos || falta < 1) return olvidarEntrada();
-      lenis.scrollTo(destino, reduced ? { immediate: true } : { duration: SEGUNDOS_CENTRADO, easing: (t) => t * t * (3 - 2 * t) });
+      // Sale y llega despacio: la página ya estaba quieta.
+      const duration = SEGUNDOS_CENTRADO + Math.min(0.5, (1.5 * falta) / window.innerHeight);
+      lenis.scrollTo(destino, reduced ? { immediate: true } : { duration, easing: (t) => (1 - Math.cos(Math.PI * t)) / 2 });
     }
     function programarCentrado() {
       window.clearTimeout(quieto);
@@ -802,14 +807,45 @@ export default function Projects() {
       dedoY = e.touches[0].clientY;
       const st = trigger.current;
       const dentro = !!st && window.scrollY >= st.start - 1 && window.scrollY <= st.end + 1;
+      dedoT = e.timeStamp;
+      // Cada gesto empieza con el freno del navegador prendido: un envión fuerte lo necesita desde el primer momento.
+      marcarLento(false);
+      primerMovimiento = true;
       gesto = { x: e.touches[0].clientX, y: e.touches[0].clientY, dentro, es: e.touches.length > 1 ? "pagina" : null, listo: false };
     };
     // El freno es para llegar: si el dedo se está yendo de la sección, se apaga. Si no, tiraba para atrás y costaba salir.
     let dedoY = 0;
+    /*
+      Si el dedo llega despacio y suelta cerca, el freno del navegador arrancaba de golpe, con la página casi quieta. En ese
+      caso se apaga y la acomoda centrar(), de a poco. Con envión queda el del navegador, que sigue la misma inercia.
+    */
+    let dedoT = 0;
+    let pausa = 0;
+    let cambioLento = 0;
+    let velocidad = 0; // px/ms, del último movimiento
+    let primerMovimiento = true; // no dice la velocidad: incluye lo que el dedo estuvo apoyado
+    function marcarLento(lento: boolean) {
+      window.clearTimeout(pausa);
+      if (document.documentElement.hasAttribute(ATRIBUTO_LENTO) === lento) return;
+      document.documentElement.toggleAttribute(ATRIBUTO_LENTO, lento);
+      cambioLento = performance.now();
+    }
     const alMoverDedo = (e: TouchEvent) => {
       const st = trigger.current;
       const dy = dedoY - e.touches[0].clientY;
+      const dt = e.timeStamp - dedoT;
       dedoY = e.touches[0].clientY;
+      dedoT = e.timeStamp;
+      if (primerMovimiento) {
+        primerMovimiento = false;
+        velocidad = 0;
+      } else if (!gesto.dentro && dt > 0) {
+        // Para volver a contar como rápido tiene que ir bastante más rápido: si no, en el límite cambia a cada rato.
+        const yaLento = document.documentElement.hasAttribute(ATRIBUTO_LENTO);
+        velocidad = Math.abs(dy) / dt;
+        marcarLento(velocidad < (yaLento ? 1.5 * LENTO : LENTO));
+        pausa = window.setTimeout(() => marcarLento(true), 60); // el dedo se quedó quieto antes de soltar
+      }
       if (!st || !dy) return;
       const y = window.scrollY;
       // Recién cuando arrastra la página: con un toque ("Hablemos", por ejemplo) no hay que frenar el viaje.
@@ -841,6 +877,15 @@ export default function Projects() {
     }
     const alSoltar = (e: TouchEvent) => {
       if (gesto.es === "video") e.stopPropagation();
+      window.clearTimeout(pausa);
+      if (!gesto.dentro) {
+        // Con un envión fuerte, el freno del navegador va siempre: sin él se podía cruzar la sección entera. Se mira la hora
+        // del gesto, porque si el teléfono se traba, `pausa` pudo haberlo tomado por un dedo quieto.
+        const fuerte = velocidad >= 2 * LENTO && e.timeStamp - dedoT < 60;
+        if (fuerte) marcarLento(false);
+        // Recién prendido, no llega a este envión y tiraba al final, con la página ya quieta.
+        else if (performance.now() - cambioLento < 50) marcarLento(true);
+      }
       tocando.current = false;
       conDedo = true;
       programarCentrado();
@@ -870,6 +915,7 @@ export default function Projects() {
       zona?.removeEventListener("touchmove", alDeslizar);
       document.removeEventListener("touchmove", alMoverDedo);
       document.documentElement.removeAttribute(ATRIBUTO_SALIENDO);
+      marcarLento(false);
       document.removeEventListener("touchend", alSoltar);
       document.removeEventListener("touchcancel", alSoltar);
       document.removeEventListener("pointerdown", olvidar, { capture: true });

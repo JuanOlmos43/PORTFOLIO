@@ -92,9 +92,10 @@ Formación y Stack de una. No hay una medida oficial para esto.
 
 - **El envión es siempre el del teléfono.** Se probó acortarlo con código (un tope y un imán propio): pasaba las pruebas,
   pero en el teléfono de Juan se sentía peor. No volver a hacerlo.
-- **Imán mínimo en las secciones** (`hooks/useImanSuave.ts`): si después de un envión la página frenó a menos de 0,12
+- **Imán mínimo en las secciones** (`hooks/useImanSuave.ts`): si después de un envión la página frenó a menos de 0,18
   pantallas de una sección, la termina de acomodar. El del navegador (`scroll-snap`) se probó y se sentía muy fuerte: no
-  se puede regular. Queda solo en los videos de Proyectos.
+  se puede regular. Queda solo en los videos de Proyectos, y solo si se llega con envión: llegando despacio arrancaba de
+  golpe, así que ahí la página se acomoda con un movimiento de alrededor de un segundo.
 - **Formación y Stack van juntos en una pantalla.** Se probó darle casi una a cada uno y quedaban muy separados.
 - **Sin íconos de monitor y teléfono** sobre la barra de la óptica: queda solo la barra partida en dos.
 - **La imagen del último proyecto se deshace apenas se empieza a salir.** Antes empezaba cuando ya casi no se veía.
