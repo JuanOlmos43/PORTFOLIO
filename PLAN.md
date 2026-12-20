@@ -225,6 +225,6 @@ capas separadas y con relieve según la luz de la foto) y no convenció a Juan. 
       → `etapas/etapa-11.md`
 - [x] **12. Las frases del sitio:** inicio, Sobre mí, Cómo trabajo, Proyectos, Google y la imagen para compartir.
       Publicado el 20/12. → `etapas/etapa-12.md`
-- [x] **13. Revisión de diseño con Impeccable:** Sobre mí, CV en Contacto, títulos de Proyectos y formulario. Sin publicar.
+- [x] **13. Revisión de diseño con Impeccable:** Sobre mí, CV en Contacto, títulos de Proyectos y formulario. Publicado el 20/12.
       → `etapas/etapa-13.md`
 - [ ] **14. Estructura del código:** módulos grandes, código repetido y `AGENTS.md` al día. → `etapas/etapa-14.md`

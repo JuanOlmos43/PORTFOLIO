@@ -1,6 +1,6 @@
 # Etapa 13 — Revisión de diseño con Impeccable
 
-**Cerrada el 20/12, sin publicar.** Leer antes: `PLAN.md` y `AGENTS.md`.
+**Cerrada y publicada el 20/12.** Leer antes: `PLAN.md` y `AGENTS.md`.
 
 ## Qué se buscaba
 
