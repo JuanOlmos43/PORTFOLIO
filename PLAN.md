@@ -228,4 +228,4 @@ capas separadas y con relieve según la luz de la foto) y no convenció a Juan. 
 - [x] **13. Revisión de diseño con Impeccable:** Sobre mí, CV en Contacto, títulos de Proyectos y formulario. Publicado el 20/12.
       → `etapas/etapa-13.md`
 - [ ] **14. Estructura del código:** Proyectos y las partículas separados por tema, código repetido, arranque más liviano y
-      `AGENTS.md` al día. Hecha, sin publicar: falta que Juan la pruebe en su teléfono. → `etapas/etapa-14.md`
+      `AGENTS.md` al día. Publicada el 20/12: falta que Juan la pruebe en su teléfono. → `etapas/etapa-14.md`

@@ -1,6 +1,6 @@
 # Etapa 14 — Estructura del código
 
-**Hecha el 20/12, sin publicar: falta que Juan la pruebe en su teléfono.** Leer antes: `PLAN.md`, `AGENTS.md` y
+**Publicada el 20/12: falta que Juan la pruebe en su teléfono.** Leer antes: `PLAN.md`, `AGENTS.md` y
 `etapas/etapa-11.md` (el scroll con el dedo).
 
 ## Qué se buscaba
@@ -22,6 +22,8 @@ Que el código quede ordenado **sin que cambie nada de lo que se ve ni de cómo 
   las clases de etiquetas, enlaces y filas, la opacidad de lo apagado (`lib/estilos.ts`), el "01" (`lib/numero.ts`) y el nombre
   en `app/layout.tsx`.
 - **Borrado:** datos y opciones que nadie usaba.
+- **Comentarios:** solo los que el código no dice (reglas, motivos y lo que se probó y falló). Pasaron de 711 a 453 líneas;
+  el sitio compilado quedó idéntico.
 
 ## Qué se dejó como estaba
 
@@ -54,4 +56,3 @@ Que el código quede ordenado **sin que cambie nada de lo que se ve ni de cómo 
 ## Falta
 
 - Que Juan pruebe Proyectos en su teléfono.
-- Publicar, cuando Juan lo pida.
