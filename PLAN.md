@@ -145,7 +145,7 @@ Decidido en la etapa 6 (resto de las secciones):
   apunta a un marcador antes de la sección fija (`#proyectos`), así siempre llega al primero.
 - **Etiquetas de sección:** en gris `zinc-400`, todas desde `ETIQUETA` (`lib/estilos.ts`). Se probaron más
   claras y compiten con el contenido.
-- **Proyectos:** títulos a 60 px en escritorio (los tres entran en una línea). Barra de avance de 3 px, con el fondo gris
+- **Proyectos:** títulos a 60 px en escritorio, y de 47 a 60 según el ancho desde 1280 px (los tres entran en una línea). Barra de avance de 3 px, con el fondo gris
   visible y el relleno naranja. Las capturas en 2:1 que había acá se reemplazaron por videos en la etapa 11.
 - **Revisión de diseño** (al cerrar la etapa 6, una propia y otra de otra IA sin contexto): de ahí salieron
   los arreglos y decisiones de arriba. Se probó subir la frase de Sobre mí para que la ola no la roce y
@@ -175,6 +175,12 @@ Decidido en la etapa 12 (textos; el detalle está en `etapas/etapa-12.md`):
   "por mi cuenta" en Sobre mí.
 - **Proyectos sin números repetidos:** queda solo el "01 / 03" de arriba. Las pestañas muestran el nombre; en celular, uno
   corto (`short` en `data/projects.ts`).
+
+Decidido en la etapa 13 (revisión de diseño; el detalle está en `etapas/etapa-13.md`):
+
+- **Sobre mí** se enciende más rápido y termina antes de que la sección llegue arriba: desde el menú ya se lee entera.
+- **CV:** además de la barra, un botón "Ver CV" en Contacto, al lado de LinkedIn.
+- **Videos en celular:** quedan del tamaño que tienen.
 
 **Descartado en la etapa 10: dar volumen a la cara.** Se probó que girara con el mouse (con un mapa de profundidad, en
 capas separadas y con relieve según la luz de la foto) y no convenció a Juan. Queda el retrato plano. Detalle en
@@ -219,3 +225,6 @@ capas separadas y con relieve según la luz de la foto) y no convenció a Juan. 
       → `etapas/etapa-11.md`
 - [x] **12. Las frases del sitio:** inicio, Sobre mí, Cómo trabajo, Proyectos, Google y la imagen para compartir.
       Publicado el 20/12. → `etapas/etapa-12.md`
+- [x] **13. Revisión de diseño con Impeccable:** Sobre mí, CV en Contacto, títulos de Proyectos y formulario. Sin publicar.
+      → `etapas/etapa-13.md`
+- [ ] **14. Estructura del código:** módulos grandes, código repetido y `AGENTS.md` al día. → `etapas/etapa-14.md`
