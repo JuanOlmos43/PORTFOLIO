@@ -46,12 +46,12 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
 3. **Cómo trabajo:** relevamiento → especificación → desarrollo por etapas → validación (las partículas
    arman el diagrama: un hilo con un nudo por paso).
 4. **Proyectos:** sección fija; la rueda pasa los proyectos con pestañas y barra de progreso. Texto a un lado
-   (nombre, rol, qué cambió para el cliente, link) e imagen al otro con transición. Orden: gestión de óptica
+   (nombre, rol, qué cambió para el cliente, link) y un video corto del sistema en uso al otro, con transición. Orden: gestión de óptica
    (caso de estudio), gestión inmobiliaria, generador de recibos.
 5. **Formación** (corta) y **Stack** (franja compacta de texto; además, los chips de cada proyecto).
 6. **Contacto:** LinkedIn y el formulario actual. Sin WhatsApp ni mail visible. Después, el **pie**.
 7. ~~Página del caso de estudio~~ **Descartada** (se decidió en la etapa 7): la óptica es un sistema privado, no se
-   muestra más que las capturas con datos inventados dentro de Proyectos, y la tarjeta no lleva link ni aviso.
+   muestra más que los videos con datos inventados dentro de Proyectos, y la tarjeta no lleva link ni aviso.
 
 Descartado: loader de logo (las partículas cumplen ese papel), WhatsApp, mail visible, el proyecto Gestor
 de gastos.
@@ -85,8 +85,7 @@ Los valores exactos están al principio de `lib/particulas.ts`.
   con una **trama de puntos** (máscara CSS, puntos cada 6 px) y las partículas se disuelven. Al cambiar
   de proyecto, la imagen se deshace en puntos, las partículas pasan por una nube y arman la siguiente
   (1,1 s, en `lib/coreografia.ts`). Se descartaron el barrido y la tinta en WebGL (un segundo efecto
-  firma competiría con las partículas). Una imagen por proyecto; la gestión de óptica usa una
-  maqueta sin datos hasta la etapa 7 (después, cinco capturas con datos inventados). El título de cada proyecto aparece con desenfoque letra por letra.
+  firma competiría con las partículas). El título de cada proyecto aparece con desenfoque letra por letra.
 - **Acento:** naranja `#ff5a1f` (variable `--acento` en `app/globals.css`, clase `*-acento`). Solo en
   pocos lugares: botón principal, número y barra de avance de Proyectos, línea de resultado, foco y
   botón de Contacto, y el resaltado de texto. No en la barra superior (su modo de mezcla invierte el
@@ -146,23 +145,27 @@ Decidido en la etapa 6 (resto de las secciones):
   apunta a un marcador antes de la sección fija (`#proyectos`), así siempre llega al primero.
 - **Etiquetas de sección:** en gris `zinc-400`, todas desde `ETIQUETA` (`lib/estilos.ts`). Se probaron más
   claras y compiten con el contenido.
-- **Proyectos:** títulos a 60 px en escritorio (los tres entran en una línea). Imagen en 2:1 también en
-  celular: las capturas llenan el recuadro sin franjas (recortan abajo); los recibos se ven enteros, con barras a los costados (`ajuste: "contain"`).
-  Cada proyecto tiene varias capturas que cambian con la rueda: una vuelta = una captura (paradas parejas en `Projects.tsx`). Las partículas
-  arman siempre la captura que se está viendo, también al volver atrás o subir desde Contacto. Barra de avance de 3 px, con el fondo gris visible y el relleno naranja; pestañas de 47 px de
-  alto en celular.
+- **Proyectos:** títulos a 60 px en escritorio (los tres entran en una línea). Barra de avance de 3 px, con el fondo gris
+  visible y el relleno naranja. Las capturas en 2:1 que había acá se reemplazaron por videos en la etapa 11.
 - **Revisión de diseño** (al cerrar la etapa 6, una propia y otra de otra IA sin contexto): de ahí salieron
   los arreglos y decisiones de arriba. Se probó subir la frase de Sobre mí para que la ola no la roce y
   se descartó (casi no cambia); se mantiene la entrada actual del inicio (botones a los 1,4 s).
 - **Etapa 8:** el nombre de la barra va en la serif del inicio (22 px; 20 en celular). Texto corrido en 16 y 20 px, en blanco,
-  `zinc-300` o `zinc-400`. En celular, la cara termina donde empieza el texto y Proyectos avanza una captura cada
+  `zinc-300` o `zinc-400`. En celular, la cara termina donde empieza el texto y Proyectos avanza una parada cada
   0,35 pantallas (0,6 en escritorio).
 - **Dependencias:** se sacaron Framer Motion, `lucide-react` y `react-icons`. Toda la animación es GSAP
   (con Lenis y Three.js).
 
-Hecho en la etapa 7 (en lugar de videos, que no hay cómo generar): cada proyecto tiene varias capturas
-(`CAPTURAS` en `data/projects.ts`) que cambian de a una con la rueda (`components/sections/Recorrido.tsx`).
-Entre proyectos sigue la transición de partículas, y el texto del proyecto sale a la par de la imagen al terminar la sección.
+Decidido en la etapa 11 (reemplaza a las capturas de la etapa 7):
+
+- **Videos en Proyectos:** cada proyecto muestra un video corto en 16:9, sin sonido, que arranca solo al llegar y se pausa
+  con un clic en la imagen. Una vuelta de rueda = un video. La óptica tiene dos, escritorio y celular: la barra se parte
+  en dos, con un ícono sobre cada mitad, y al terminar uno pasa solo al otro, en ciclo. Los demás se repiten.
+- Se probó como idea que los tres proyectos pasaran solos, de corrido, y Juan prefirió dejarlo así: se avanza con la rueda.
+- **Nitidez:** el recuadro se ajusta al ancho exacto del video (1120, 1536 o 1920 px), porque el reescalado del navegador
+  ablanda el texto. Se baja un solo tamaño, y recién al acercarse a la sección.
+- Cómo se grabaron y qué datos llevan: `etapas/etapa-11.md`.
+
 Contacto: el texto y LinkedIn suben desde abajo como los textos secundarios.
 
 **Descartado en la etapa 10: dar volumen a la cara.** Se probó que girara con el mouse (con un mapa de profundidad, en
@@ -204,3 +207,6 @@ capas separadas y con relieve según la luz de la foto) y no convenció a Juan. 
       "reducir movimiento", foco, contraste y revisión final de textos. → `etapas/etapa-8.md`
 - [ ] **9. Metadatos y og:image, dominio y publicación.** → `etapas/etapa-9.md`
 - [x] ~~**10. Cara en 2,5D**~~ **Descartada** (16/12): se probó y no convenció. → `etapas/etapa-10.md`
+- [x] **11. Videos en Proyectos:** un video corto por proyecto en lugar de las capturas. Sin publicar.
+      → `etapas/etapa-11.md`
+- [ ] **12. Las frases del sitio:** borrador, falta el OK de Juan. → `etapas/etapa-12.md`

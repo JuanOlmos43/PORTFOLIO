@@ -39,4 +39,4 @@ npm run build      # build de producción
 - `components/hero/` — canvas de partículas (motor en `lib/particulas.ts`)
 - `data/` — textos, proyectos, stack y datos personales
 - `hooks/`, `lib/` — hooks, motor de partículas y efectos de texto
-- `public/` — imágenes y CV
+- `public/` — imágenes, videos de los proyectos y CV

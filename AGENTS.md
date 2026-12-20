@@ -60,7 +60,8 @@ Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visibl
 - `hooks/`, `lib/` — hooks, lo que coordina las partículas con las secciones (`lib/coreografia.ts`), el
   motor de partículas (`lib/particulas.ts`), el efecto de letras (`lib/letras.ts`) y clases compartidas
   (`lib/estilos.ts`).
-- `public/` — imágenes (en `.webp`) y CV.
+- `public/` — imágenes (en `.webp`), videos de los proyectos y CV. Un video regrabado va con otro nombre (`-v2`, `-v3`…):
+  con el mismo, Next y el navegador siguen mostrando el anterior.
 
 ## Convenciones de código
 
