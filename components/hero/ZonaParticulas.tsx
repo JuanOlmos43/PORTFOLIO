@@ -16,6 +16,7 @@ import {
   EVENTO_TRAZO,
   MEDIA_CELULAR,
   MEDIA_ESCRITORIO,
+  inicioSalida,
   type DetalleProyecto,
 } from "@/lib/coreografia";
 
@@ -146,8 +147,8 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
         const polvo = formacion
           ? ScrollTrigger.create({
               trigger: formacion,
-              start: "top bottom",
-              end: "top 50%",
+              start: inicioSalida,
+              end: () => (window.matchMedia(MEDIA_CELULAR).matches ? `+=${window.innerHeight * 0.5}` : "top 50%"),
               invalidateOnRefresh: true,
               onUpdate: (self) => retrato.setPolvo(self.progress),
             })

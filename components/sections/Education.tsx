@@ -4,7 +4,7 @@ import { ETIQUETA } from "@/lib/estilos";
 /* Formación: una fila por título, con una línea fina arriba (el mismo estilo que Stack, al lado). */
 export default function Education() {
   return (
-    <section id="education" aria-labelledby="education-titulo" className="px-6 md:px-0">
+    <section id="education" aria-labelledby="education-titulo" className="px-6 max-md:min-h-[80svh] md:px-0">
       <h2 id="education-titulo" className={ETIQUETA}>
         Formación
       </h2>

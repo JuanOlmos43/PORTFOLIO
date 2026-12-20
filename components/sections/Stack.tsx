@@ -7,7 +7,7 @@ import { ETIQUETA } from "@/lib/estilos";
 */
 export default function Stack() {
   return (
-    <section id="stack" aria-labelledby="stack-titulo" className="px-6 pt-20 md:px-0 md:pt-0">
+    <section id="stack" aria-labelledby="stack-titulo" className="px-6 max-md:min-h-svh max-md:pt-[12svh] md:px-0">
       <h2 id="stack-titulo" className={ETIQUETA}>
         Stack
       </h2>

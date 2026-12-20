@@ -85,10 +85,20 @@ Nombre, logo, marcas, proveedores, precios y fotos inventados. Revisar cada vide
 - Al salir rápido volvía a aparecer el texto: `gsap.killTweensOf` no corta las animaciones escalonadas. Hay que guardarlas y
   cortarlas con `kill()`. Contacto tenía lo mismo.
 
+## Scroll en el celular (20/12)
+
+En Android, un deslizamiento fuerte sigue unas 3 pantallas después de soltar: sirve para listas largas, pero acá cruzaba
+Formación y Stack de una. No hay una medida oficial para esto.
+
+- **Tope al envión** (`hooks/useEnvionCorto.ts`): con el dedo apoyado y en los deslizamientos suaves, el scroll es el del
+  teléfono. Si iba a seguir más de 0,3 pantallas, se acorta: como mucho 0,65, frenando de a poco y sin imán a ningún punto.
+- **Más lugar al final:** Formación y Stack ocupan casi una pantalla cada uno.
+- **La imagen del último proyecto se deshace apenas se empieza a salir.** Antes empezaba cuando ya casi no se veía.
+- En la computadora no cambia nada.
+
 ## Pendiente
 
-- **Scroll en el celular:** Juan lo probó en su teléfono y sigue siendo muy rápido: casi se saltean Formación y Stack, y no se
-  llega a ver cómo se desarma la última pantalla. Se ve aparte de los videos.
+- **Que Juan pruebe en su teléfono el tope al envión** (ver abajo). En iPhone no se aplica: no se pudo probar.
 - Las pruebas son simuladas, en Chromium; en iPhone no se probó.
 - **Versión vertical para teléfonos:** ahí el recuadro mide unos 330 px de ancho y el texto de los videos casi no se lee.
   Sin decidir.

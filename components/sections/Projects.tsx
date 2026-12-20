@@ -16,6 +16,7 @@ import {
   EVENTO_CUADRO,
   EVENTO_PROYECTO,
   PAUSA_CAMBIO_PROYECTO,
+  inicioSalida,
   type DetalleProyecto,
 } from "@/lib/coreografia";
 import { VideoProyecto } from "@/components/sections/VideoProyecto";
@@ -543,7 +544,7 @@ export default function Projects() {
       const panelActivo = () => seccion.current?.querySelector<HTMLElement>(`[data-panel="${proyectoDe(paradaRef.current)}"]`);
       const st = ScrollTrigger.create({
         trigger: siguiente,
-        start: "top bottom",
+        start: inicioSalida,
         onEnter: () => {
           salida.current = true;
           const panel = panelActivo();
@@ -899,6 +900,7 @@ export default function Projects() {
         <span
           key={video.src}
           aria-hidden="true"
+          data-punto-proyecto=""
           className={`${PUNTO} snap-start`}
           style={{ top: `calc(var(--paso) * ${k})` }}
         />

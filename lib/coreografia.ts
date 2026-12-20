@@ -26,6 +26,9 @@ export const EVENTO_TRAZO = "proceso-trazo";
 /* Atributo en <html> que indica que las partículas están andando (si no, Proyectos no las espera). */
 export const ATRIBUTO_PARTICULAS = "data-particulas";
 
+/* Los puntos donde frena cada video de Proyectos (Projects.tsx). El envión del dedo no los pasa (hooks/useEnvionCorto.ts). */
+export const PUNTOS_PROYECTOS = "[data-punto-proyecto]";
+
 /* Segundos que tardan las partículas en deshacer una imagen y armar la siguiente. */
 export const PAUSA_CAMBIO_PROYECTO = 1.1;
 
@@ -35,6 +38,19 @@ export const MEDIA_CELULAR = "(max-width: 767.98px)";
 
 /* En celular, el hilo se ilumina en el punto que cruza esta altura de la pantalla. */
 export const ALTURA_TRAZO_CELULAR = "65%";
+
+/*
+  Dónde empieza a deshacerse la imagen del último proyecto al seguir bajando (start de ScrollTrigger, con Formación de
+  trigger). En celular la imagen está arriba de todo y se va enseguida: empieza apenas la sección se suelta y se mueve (antes
+  no: si la página descansa ahí, el proyecto tiene que verse). Va en px de scroll y no contra el borde de la pantalla, que
+  cambia de lugar cuando se esconde la barra del navegador.
+*/
+export function inicioSalida(): string | number {
+  const seccion = document.getElementById("projects");
+  const tramo = document.querySelector(PUNTOS_PROYECTOS)?.parentElement;
+  if (!seccion || !tramo || !window.matchMedia(MEDIA_CELULAR).matches) return "top bottom";
+  return tramo.getBoundingClientRect().bottom + window.scrollY - seccion.offsetHeight + 2;
+}
 
 /*
   Lugar de cada nudo a lo largo del hilo (0 = primero, 1 = último), medido en la página. Lo usan
