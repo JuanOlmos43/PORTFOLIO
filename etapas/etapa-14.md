@@ -1,6 +1,6 @@
 # Etapa 14 — Estructura del código
 
-**Publicada el 20/12: falta que Juan la pruebe en su teléfono.** Leer antes: `PLAN.md`, `AGENTS.md` y
+**Publicada el 20/12 y probada por Juan en su teléfono: anda bien.** Leer antes: `PLAN.md`, `AGENTS.md` y
 `etapas/etapa-11.md` (el scroll con el dedo).
 
 ## Qué se buscaba
@@ -54,7 +54,3 @@ Que el código quede ordenado **sin que cambie nada de lo que se ve ni de cómo 
 - Las pruebas de la etapa 11 de cambios rápidos y de salir en medio de un cambio, sin fallas.
 - `desliz.mjs` y `colgado.mjs` (fuera de este repo) calculan mal dónde está Proyectos desde que la sección es `sticky`: toman
   el contenedor de toda la página. `desliz.mjs` se corrió con una copia corregida; los originales siguen igual.
-
-## Falta
-
-- Que Juan pruebe Proyectos en su teléfono.

@@ -40,4 +40,5 @@ Hecho:
 - **Publicado el 15/12** en `master`. En vivo: sin errores en consola; Lighthouse 92 de rendimiento en celular y 100 en
   escritorio, accesibilidad 96, buenas prácticas 100, SEO 100.
 
-Falta la **prueba real** en un teléfono, con mouse y trackpad, un mensaje por el formulario y la vista previa en LinkedIn.
+Falta un mensaje de prueba por el formulario y la vista previa en LinkedIn. El teléfono lo probó Juan (etapas 11 y 14); un
+trackpad de notebook, nadie.

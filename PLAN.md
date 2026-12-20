@@ -200,6 +200,17 @@ capas separadas y con relieve según la luz de la foto) y no convenció a Juan. 
 - **Formación:** Técnico Analista de Sistemas (UADER, graduado); Licenciatura en Sistemas de Información
   (UADER, 77 %, en curso); Técnico Electrónico (E.E.T. N°1).
 
+## Pendiente e ideas (20/12)
+
+- **Falta (Juan):** mandar un mensaje de prueba por el formulario y ver la vista previa del link en LinkedIn.
+- **Frases:** revisarlas otra vez; la del inicio no termina de convencer (etapa 12). Cómo trabaja con IA lo cuenta Juan en
+  una entrevista; a lo sumo, una mención corta: que se apoya en la IA y controla lo que hace.
+- **Ideas que quedan:** versión vertical de los videos para teléfonos y un botón para verlos en pantalla completa.
+- **Sin probar en dispositivos reales:** un trackpad de notebook en Proyectos y un iPhone.
+- **Descartado por ahora:** una demo para usar los sistemas. **Descartado:** que "Inmobiliaria" se corte en la pestaña en
+  teléfonos de 320 px.
+- **Datos que vencen:** "último año" en Sobre mí y "77 %" en Formación están al día; revisarlos juntos cuando cambien.
+
 ## Etapas
 
 - [x] **1. Base:** rama, actualización del stack, librerías de animación, limpieza. → `etapas/etapa-1.md`
@@ -219,7 +230,8 @@ capas separadas y con relieve según la luz de la foto) y no convenció a Juan. 
       que se descartó), partículas que arman la captura visible, salida coordinada del texto. → `etapas/etapa-7.md`
 - [x] **8. Celular, accesibilidad y rendimiento:** retrato y Proyectos adaptados a celular, carga más liviana,
       "reducir movimiento", foco, contraste y revisión final de textos. → `etapas/etapa-8.md`
-- [ ] **9. Metadatos y og:image, dominio y publicación.** → `etapas/etapa-9.md`
+- [ ] **9. Metadatos y og:image, dominio y publicación.** Falta un mensaje por el formulario y la vista previa en
+      LinkedIn. → `etapas/etapa-9.md`
 - [x] ~~**10. Cara en 2,5D**~~ **Descartada** (16/12): se probó y no convenció. → `etapas/etapa-10.md`
 - [x] **11. Videos en Proyectos:** un video corto por proyecto en lugar de las capturas. Publicado el 20/12.
       → `etapas/etapa-11.md`
@@ -227,5 +239,5 @@ capas separadas y con relieve según la luz de la foto) y no convenció a Juan. 
       Publicado el 20/12. → `etapas/etapa-12.md`
 - [x] **13. Revisión de diseño con Impeccable:** Sobre mí, CV en Contacto, títulos de Proyectos y formulario. Publicado el 20/12.
       → `etapas/etapa-13.md`
-- [ ] **14. Estructura del código:** Proyectos y las partículas separados por tema, código repetido, arranque más liviano y
-      `AGENTS.md` al día. Publicada el 20/12: falta que Juan la pruebe en su teléfono. → `etapas/etapa-14.md`
+- [x] **14. Estructura del código:** Proyectos y las partículas separados por tema, código repetido, arranque más liviano y
+      `AGENTS.md` al día. Publicada el 20/12 y probada en el teléfono. → `etapas/etapa-14.md`
