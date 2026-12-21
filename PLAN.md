@@ -41,7 +41,7 @@ cada etapa se hace en un chat aparte que empieza con "leé `PLAN.md` y hacé la 
 
 1. **Inicio:** partículas que forman la cara (es la entrada: no hay loader aparte). Nombre, "Analista de
    Sistemas | Analista Funcional | Desarrollo web", "Desarrollo de aplicaciones y soluciones
-   de software.", la ubicación y la modalidad, botones *Ver proyectos* y *Hablemos*.
+   de software.", la ubicación ("También remoto"), botones *Ver proyectos* y *Hablemos*.
 2. **Sobre mí:** frase larga que se ilumina palabra por palabra al bajar.
 3. **Cómo trabajo:** relevamiento → especificación → desarrollo por etapas → validación (las partículas
    arman el diagrama: un hilo con un nudo por paso).

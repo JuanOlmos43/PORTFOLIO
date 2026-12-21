@@ -39,8 +39,8 @@ qué es cada uno, y que la frase del inicio y Sobre mí sonaban a marketing.
 
 ## Cómo quedó
 
-- **Inicio:** "Desarrollo de aplicaciones y soluciones de software.", y abajo, en chico, la ubicación y la modalidad
-  (presencial y remota). Las frases del inicio, Sobre mí y Proyectos las escribió Juan después de publicar la primera
+- **Inicio:** "Desarrollo de aplicaciones y soluciones de software.", y abajo, en chico, la ubicación, con un ícono,
+  y "También remoto" (es el único lugar del sitio que lo dice). Las frases del inicio, Sobre mí y Proyectos las escribió Juan después de publicar la primera
   versión, sin verbos conjugados, para que los tres proyectos queden parejos.
 - **Sobre mí:** qué estudió y estudia y hacia dónde apunta. Sin la facultad (está en Formación), sin nombrar proyectos
   (se ven más abajo) y sin la disponibilidad, que pasó al inicio.

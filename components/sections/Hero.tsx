@@ -50,7 +50,15 @@ export default function Hero() {
               <path d="M12 21.5s-7-6.3-7-11.7a7 7 0 0 1 14 0c0 5.4-7 11.7-7 11.7Z" />
               <circle cx="12" cy="9.8" r="2.6" />
             </svg>
-            {PERSONAL.ubicacion}
+            {/* Por debajo de 375 px no entra en un renglón: cada parte va en el suyo, sin el punto. */}
+            <span>
+              {PERSONAL.ubicacion[0]}
+              <span aria-hidden="true" className="max-[374px]:hidden">
+                {" · "}
+              </span>
+              <span className="sr-only">, </span>
+              <span className="max-[374px]:block">{PERSONAL.ubicacion[1]}</span>
+            </span>
           </p>
         </div>
         <div className="animate-aparecer mt-9 flex flex-wrap gap-3 [animation-delay:1400ms]">

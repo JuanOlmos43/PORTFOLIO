@@ -2,7 +2,7 @@ export const PERSONAL = {
   name: "Juan Emanuel Olmos",
   roles: ["Analista de Sistemas", "Analista Funcional", "Desarrollo web"],
   tagline: "Desarrollo de aplicaciones y soluciones de software.",
-  ubicacion: "Paraná, Entre Ríos, Argentina · Modalidad presencial y remota.",
+  ubicacion: ["Paraná, Entre Ríos, Argentina", "También remoto"],
   // Se ilumina palabra por palabra: entre 35 y 60 palabras. El proceso no va acá: lo cuenta "Cómo trabajo".
   about:
     "Técnico Analista de Sistemas y estudiante del último año de la Licenciatura en Sistemas de Información, con un perfil orientado al desarrollo de software y a la creación de soluciones tecnológicas que respondan a necesidades reales.",
