@@ -35,7 +35,7 @@ export default function Hero() {
         <h1 className="mt-4 text-6xl leading-[0.9] font-display text-balance [--retraso:250ms] md:text-8xl lg:text-9xl">
           <Letras texto={PERSONAL.name} clase="letra-inicio" />
         </h1>
-        <div className="animate-aparecer mt-6 max-w-md [animation-delay:1250ms]">
+        <div className="animate-aparecer mt-6 max-w-xl [animation-delay:1250ms]">
           <p className="text-xl leading-snug text-pretty text-zinc-300">{PERSONAL.tagline}</p>
           <p className="mt-2 flex gap-1.5 text-sm text-pretty text-zinc-400">
             <svg
