@@ -35,9 +35,10 @@ export default function Hero() {
         <h1 className="mt-4 text-6xl leading-[0.9] font-display text-balance [--retraso:250ms] md:text-8xl lg:text-9xl">
           <Letras texto={PERSONAL.name} clase="letra-inicio" />
         </h1>
-        <p className="animate-aparecer mt-6 max-w-md text-xl leading-snug text-pretty text-zinc-300 [animation-delay:1250ms]">
-          {PERSONAL.tagline}
-        </p>
+        <div className="animate-aparecer mt-6 max-w-md [animation-delay:1250ms]">
+          <p className="text-xl leading-snug text-pretty text-zinc-300">{PERSONAL.tagline}</p>
+          <p className="mt-2 text-sm text-pretty text-zinc-400">{PERSONAL.ubicacion}</p>
+        </div>
         <div className="animate-aparecer mt-9 flex flex-wrap gap-3 [animation-delay:1400ms]">
           <Boton href="#proyectos">Ver proyectos</Boton>
           <Boton href="#contact" estilo="borde">

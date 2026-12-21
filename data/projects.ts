@@ -44,8 +44,8 @@ export const PROJECTS: Project[] = [
     short: "Óptica",
     role: "Para un cliente · análisis y desarrollo",
     description:
-      "Sistema web para una óptica. Lleva el stock de anteojos, los proveedores y los lentes de contacto, y se usa desde la computadora o el celular.",
-    result: "Primer control de stock que tuvo la óptica",
+      "Aplicación web para la gestión de inventario de anteojos y lentes de contacto, y la administración de proveedores. Accesible desde computadoras y dispositivos móviles.",
+    result: "Implementación del primer control de stock digital.",
     tech: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
     // Grabado con una óptica inventada: nombre, logo, marcas, precios y fotos no son los reales.
     video: {
@@ -66,8 +66,8 @@ export const PROJECTS: Project[] = [
     short: "Inmobiliaria",
     role: "Análisis y desarrollo en equipo",
     description:
-      "Sitio para buscar propiedades y sistema para manejar sus contratos. Inquilinos, propietarios, agentes, gerencia y administrador tienen cada uno su panel.",
-    result: "Proyecto final, aprobado con 9",
+      "Plataforma web para la búsqueda de propiedades y gestión de contratos, con paneles diferenciados por rol de usuario.",
+    result: "Proyecto final aprobado con nota 9.",
     tech: ["Next.js", "NestJS", "PostgreSQL", "Prisma"],
     // Grabado con una copia del repo y datos inventados: propiedades, personas y precios no existen.
     video: {
@@ -84,8 +84,8 @@ export const PROJECTS: Project[] = [
     short: "Recibos",
     role: "Para un cliente · análisis y desarrollo",
     description:
-      "Aplicación de escritorio para una inmobiliaria. Se cargan el inquilino, el alquiler y los servicios del mes, y genera el recibo en PDF.",
-    result: "Los recibos dejaron de hacerse a mano",
+      "Aplicación de escritorio para la generación de recibos de alquiler en formato PDF, a partir de los datos del inquilino, el alquiler y los servicios.",
+    result: "Automatización de la emisión de recibos.",
     tech: ["C#"],
     // La ventana está rehecha para grabarla. La inmobiliaria del recibo, la persona y los montos son inventados.
     video: {

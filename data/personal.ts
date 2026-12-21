@@ -1,10 +1,11 @@
 export const PERSONAL = {
   name: "Juan Emanuel Olmos",
   roles: ["Analista de Sistemas", "Analista Funcional", "Desarrollo web"],
-  tagline: "Hago sistemas de gestión para negocios, en Paraná o a distancia.",
+  tagline: "Desarrollo de aplicaciones y soluciones de software.",
+  ubicacion: "Paraná, Entre Ríos, Argentina · Modalidad presencial y remota.",
   // Se ilumina palabra por palabra: entre 35 y 60 palabras. El proceso no va acá: lo cuenta "Cómo trabajo".
   about:
-    "Soy Técnico Analista de Sistemas y estoy en el último año de la Licenciatura en Sistemas de Información. Me gusta crear sistemas que ayuden a las personas en su día a día. Estoy disponible para trabajar en Paraná o remoto, y también hago sistemas a medida por mi cuenta.",
+    "Técnico Analista de Sistemas y estudiante del último año de la Licenciatura en Sistemas de Información, con un perfil orientado al desarrollo de software y a la creación de soluciones tecnológicas que respondan a necesidades reales.",
   github: "https://github.com/JuanOlmos43",
   linkedin: "https://www.linkedin.com/in/juan-olmos-sistemas",
   cvPath: "/CV-Analista-de-Sistemas-Olmos-Juan-Emanuel.pdf",
