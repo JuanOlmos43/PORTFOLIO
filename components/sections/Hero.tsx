@@ -37,7 +37,21 @@ export default function Hero() {
         </h1>
         <div className="animate-aparecer mt-6 max-w-md [animation-delay:1250ms]">
           <p className="text-xl leading-snug text-pretty text-zinc-300">{PERSONAL.tagline}</p>
-          <p className="mt-2 text-sm text-pretty text-zinc-400">{PERSONAL.ubicacion}</p>
+          <p className="mt-2 flex gap-1.5 text-sm text-pretty text-zinc-400">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinejoin="round"
+              className="mt-[0.2rem] size-3.5 shrink-0"
+            >
+              <path d="M12 21.5s-7-6.3-7-11.7a7 7 0 0 1 14 0c0 5.4-7 11.7-7 11.7Z" />
+              <circle cx="12" cy="9.8" r="2.6" />
+            </svg>
+            {PERSONAL.ubicacion}
+          </p>
         </div>
         <div className="animate-aparecer mt-9 flex flex-wrap gap-3 [animation-delay:1400ms]">
           <Boton href="#proyectos">Ver proyectos</Boton>
