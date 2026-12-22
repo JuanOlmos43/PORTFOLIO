@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/layout/Header";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Analytics } from "@vercel/analytics/next";
 import { META } from "@/data/meta";
@@ -58,10 +57,7 @@ export default function RootLayout({
   return (
     <html lang="es" className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
       <body className="bg-black text-white antialiased">
-        <SmoothScroll>
-          <Header />
-          <main>{children}</main>
-        </SmoothScroll>
+        <SmoothScroll>{children}</SmoothScroll>
         <Analytics />
       </body>
     </html>
