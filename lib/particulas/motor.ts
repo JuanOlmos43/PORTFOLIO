@@ -1,16 +1,14 @@
 import * as THREE from "three";
 import { PAUSA_CAMBIO_PROYECTO, lugaresDeNudos } from "@/lib/coreografia";
-import { muestrearImagen, muestrearPuntillismo, mulberry32, ordenAlAzar, type Foto } from "@/lib/particulas/muestreo";
+import { crearFisica } from "@/lib/particulas/fisica";
+import { lugaresHilo, lugaresOla } from "@/lib/particulas/lugares";
+import { muestrearImagen, muestrearPuntillismo, mulberry32, type Foto } from "@/lib/particulas/muestreo";
 import { fragmentShader, vertexShader } from "@/lib/particulas/shaders";
 import {
   DURACION_INTRO,
-  COLUMNAS_OLA,
-  FILAS_OLA,
   DISOLUCION,
   APARICION,
   ESPERA_CAMBIO,
-  PUNTOS_LINEA,
-  PUNTOS_NUDO,
   RASTRO,
   PASO_RASTRO,
   VIDA_RASTRO,
@@ -25,15 +23,10 @@ import {
   EXTENSION_PECHO,
   RADIO_MOUSE,
   RADIO_MOUSE_CELULAR,
-  REPULSION,
-  ARRASTRE,
-  RIGIDEZ,
-  AMORTIGUACION,
-  DISPERSION,
 } from "@/lib/particulas/valores";
 
 /*
-  Un solo draw call: todo el movimiento se calcula en el shader, menos la física del mouse (resortes en JS). Cada
+  Un solo draw call: todo el movimiento se calcula en el shader, menos la física del mouse (lib/particulas/fisica.ts). Cada
   punto tiene un lugar en la cara y otro en la ola; las etapas (morph, hilo, imagen, polvo y vuelta) las mueve el
   scroll desde ZonaParticulas. Coordenadas en píxeles CSS, con el origen en el centro del canvas.
 */
@@ -92,43 +85,9 @@ export function crearRetratoParticulas(
   const azar = mulberry32(43);
   const { posiciones, shade } = muestrearPuntillismo(foto, cantidad, azar);
 
-  // Lugares de la ola (aGrid): x de -0,5 a 0,5 e y de 0 (cerca) a 1 (lejos). Si sobran puntos, se
-  // apagan (aEnGrilla = 0). En pantallas chicas hay menos puntos, así que la ola tiene menos filas.
-  const ajuste = Math.min(1, Math.sqrt((cantidad * 0.85) / (COLUMNAS_OLA * FILAS_OLA)));
-  const cols = Math.round(COLUMNAS_OLA * ajuste);
-  const filas = Math.round(FILAS_OLA * ajuste);
-  const lugares = Math.min(cantidad, cols * filas);
-  const destinos = new Float32Array(cantidad * 2);
-  const enGrilla = new Float32Array(cantidad);
-  const seeds = new Float32Array(cantidad * 4);
-  // Orden al azar: cada lugar lo ocupa un punto tomado de cualquier parte de la cara.
-  const orden = ordenAlAzar(cantidad, azar);
-  for (let i = 0; i < cantidad; i++) {
-    const usado = orden[i] < lugares;
-    const lugar = usado ? orden[i] : Math.floor(azar() * lugares);
-    enGrilla[i] = usado ? 1 : 0;
-    destinos[i * 2] = ((lugar % cols) + 0.5) / cols - 0.5;
-    destinos[i * 2 + 1] = Math.floor(lugar / cols) / (filas - 1);
-    for (let k = 0; k < 4; k++) seeds[i * 4 + k] = azar();
-  }
-
-  // Hilo: a cada punto le toca la línea, un nudo o nada (orden al azar, como en la ola).
-  const hilo = new Float32Array(cantidad * 3);
-  const ordenHilo = ordenAlAzar(cantidad, azar);
-  for (let i = 0; i < cantidad; i++) {
-    const k = ordenHilo[i];
-    if (k < PUNTOS_LINEA) {
-      hilo[i * 3] = 0;
-      hilo[i * 3 + 1] = (k + azar()) / PUNTOS_LINEA;
-    } else if (k < PUNTOS_LINEA + 4 * PUNTOS_NUDO) {
-      hilo[i * 3] = 1 + Math.floor((k - PUNTOS_LINEA) / PUNTOS_NUDO);
-      hilo[i * 3 + 1] = azar();
-    } else {
-      hilo[i * 3] = -1;
-      hilo[i * 3 + 1] = azar();
-    }
-    hilo[i * 3 + 2] = azar();
-  }
+  // El orden importa: comparten el generador, y así los puntos quedan siempre iguales.
+  const { destinos, enGrilla, seeds } = lugaresOla(cantidad, azar);
+  const hilo = lugaresHilo(cantidad, azar);
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(posiciones, 3));
@@ -167,11 +126,8 @@ export function crearRetratoParticulas(
   let proyectoB = 0;
   let inicioCambio = -1; // tiempo en que empezó el cambio de proyecto; -1 = sin cambio
 
-  // Física del mouse: corrimiento y velocidad de cada punto, y su lugar en pantalla (px).
-  const desvio = new Float32Array(cantidad * 2);
-  const velocidad = new Float32Array(cantidad * 2);
-  const base = new Float32Array(cantidad * 2);
-  const atributoDesvio = new THREE.BufferAttribute(desvio, 2);
+  const fisica = crearFisica(contenedor, cantidad, seeds);
+  const atributoDesvio = new THREE.BufferAttribute(fisica.desvio, 2);
   atributoDesvio.setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute("aDesvio", atributoDesvio);
   let radioMouse = RADIO_MOUSE;
@@ -212,6 +168,16 @@ export function crearRetratoParticulas(
   puntos.frustumCulled = false;
   scene.add(puntos);
 
+  /* De un punto de la ventana (px) a las coordenadas del canvas. */
+  function enCanvas(x: number, y: number) {
+    const r = contenedor.getBoundingClientRect();
+    return { x: x - r.left - r.width / 2, y: -(y - r.top - r.height / 2) };
+  }
+  function centroDe(el: HTMLElement) {
+    const r = el.getBoundingClientRect();
+    return enCanvas(r.left + r.width / 2, r.top + r.height / 2);
+  }
+
   function ajustarTamano() {
     const w = contenedor.clientWidth;
     const h = contenedor.clientHeight;
@@ -239,76 +205,14 @@ export function crearRetratoParticulas(
       uniforms.uFaceCenter.value.set(0, h / 2 - (finCara - espacio) - lado / 2);
       radioMouse = RADIO_MOUSE_CELULAR;
     }
-    const centro = uniforms.uFaceCenter.value;
-    const lado = uniforms.uFaceSize.value;
-    for (let i = 0; i < cantidad; i++) {
-      base[i * 2] = centro.x + posiciones[i * 3] * lado;
-      base[i * 2 + 1] = centro.y + posiciones[i * 3 + 1] * lado;
-    }
+    fisica.ubicar(posiciones, uniforms.uFaceCenter.value, uniforms.uFaceSize.value, radioMouse);
   }
   ajustarTamano();
   const observadorTamano = new ResizeObserver(ajustarTamano);
   observadorTamano.observe(contenedor);
   if (textoInicio) observadorTamano.observe(textoInicio); // si cambia de alto (tipografía, ancho), la cara se reubica
 
-  // Mouse: posición actual y velocidad (suavizada). Al salir, la fuerza se apaga en el último lugar.
-  let mouse: { x: number; y: number } | null = null;
-  let ultimoMouse = { x: 0, y: 0 };
-  let mouseAnterior: { x: number; y: number } | null = null;
-  const velMouse = { x: 0, y: 0 };
-  let fuerzaMouse = 0;
   let tiempo = 0;
-  let enReposo = true; // ningún punto corrido: se saltea la física
-
-  function onPointerMove(e: PointerEvent) {
-    const r = contenedor.getBoundingClientRect();
-    mouse = { x: e.clientX - r.left - r.width / 2, y: -(e.clientY - r.top - r.height / 2) };
-    ultimoMouse = mouse;
-  }
-  function onPointerLeave() {
-    mouse = null;
-  }
-  function onPointerUp(e: PointerEvent) {
-    // En pantallas táctiles no hay cursor que quede apoyado.
-    if (e.pointerType !== "mouse") mouse = null;
-  }
-  window.addEventListener("pointermove", onPointerMove, { passive: true });
-  document.documentElement.addEventListener("pointerleave", onPointerLeave);
-  window.addEventListener("pointerup", onPointerUp, { passive: true });
-  window.addEventListener("pointercancel", onPointerUp, { passive: true });
-
-  /* Un paso de la física: resorte amortiguado + empuje y arrastre del cursor (caída gaussiana). */
-  function pasoFisica(dt: number) {
-    const sigma = radioMouse * 0.5;
-    const alcance2 = radioMouse * radioMouse;
-    const hayMouse = fuerzaMouse > 0.001;
-    const freno = Math.exp(-AMORTIGUACION * dt);
-    let movimiento = 0;
-    for (let i = 0; i < cantidad; i++) {
-      const ix = i * 2;
-      const iy = ix + 1;
-      let ax = -RIGIDEZ * desvio[ix];
-      let ay = -RIGIDEZ * desvio[iy];
-      if (hayMouse) {
-        const dx = base[ix] + desvio[ix] - ultimoMouse.x;
-        const dy = base[iy] + desvio[iy] - ultimoMouse.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < alcance2 * 4) {
-          const dist = Math.sqrt(d2) || 1;
-          const g = Math.exp(-d2 / (sigma * sigma)) * fuerzaMouse * (1 + (seeds[i * 4 + 3] - 0.5) * DISPERSION * 2);
-          ax += (dx / dist) * REPULSION * g + velMouse.x * ARRASTRE * g;
-          ay += (dy / dist) * REPULSION * g + velMouse.y * ARRASTRE * g;
-        }
-      }
-      velocidad[ix] = (velocidad[ix] + ax * dt) * freno;
-      velocidad[iy] = (velocidad[iy] + ay * dt) * freno;
-      desvio[ix] += velocidad[ix] * dt;
-      desvio[iy] += velocidad[iy] * dt;
-      movimiento = Math.max(movimiento, Math.abs(desvio[ix]) + Math.abs(desvio[iy]) + Math.abs(velocidad[ix]) * 0.05);
-    }
-    return movimiento;
-  }
-
   let morphObjetivo = 0;
   let hiloObjetivo = 0;
   let trazoObjetivo = 0;
@@ -346,6 +250,7 @@ export function crearRetratoParticulas(
 
     // Rastro del mouse (fuera de la cara): un punto nuevo cada PASO_RASTRO px; todos se apagan solos.
     const rastro = uniforms.uRastro.value;
+    const mouse = fisica.mouse();
     if (mouse && uniforms.uMorph.value > 0.5) {
       const lejos = !rastroUltimo || Math.hypot(mouse.x - rastroUltimo.x, mouse.y - rastroUltimo.y) > PASO_RASTRO;
       if (lejos) {
@@ -388,56 +293,25 @@ export function crearRetratoParticulas(
 
     // El recuadro de la imagen se mueve con la página: se mide en cada cuadro mientras hace falta.
     if (proyecto && (imagenObjetivo > 0 || uniforms.uImagen.value > 0.001)) {
-      const base = contenedor.getBoundingClientRect();
       const r = proyecto.recuadro.getBoundingClientRect();
-      uniforms.uRectCentro.value.set(
-        r.left + r.width / 2 - base.left - base.width / 2,
-        -(r.top + r.height / 2 - base.top - base.height / 2),
-      );
+      const centro = centroDe(proyecto.recuadro);
+      uniforms.uRectCentro.value.set(centro.x, centro.y);
       uniforms.uRectTam.value.set(r.width, r.height);
     }
 
     // Los nudos también se mueven con la página: se miden mientras el hilo se ve.
     const hayHilo = hiloObjetivo > 0 || uniforms.uHilo.value > 0.001;
     if (nudos.length === 4 && hayHilo && uniforms.uImagen.value < 0.999) {
-      const base = contenedor.getBoundingClientRect();
-      const centro = (n: HTMLElement) => {
-        const r = n.getBoundingClientRect();
-        return [r.left + r.width / 2 - base.left - base.width / 2, -(r.top + r.height / 2 - base.top - base.height / 2)];
-      };
-      const [ax, ay] = centro(nudos[0]);
-      const [bx, by] = centro(nudos[3]);
-      uniforms.uHiloA.value.set(ax, ay);
-      uniforms.uHiloB.value.set(bx, by);
+      const a = centroDe(nudos[0]);
+      const b = centroDe(nudos[3]);
+      uniforms.uHiloA.value.set(a.x, a.y);
+      uniforms.uHiloB.value.set(b.x, b.y);
       const t = lugaresDeNudos(nudos);
       uniforms.uNudosT.value.set(t[0], t[1], t[2], t[3]);
       uniforms.uRadioNudo.value = nudos[0].getBoundingClientRect().width / 2;
     }
 
-    fuerzaMouse += ((mouse ? 1 : 0) - fuerzaMouse) * (1 - Math.exp(-8 * dt));
-    if (mouse && mouseAnterior && dt > 0) {
-      const k = 1 - Math.exp(-12 * dt);
-      velMouse.x += ((mouse.x - mouseAnterior.x) / dt - velMouse.x) * k;
-      velMouse.y += ((mouse.y - mouseAnterior.y) / dt - velMouse.y) * k;
-    } else {
-      velMouse.x *= 0.8;
-      velMouse.y *= 0.8;
-    }
-    mouseAnterior = mouse ? { ...mouse } : null;
-
-    // Pasos fijos cortos para que los resortes sean estables aunque baje el framerate. Sin cara (ya es
-    // la ola o lo que sigue), el mouse no mueve nada: no hace falta calcular.
-    if ((fuerzaMouse > 0.001 && uniforms.uMorph.value < 0.999) || !enReposo) {
-      const pasos = Math.max(1, Math.ceil(dt / (1 / 60)));
-      let movimiento = 0;
-      for (let p = 0; p < pasos; p++) movimiento = pasoFisica(dt / pasos);
-      enReposo = fuerzaMouse <= 0.001 && movimiento < 0.05;
-      if (enReposo) {
-        desvio.fill(0);
-        velocidad.fill(0);
-      }
-      atributoDesvio.needsUpdate = true;
-    }
+    if (fisica.avanzar(dt, uniforms.uMorph.value < 0.999)) atributoDesvio.needsUpdate = true;
 
     // Disueltas después de Proyectos (y sin la ola de Contacto): se dibuja un cuadro vacío y se para.
     const final = uniforms.uVuelta.value > 0.0005 || uniforms.uPolvo.value > 0.0005;
@@ -540,8 +414,8 @@ export function crearRetratoParticulas(
       proyectoA = proyectoB = i;
     },
     pulsar(x, y, radio) {
-      const r = contenedor.getBoundingClientRect();
-      uniforms.uPulsos.value[pulsoIndice].set(x - r.left - r.width / 2, -(y - r.top - r.height / 2), 0);
+      const centro = enCanvas(x, y);
+      uniforms.uPulsos.value[pulsoIndice].set(centro.x, centro.y, 0);
       pulsos[pulsoIndice] = { edad: 0, radio: radio * (radioMouse / RADIO_MOUSE) };
       pulsoIndice = (pulsoIndice + 1) % PULSOS;
     },
@@ -554,10 +428,7 @@ export function crearRetratoParticulas(
       activo = false;
       renderer.setAnimationLoop(null);
       observadorTamano.disconnect();
-      window.removeEventListener("pointermove", onPointerMove);
-      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("pointercancel", onPointerUp);
+      fisica.dispose();
       geometry.dispose();
       material.dispose();
       renderer.dispose();
