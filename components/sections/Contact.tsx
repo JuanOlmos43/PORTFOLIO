@@ -9,6 +9,7 @@ import { PERSONAL } from "@/data/personal";
 import { Boton } from "@/components/ui/Boton";
 import { Letras } from "@/components/ui/Letras";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { EVENTO_ENVIADO, type Punto } from "@/lib/coreografia";
 import { armarLetras, desarmarLetras } from "@/lib/letras";
 import { ENLACE, ETIQUETA } from "@/lib/estilos";
 
@@ -20,6 +21,9 @@ type Errores = Partial<Record<Campo, string>>;
 type Estado = "listo" | "enviando" | "enviado" | "error";
 
 const VACIO: Datos = { nombre: "", email: "", mensaje: "" };
+
+/* En la compu se simula el envío, para probar sin mandar mails. */
+const SIMULAR = process.env.NODE_ENV === "development";
 
 /* Los nombres que recibe Formspree. */
 const CLAVES: Record<Campo, string> = { nombre: "name", email: "email", mensaje: "message" };
@@ -108,8 +112,9 @@ export default function Contact() {
     if (estado === "enviado" || estado === "error") setEstado("listo");
   }
 
-  async function enviar(e: FormEvent) {
+  async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const formulario = e.currentTarget;
     const nuevos = validar(datos);
     if (Object.keys(nuevos).length > 0) {
       setErrores(nuevos);
@@ -128,15 +133,21 @@ export default function Contact() {
 
     setEstado("enviando");
     try {
-      const respuesta = await fetch(CONTACTO.formspree, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: datos.nombre, email: datos.email, message: datos.mensaje, _gotcha: trampa }),
-      });
-      if (!respuesta.ok) throw new Error(String(respuesta.status));
+      if (SIMULAR) await new Promise((seguir) => setTimeout(seguir, 600));
+      else {
+        const respuesta = await fetch(CONTACTO.formspree, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: datos.nombre, email: datos.email, message: datos.mensaje, _gotcha: trampa }),
+        });
+        if (!respuesta.ok) throw new Error(String(respuesta.status));
+      }
       setEstado("enviado");
       setDatos(VACIO);
       setErrores({});
+      const r = formulario.querySelector("[type=submit]")!.getBoundingClientRect();
+      const detail: Punto = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      window.dispatchEvent(new CustomEvent(EVENTO_ENVIADO, { detail }));
     } catch {
       setEstado("error");
     }

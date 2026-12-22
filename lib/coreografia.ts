@@ -18,6 +18,14 @@ export const EVENTO_CUADRO = "cuadro-video";
 /* Evento en window con el avance del hilo de "Cómo trabajo" (detail: 0…1, del primer nudo al último). */
 export const EVENTO_TRAZO = "proceso-trazo";
 
+/* Evento en window al enviar un mensaje (detail: el centro del botón, en px de la ventana). Las partículas abren un
+   hueco ahí y lo cierran. */
+export const EVENTO_ENVIADO = "mensaje-enviado";
+export interface Punto {
+  x: number;
+  y: number;
+}
+
 /* Atributo en <html> que indica que las partículas están andando (si no, Proyectos no las espera). */
 export const ATRIBUTO_PARTICULAS = "data-particulas";
 

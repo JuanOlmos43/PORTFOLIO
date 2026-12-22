@@ -8,6 +8,8 @@ import {
   RASTRO,
   EMPUJE_RASTRO,
   RADIO_RASTRO,
+  PULSOS,
+  INCLINACION_PULSO,
   EXTENSION_PECHO,
   TAM_PUNTO_MIN,
   TAM_PUNTO_MAX,
@@ -58,6 +60,7 @@ export const vertexShader = /* glsl */ `
   uniform float uPolvo;
   uniform float uScroll; // px bajados desde que empezó el polvo
   uniform vec3 uRastro[${RASTRO}]; // x, y (px) y fuerza de cada punto del rastro del mouse
+  uniform vec3 uPulsos[${PULSOS}]; // x, y y radio (px) de cada hueco
 
   varying float vAlpha;
   varying float vShade;
@@ -163,6 +166,19 @@ export const vertexShader = /* glsl */ `
     empuje *= ${f(EMPUJE_RASTRO)} * (0.6 + 0.8 * aSeed.w) * conRastro;
     pos += empuje;
 
+    // Pulso: abre un hueco redondo; los puntos de adentro quedan en el borde y los de lejos casi no se mueven. En la
+    // imagen de un proyecto, no.
+    vec2 corrido = vec2(0.0);
+    for (int i = 0; i < ${PULSOS}; i++) {
+      vec2 d = pos - uPulsos[i].xy;
+      float r = max(length(d * vec2(1.0, mix(1.0, ${f(INCLINACION_PULSO)}, m))), 0.5);
+      float hueco = uPulsos[i].z * (0.85 + 0.3 * aSeed.w);
+      corrido += d * (pow(r * r * r + hueco * hueco * hueco, 1.0 / 3.0) / r - 1.0);
+    }
+    corrido *= 1.0 - mi * (1.0 - fin);
+    pos += corrido;
+    float pulso = smoothstep(3.0, 22.0, length(corrido));
+
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 0.0, 1.0);
 
     float tamCara = mix(${f(TAM_PUNTO_MIN)}, ${f(TAM_PUNTO_MAX)}, aShade);
@@ -171,7 +187,7 @@ export const vertexShader = /* glsl */ `
     float tamImagen = 1.2 + 1.6 * brilloImagen;
     float tam = mix(mix(mix(tamCara, tamDestino, m), tamHilo, mh), tamImagen, mi);
     tam = mix(mix(tam, tamPolvo, mp), tamDestino, mv);
-    gl_PointSize = tam * uPixelRatio;
+    gl_PointSize = tam * (1.0 + 0.6 * m * pulso) * uPixelRatio;
 
     // Los hombros se funden con el fondo en lugar de cortar en seco.
     float fundido = smoothstep(${f(-0.5 - EXTENSION_PECHO)}, ${f(-0.38 - EXTENSION_PECHO)}, position.y);
@@ -179,9 +195,10 @@ export const vertexShader = /* glsl */ `
     float alfaImagen = usadoImagen * (0.18 + 0.82 * brilloImagen) * (1.0 - uDisuelto);
     float alfa = mix(mix(mix(fundido * titileo, brilloDestino, m), alfaHilo, mh), alfaImagen, mi);
     alfa = mix(mix(alfa, alfaPolvo, mp), brilloDestino, mv);
-    vAlpha = alfa * smoothstep(0.0, 0.6, e);
+    vAlpha = min(1.0, alfa * (1.0 + 2.0 * pulso)) * smoothstep(0.0, 0.6, e);
     vShade = mix(mix(mix(aShade, 1.0, m), brilloImagen, mi), 1.0, fin);
     vTinte = ${f(TINTE_MOUSE)} * max(smoothstep(3.0, 22.0, length(aDesvio)) * (1.0 - m), smoothstep(2.0, 14.0, length(empuje)));
+    vTinte = max(vTinte, pulso);
   }
 `;
 

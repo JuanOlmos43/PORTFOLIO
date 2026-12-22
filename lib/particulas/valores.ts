@@ -28,6 +28,14 @@ export const VIDA_RASTRO = 2.2; // 1/s
 export const EMPUJE_RASTRO = 26; // px que corre a los puntos que tiene justo encima
 export const RADIO_RASTRO = 70; // px de alcance
 
+// Pulso: al hacer clic se abre un hueco en las partículas y se vuelve a cerrar
+export const PULSOS = 4; // cuántos puede haber a la vez
+export const RADIO_PULSO = 75; // px del hueco en escritorio; en celular se achica como el del mouse
+export const RADIO_PULSO_ENVIO = 170; // px, al enviar un mensaje
+export const ABRE_PULSO = 0.35; // s
+export const CIERRA_PULSO = 1; // s
+export const INCLINACION_PULSO = 1.8; // en la ola, que se ve en perspectiva, el hueco se achata (1 = redondo)
+
 // Cantidad de puntos: uno cada PX_POR_PUNTO px² de pantalla, entre un mínimo y un máximo.
 export const PX_POR_PUNTO = 68;
 export const PUNTOS_MIN = 6500;

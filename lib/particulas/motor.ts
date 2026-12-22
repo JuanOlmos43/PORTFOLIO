@@ -14,6 +14,9 @@ import {
   RASTRO,
   PASO_RASTRO,
   VIDA_RASTRO,
+  PULSOS,
+  ABRE_PULSO,
+  CIERRA_PULSO,
   PX_POR_PUNTO,
   PUNTOS_MIN,
   PUNTOS_MAX,
@@ -56,6 +59,8 @@ export interface RetratoParticulas {
   cargarCaptura(i: number, img: HTMLImageElement): void;
   /* Cambia en silencio la captura que arman las partículas (sin animación): para cuando están disueltas. */
   fijarImagen(i: number): void;
+  /* Abre y cierra un hueco de ese radio en ese punto de la ventana (px, como clientX y clientY). */
+  pulsar(x: number, y: number, radio: number): void;
   setActivo(activo: boolean): void;
   dispose(): void;
 }
@@ -193,6 +198,7 @@ export function crearRetratoParticulas(
     uPolvo: { value: 0 },
     uScroll: { value: 0 },
     uRastro: { value: Array.from({ length: RASTRO }, () => new THREE.Vector3(0, 0, 0)) },
+    uPulsos: { value: Array.from({ length: PULSOS }, () => new THREE.Vector3(0, 0, 0)) },
   };
   const material = new THREE.ShaderMaterial({
     vertexShader,
@@ -311,6 +317,8 @@ export function crearRetratoParticulas(
   let scrollPolvo = window.scrollY; // scroll al empezar el polvo
   let rastroUltimo: { x: number; y: number } | null = null;
   let rastroIndice = 0;
+  const pulsos = Array.from({ length: PULSOS }, () => ({ edad: Infinity, radio: 0 })); // edad en s
+  let pulsoIndice = 0;
   let imagenObjetivo = 0;
   let vacioDibujado = false; // con la imagen real ya visible, no hace falta seguir dibujando
   let activo = false;
@@ -350,6 +358,14 @@ export function crearRetratoParticulas(
     }
     const apagado = Math.exp(-VIDA_RASTRO * dt);
     for (const punto of rastro) punto.z = punto.z * apagado < 0.01 ? 0 : punto.z * apagado;
+
+    pulsos.forEach((pulso, i) => {
+      pulso.edad += dt;
+      const abre = 1 - (1 - Math.min(1, pulso.edad / ABRE_PULSO)) ** 3;
+      const cierra = THREE.MathUtils.smootherstep(pulso.edad, ABRE_PULSO, ABRE_PULSO + CIERRA_PULSO);
+      uniforms.uPulsos.value[i].z = pulso.radio * abre * (1 - cierra);
+    });
+
     // Cambio de proyecto: aparecen, esperan un instante, viajan de A a B y al final B pasa a ser A.
     let enCambio = false;
     if (inicioCambio >= 0) {
@@ -522,6 +538,12 @@ export function crearRetratoParticulas(
       if (i === proyectoA) return;
       cargar(imagenA, brilloA, i);
       proyectoA = proyectoB = i;
+    },
+    pulsar(x, y, radio) {
+      const r = contenedor.getBoundingClientRect();
+      uniforms.uPulsos.value[pulsoIndice].set(x - r.left - r.width / 2, -(y - r.top - r.height / 2), 0);
+      pulsos[pulsoIndice] = { edad: 0, radio: radio * (radioMouse / RADIO_MOUSE) };
+      pulsoIndice = (pulsoIndice + 1) % PULSOS;
     },
     setActivo(valor) {
       if (valor === activo) return;

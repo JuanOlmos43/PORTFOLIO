@@ -6,23 +6,27 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { RetratoParticulas } from "@/lib/particulas/motor";
+import { RADIO_PULSO, RADIO_PULSO_ENVIO } from "@/lib/particulas/valores";
 import { PARADAS } from "@/data/projects";
 import {
   ALTURA_TRAZO_CELULAR,
   ATRIBUTO_PARTICULAS,
   EVENTO_CAPTURA,
   EVENTO_CUADRO,
+  EVENTO_ENVIADO,
   EVENTO_PROYECTO,
   EVENTO_TRAZO,
   MEDIA_CELULAR,
   MEDIA_ESCRITORIO,
   inicioSalida,
   type DetalleProyecto,
+  type Punto,
 } from "@/lib/coreografia";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const RETRATO = "/retrato.webp";
+const TOQUE = 10; // px: si el dedo o el mouse se movió más, no es un toque
 
 /* Las partículas leen unos 200 puntos de ancho: alcanza con la versión de 384 px. */
 const versionChica = (src: string) => getImageProps({ src, alt: "", width: 192, height: 96 }).props.src;
@@ -175,6 +179,26 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
         window.addEventListener(EVENTO_CAPTURA, onCaptura);
         const onCuadro = (e: Event) => retrato.tomarCuadro((e as CustomEvent<HTMLVideoElement | null>).detail);
         window.addEventListener(EVENTO_CUADRO, onCuadro);
+        const onEnviado = (e: Event) => {
+          const { x, y } = (e as CustomEvent<Punto>).detail;
+          retrato.pulsar(x, y, RADIO_PULSO_ENVIO);
+        };
+        window.addEventListener(EVENTO_ENVIADO, onEnviado);
+        // Con pointerdown y pointerup, no con click: en iPhone, click no llega si se toca algo que no es un botón.
+        let apoyo: Punto | null = null;
+        const onApoyar = (e: PointerEvent) => {
+          const vale = e.isPrimary && e.button === 0 && !(e.target as Element).closest("a, button, input, textarea, label");
+          apoyo = vale ? { x: e.clientX, y: e.clientY } : null;
+        };
+        const onSoltar = (e: PointerEvent) => {
+          const { clientX: x, clientY: y } = e;
+          if (apoyo && Math.hypot(x - apoyo.x, y - apoyo.y) < TOQUE) retrato.pulsar(x, y, RADIO_PULSO);
+          apoyo = null;
+        };
+        const onCancelar = () => (apoyo = null); // el dedo pasó a mover la página
+        window.addEventListener("pointerdown", onApoyar, { passive: true });
+        window.addEventListener("pointerup", onSoltar, { passive: true });
+        window.addEventListener("pointercancel", onCancelar, { passive: true });
         // Si se recargó en otro proyecto, el aviso ya pasó: la captura actual queda anotada en el recuadro.
         if (recuadro) retrato.fijarImagen(Number(recuadro.dataset.captura ?? 0));
         document.documentElement.setAttribute(ATRIBUTO_PARTICULAS, "");
@@ -201,6 +225,10 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
           window.removeEventListener(EVENTO_PROYECTO, onProyecto);
           window.removeEventListener(EVENTO_CAPTURA, onCaptura);
           window.removeEventListener(EVENTO_CUADRO, onCuadro);
+          window.removeEventListener(EVENTO_ENVIADO, onEnviado);
+          window.removeEventListener("pointerdown", onApoyar);
+          window.removeEventListener("pointerup", onSoltar);
+          window.removeEventListener("pointercancel", onCancelar);
           document.documentElement.removeAttribute(ATRIBUTO_PARTICULAS);
           retrato.dispose();
         };
