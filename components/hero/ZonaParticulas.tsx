@@ -48,7 +48,7 @@ function respiro() {
 }
 
 /*
-  Envuelve toda la página menos el pie: el canvas queda sticky detrás de las secciones, que lo mueven con los
+  Envuelve toda la página, pie incluido: el canvas queda sticky detrás de las secciones, que lo mueven con los
   eventos de lib/coreografia.ts. Con "reducir movimiento" o sin WebGL se ve la foto fija.
 */
 export function ZonaParticulas({ children }: { children: React.ReactNode }) {
@@ -102,105 +102,82 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
           });
         }
 
-        const trigger = ScrollTrigger.create({
-          trigger: zonaEl,
-          start: "top top",
-          end: () => `+=${window.innerHeight * 0.85}`,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => retrato.setMorph(self.progress),
-        });
-        retrato.setMorph(trigger.progress);
+        /* Mueve una etapa de las partículas con el avance de un tramo del scroll (0…1). */
+        const seguir = (tramo: ScrollTrigger.Vars, mover: (avance: number) => void) => {
+          const st = ScrollTrigger.create({
+            invalidateOnRefresh: true,
+            ...tramo,
+            onUpdate: (self) => mover(self.progress),
+          });
+          mover(st.progress);
+          return st;
+        };
+        const tramos = [
+          seguir({ trigger: zonaEl, start: "top top", end: () => `+=${window.innerHeight * 0.85}` }, retrato.setMorph),
+        ];
 
         // El hilo termina de armarse: en escritorio, cuando "Cómo trabajo" queda fija; en celular, cuando el primer
         // nudo llega a donde empieza a iluminarse.
         const mm = gsap.matchMedia();
         const proceso = document.getElementById("proceso");
         if (proceso && nudos.length > 0) {
-          const hilo = { invalidateOnRefresh: true, onUpdate: (self: ScrollTrigger) => retrato.setHilo(self.progress) };
           mm.add(MEDIA_ESCRITORIO, () => {
-            const st = ScrollTrigger.create({ trigger: proceso, start: "top bottom", end: "top top", ...hilo });
-            retrato.setHilo(st.progress);
+            seguir({ trigger: proceso, start: "top bottom", end: "top top" }, retrato.setHilo);
           });
           mm.add(MEDIA_CELULAR, () => {
-            const st = ScrollTrigger.create({
-              trigger: nudos[0],
-              start: "center bottom",
-              end: `center ${ALTURA_TRAZO_CELULAR}`,
-              ...hilo,
-            });
-            retrato.setHilo(st.progress);
+            const end = `center ${ALTURA_TRAZO_CELULAR}`;
+            seguir({ trigger: nudos[0], start: "center bottom", end }, retrato.setHilo);
           });
         }
-        const onTrazo = (e: Event) => retrato.setTrazo((e as CustomEvent<number>).detail);
-        window.addEventListener(EVENTO_TRAZO, onTrazo);
 
         const proyectos = document.getElementById("projects")?.parentElement; // el tramo: la sección es sticky
-        const llegada = proyectos
-          ? ScrollTrigger.create({
-              trigger: proyectos,
-              start: "top bottom",
-              end: "top top",
-              invalidateOnRefresh: true,
-              onUpdate: (self) => retrato.setImagen(self.progress),
-            })
-          : null;
-        if (llegada) retrato.setImagen(llegada.progress);
-
+        if (proyectos) {
+          tramos.push(seguir({ trigger: proyectos, start: "top bottom", end: "top top" }, retrato.setImagen));
+        }
         const formacion = document.getElementById("education");
-        const polvo = formacion
-          ? ScrollTrigger.create({
-              trigger: formacion,
-              start: inicioSalida,
-              end: () => (window.matchMedia(MEDIA_CELULAR).matches ? `+=${window.innerHeight * 0.5}` : "top 50%"),
-              invalidateOnRefresh: true,
-              onUpdate: (self) => retrato.setPolvo(self.progress),
-            })
-          : null;
-        if (polvo) retrato.setPolvo(polvo.progress);
+        if (formacion) {
+          const end = () => (window.matchMedia(MEDIA_CELULAR).matches ? `+=${window.innerHeight * 0.5}` : "top 50%");
+          tramos.push(seguir({ trigger: formacion, start: inicioSalida, end }, retrato.setPolvo));
+        }
         const contacto = document.getElementById("contact");
-        const vuelta = contacto
-          ? ScrollTrigger.create({
-              trigger: contacto,
-              start: "top bottom",
-              end: "top 30%",
-              invalidateOnRefresh: true,
-              onUpdate: (self) => retrato.setVuelta(self.progress),
-            })
-          : null;
-        if (vuelta) retrato.setVuelta(vuelta.progress);
+        if (contacto) {
+          tramos.push(seguir({ trigger: contacto, start: "top bottom", end: "top 30%" }, retrato.setVuelta));
+        }
 
-        // El atributo le avisa a Proyectos que puede esperar a las partículas.
-        const onProyecto = (e: Event) => {
-          const { captura, desde } = (e as CustomEvent<DetalleProyecto>).detail;
-          retrato.cambiarProyecto(captura, desde);
-        };
-        window.addEventListener(EVENTO_PROYECTO, onProyecto);
-        const onCaptura = (e: Event) => retrato.fijarImagen((e as CustomEvent<number>).detail);
-        window.addEventListener(EVENTO_CAPTURA, onCaptura);
-        const onCuadro = (e: Event) => retrato.tomarCuadro((e as CustomEvent<HTMLVideoElement | null>).detail);
-        window.addEventListener(EVENTO_CUADRO, onCuadro);
-        const onEnviado = (e: Event) => {
-          const { x, y } = (e as CustomEvent<Punto>).detail;
-          retrato.pulsar(x, y, RADIO_PULSO_ENVIO);
-        };
-        window.addEventListener(EVENTO_ENVIADO, onEnviado);
+        const control = new AbortController(); // saca todos los listeners juntos
+        const { signal } = control;
+        const escuchar = <T,>(evento: string, hacer: (detalle: T) => void) =>
+          window.addEventListener(evento, (e) => hacer((e as CustomEvent<T>).detail), { signal });
+        escuchar(EVENTO_TRAZO, retrato.setTrazo);
+        escuchar<DetalleProyecto>(EVENTO_PROYECTO, ({ captura, desde }) => retrato.cambiarProyecto(captura, desde));
+        escuchar(EVENTO_CAPTURA, retrato.fijarImagen);
+        escuchar(EVENTO_CUADRO, retrato.tomarCuadro);
+        escuchar<Punto>(EVENTO_ENVIADO, ({ x, y }) => retrato.pulsar(x, y, RADIO_PULSO_ENVIO));
+
         // Con pointerdown y pointerup, no con click: en iPhone, click no llega si se toca algo que no es un botón.
         let apoyo: Punto | null = null;
-        const onApoyar = (e: PointerEvent) => {
-          const vale = e.isPrimary && e.button === 0 && !(e.target as Element).closest("a, button, input, textarea, label");
-          apoyo = vale ? { x: e.clientX, y: e.clientY } : null;
-        };
-        const onSoltar = (e: PointerEvent) => {
-          const { clientX: x, clientY: y } = e;
-          if (apoyo && Math.hypot(x - apoyo.x, y - apoyo.y) < TOQUE) retrato.pulsar(x, y, RADIO_PULSO);
-          apoyo = null;
-        };
-        const onCancelar = () => (apoyo = null); // el dedo pasó a mover la página
-        window.addEventListener("pointerdown", onApoyar, { passive: true });
-        window.addEventListener("pointerup", onSoltar, { passive: true });
-        window.addEventListener("pointercancel", onCancelar, { passive: true });
+        const pasivo = { passive: true, signal };
+        window.addEventListener(
+          "pointerdown",
+          (e) => {
+            const vale = e.isPrimary && e.button === 0 && !(e.target as Element).closest("a, button, input, textarea, label");
+            apoyo = vale ? { x: e.clientX, y: e.clientY } : null;
+          },
+          pasivo,
+        );
+        window.addEventListener(
+          "pointerup",
+          ({ clientX: x, clientY: y }) => {
+            if (apoyo && Math.hypot(x - apoyo.x, y - apoyo.y) < TOQUE) retrato.pulsar(x, y, RADIO_PULSO);
+            apoyo = null;
+          },
+          pasivo,
+        );
+        window.addEventListener("pointercancel", () => (apoyo = null), pasivo); // el dedo pasó a mover la página
+
         // Si se recargó en otro proyecto, el aviso ya pasó: la captura actual queda anotada en el recuadro.
         if (recuadro) retrato.fijarImagen(Number(recuadro.dataset.captura ?? 0));
+        // Le avisa a Proyectos que puede esperar a las partículas.
         document.documentElement.setAttribute(ATRIBUTO_PARTICULAS, "");
 
         let enPantalla = true;
@@ -210,25 +187,14 @@ export function ZonaParticulas({ children }: { children: React.ReactNode }) {
           actualizar();
         });
         observador.observe(zonaEl);
-        document.addEventListener("visibilitychange", actualizar);
+        document.addEventListener("visibilitychange", actualizar, { signal });
         actualizar();
 
         limpiar = () => {
           observador.disconnect();
-          document.removeEventListener("visibilitychange", actualizar);
-          trigger.kill();
-          llegada?.kill();
-          vuelta?.kill();
-          polvo?.kill();
+          control.abort();
+          tramos.forEach((st) => st.kill());
           mm.revert();
-          window.removeEventListener(EVENTO_TRAZO, onTrazo);
-          window.removeEventListener(EVENTO_PROYECTO, onProyecto);
-          window.removeEventListener(EVENTO_CAPTURA, onCaptura);
-          window.removeEventListener(EVENTO_CUADRO, onCuadro);
-          window.removeEventListener(EVENTO_ENVIADO, onEnviado);
-          window.removeEventListener("pointerdown", onApoyar);
-          window.removeEventListener("pointerup", onSoltar);
-          window.removeEventListener("pointercancel", onCancelar);
           document.documentElement.removeAttribute(ATRIBUTO_PARTICULAS);
           retrato.dispose();
         };
