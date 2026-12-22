@@ -23,7 +23,7 @@
 
 ## Orden del código
 
-- **Partículas:** `motor.ts` pasó de 554 a unas 440 líneas. La física del mouse está en `lib/particulas/fisica.ts` y los lugares
+- **Partículas:** `motor.ts` pasó de 567 a 438 líneas. La física del mouse está en `lib/particulas/fisica.ts` y los lugares
   de la ola y del hilo, en `lib/particulas/lugares.ts`.
 - **Contacto:** el formulario está en `components/sections/contacto/Formulario.tsx`.
 - **`ZonaParticulas.tsx`:** los tramos de scroll se arman con una sola función, y los listeners se sacan todos juntos.
