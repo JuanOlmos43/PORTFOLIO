@@ -1,6 +1,6 @@
 # Etapa 15 — Revisión general
 
-**En curso, sin publicar.** Leer antes: `PLAN.md` y `AGENTS.md`.
+**Publicada el 22/12 y probada por Juan en su teléfono: anda bien.** Leer antes: `PLAN.md` y `AGENTS.md`.
 
 ## Hecho (22/12)
 
@@ -30,7 +30,6 @@
 - **Cómo se comprobó:** el motor de antes y el de ahora, con los mismos movimientos, dan los mismos números en tamaño compu y
   celular; el HTML compilado es idéntico. El scroll, los clics y el formulario se probaron en el navegador.
 
-## Falta
+## Falta (Juan)
 
-- Probar todo en el teléfono y publicar.
-- Después de publicar, mandar un mensaje de prueba por el formulario (en la compu se simula).
+- Mandar un mensaje de prueba por el formulario del sitio publicado (con `npm run dev` se simula).
