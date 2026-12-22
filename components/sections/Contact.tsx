@@ -21,6 +21,9 @@ type Estado = "listo" | "enviando" | "enviado" | "error";
 
 const VACIO: Datos = { nombre: "", email: "", mensaje: "" };
 
+/* Los nombres que recibe Formspree. */
+const CLAVES: Record<Campo, string> = { nombre: "name", email: "email", mensaje: "message" };
+
 function validar(datos: Datos): Errores {
   const { errores } = CONTACTO;
   const e: Errores = {};
@@ -141,7 +144,7 @@ export default function Contact() {
 
   const propsCampo = (campo: Campo) => ({
     id: `contacto-${campo}`,
-    name: campo,
+    name: CLAVES[campo],
     required: true,
     value: datos[campo],
     placeholder: CONTACTO.campos[campo].placeholder,
@@ -177,7 +180,19 @@ export default function Contact() {
         </div>
       </div>
 
-      <form onSubmit={enviar} noValidate className="relative flex max-w-lg flex-col gap-6">
+      {/*
+        action y method son para cuando se envía antes de que cargue el código: sin ellos, los datos quedan en la
+        dirección de la página. Por lo mismo, la validación del navegador se apaga recién acá y no en el HTML.
+      */}
+      <form
+        ref={(form) => {
+          if (form) form.noValidate = true;
+        }}
+        action={CONTACTO.formspree}
+        method="POST"
+        onSubmit={enviar}
+        className="relative flex max-w-lg flex-col gap-6"
+      >
         <Campo id="contacto-nombre" campo="nombre" error={errores.nombre}>
           <input type="text" autoComplete="name" onChange={(e) => cambiar("nombre", e.target.value)} {...propsCampo("nombre")} />
         </Campo>
