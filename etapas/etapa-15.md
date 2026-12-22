@@ -21,8 +21,16 @@
 - **Una onda naranja que recorría las partículas** desde el clic: no terminó de convencer.
 - **El hueco más grande** (radio de 110 px): se comía toda la cara. Quedó en 75.
 
+## Orden del código
+
+- **Partículas:** `motor.ts` pasó de 554 a unas 440 líneas. La física del mouse está en `lib/particulas/fisica.ts` y los lugares
+  de la ola y del hilo, en `lib/particulas/lugares.ts`.
+- **Contacto:** el formulario está en `components/sections/contacto/Formulario.tsx`.
+- **`ZonaParticulas.tsx`:** los tramos de scroll se arman con una sola función, y los listeners se sacan todos juntos.
+- **Cómo se comprobó:** el motor de antes y el de ahora, con los mismos movimientos, dan los mismos números en tamaño compu y
+  celular; el HTML compilado es idéntico. El scroll, los clics y el formulario se probaron en el navegador.
+
 ## Falta
 
-- Probar el clic en el teléfono y publicar.
-- Orden del código: separar la física del mouse de `motor.ts` y el formulario de `Contact.tsx`, juntar lo que se repite en
-  `ZonaParticulas.tsx` y corregir donde dice que las partículas no incluyen el pie.
+- Probar todo en el teléfono y publicar.
+- Después de publicar, mandar un mensaje de prueba por el formulario (en la compu se simula).

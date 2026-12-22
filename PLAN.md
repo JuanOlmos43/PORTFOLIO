@@ -241,5 +241,5 @@ capas separadas y con relieve según la luz de la foto) y no convenció a Juan. 
       → `etapas/etapa-13.md`
 - [x] **14. Estructura del código:** Proyectos y las partículas separados por tema, código repetido, arranque más liviano y
       `AGENTS.md` al día. Publicada el 20/12 y probada en el teléfono. → `etapas/etapa-14.md`
-- [ ] **15. Revisión general:** formulario, seguridad, página de error, ficha para buscadores y el hueco que se abre con el clic.
-      Falta ordenar el código, probar en el teléfono y publicar. → `etapas/etapa-15.md`
+- [ ] **15. Revisión general:** formulario, seguridad, página de error, ficha para buscadores y el hueco que se abre con el clic; orden del código.
+      Falta probar en el teléfono y publicar. → `etapas/etapa-15.md`

@@ -59,12 +59,14 @@ Antes de cada commit: `lint`, `tsc` y `build` sin errores. Si cambia algo visibl
   `components/sections/proyectos/` — las partes de Proyectos: `paradas.ts` (dónde cae cada video en el scroll), `useEscena.ts`
   (llegada, cambio y salida), `useGestos.ts` (la rueda y el dedo; antes de tocarlo, leer `etapas/etapa-11.md`), la trama, el
   texto, la medida del video y las pestañas;
+  `components/sections/contacto/` — el formulario;
   `components/ui/` — botón, enlace del menú y texto en letras (`Letras`), reusados en varias secciones;
-  `components/hero/` — canvas de partículas (envuelve toda la página menos el pie).
+  `components/hero/` — canvas de partículas (envuelve toda la página, pie incluido).
 - `data/` — textos, datos personales, proyectos y stack. Los datos van acá, no escritos en los componentes.
 - `hooks/`, `lib/` — hooks, lo que coordina las partículas con las secciones (`lib/coreografia.ts`), el
   scroll con el dedo (`hooks/useImanSuave.ts`, `lib/inercia.ts`; antes de tocarlo, leer `etapas/etapa-11.md`), el
-  motor de partículas (`lib/particulas/`: valores ajustables, shaders, muestreo de imágenes y motor), el efecto de letras
+  motor de partículas (`lib/particulas/`: valores ajustables, shaders, muestreo de imágenes, lugares de la
+  ola y el hilo, física del mouse y motor), el efecto de letras
   (`lib/letras.ts`) y estilos compartidos (`lib/estilos.ts`).
 - `public/` — imágenes (en `.webp`), videos de los proyectos y CV. Un video regrabado va con otro nombre (`-v2`, `-v3`…):
   con el mismo, Next y el navegador siguen mostrando el anterior.
